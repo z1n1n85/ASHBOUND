@@ -1,4 +1,4 @@
-import { ammoNames, costs } from "../data/merchants.js";
+import { ammoNames, costs, stock } from "../data/merchants.js";
 import { ammoCaps, ammoPack, weapons } from "../data/weapons.js";
 import { chime, sound } from "../engine/audio.js";
 import { cell } from "../engine/grid.js";
@@ -62,7 +62,8 @@ function shopOpen(row = 0) {
   playState.lockFire = 0.3;
   sound(130, 0.6, "triangle", 0.08, 80);
 }
-function offer(row) {
+function offer(index) {
+  const row = stock[worldState.level][index];
   let q = equipment(row),
     ammo = q.equip === "ammo",
     k = q.slot,
@@ -145,7 +146,7 @@ function shopKey(k, dx, dy) {
     return;
   }
   if (dx || dy) {
-    menuState.selection = (menuState.selection + dy + dx + 9) % 9;
+    menuState.selection = (menuState.selection + dy + dx + 3) % 3;
     menuState.alertTime = 0;
   }
   if (k === "yes" || k === "go") transact(menuState.selection);

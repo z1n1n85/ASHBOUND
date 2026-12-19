@@ -136,7 +136,7 @@ function fireWeapon() {
     return;
   }
   if (playState.player.gun === 5) {
-    message("НЕТ ОРУЖИЯ   /   У РЫЦАРЯ ЕСТЬ БЕСПЛАТНЫЙ СЕРП");
+    message("НЕТ ОРУЖИЯ   /   ЗАБЕРИТЕ СЕРП НА ЗАСТАВЕ");
     playState.player.cd = 0.35;
     return;
   }

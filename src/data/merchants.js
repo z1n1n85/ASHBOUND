@@ -29,6 +29,12 @@ const wardens = [
     after: ["Когда отдашь последнюю ношу,", "взвесь пустой рюкзак."],
   },
 ];
+// Each entry maps the three visible rows to equipment IDs.
+export const stock = [
+  [2, 7, 0],
+  [1, 6, 4],
+  [3, 8, 5],
+];
 const bounty = [6, 8, 15, 44, 5, 12, 14, 23],
   costs = [24, 38, 52, 68, 0, 7, 9, 10, 13];
 const ammoNames = ["КАРТЕЧЬ", "МАГАЗИН", "ИГЛЫ", "ЯЧЕЙКА"];

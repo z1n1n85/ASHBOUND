@@ -98,18 +98,28 @@ function shopScreen() {
   let title = menuState.alertTime > 0 ? menuState.alert : "СНАРЯЖЕНИЕ";
   label(title, 521, 193, 17, menuState.alertTime > 0 ? gold : grey);
   label("ЦЕНА", 1210, 193, 16, grey, "right");
-  for (let j = 0; j < 9; j++) {
+  for (let j = 0; j < 3; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);
-    let y = 213 + j * 42,
+    let y = 218 + j * 122,
       lit = menuState.selection === j;
-    rect(518, y, 714, 39, lit ? "#493e39" : j % 2 ? "#12151d" : "#1c202b");
+    rect(518, y, 714, 112, lit ? "#493e39" : j % 2 ? "#12151d" : "#1c202b");
     if (lit) {
-      rect(518, y, 4, 39, gold);
-      path([530, y + 11, 540, y + 19, 530, y + 27], gold);
+      rect(518, y, 4, 112, gold);
+      path([530, y + 48, 540, y + 56, 530, y + 64], gold);
     }
     let img = iconFor(q);
-    g.drawImage(img, ammo ? 562 : 547, y + 5, ammo ? 31 : 66, 29);
-    label(q.name, 630, y + 21, 18, lit ? white : milk);
+    g.save();
+    g.imageSmoothingEnabled = false;
+    let scale = min(162 / img.width, 76 / img.height);
+    g.drawImage(
+      img,
+      632 - (img.width * scale) / 2,
+      y + 56 - (img.height * scale) / 2,
+      img.width * scale,
+      img.height * scale,
+    );
+    g.restore();
+    label(q.name, 745, y + 39, 23, lit ? white : milk);
     let sub = repair
       ? "ПОЧИНКА  " + existing.hp + "%"
       : unavailable
@@ -119,12 +129,12 @@ function shopScreen() {
         : ammo
           ? weapons[k] + "  +" + amount
           : q.w + " × 1    " + q.kg + " КГ";
-    label(sub, 828, y + 21, 16, repair ? ice : grey);
+    label(sub, 745, y + 77, 17, repair ? ice : grey);
     label(
       unavailable ? "—" : price ? price + " КР" : "ДАР",
       1210,
-      y + 21,
-      18,
+      y + 56,
+      21,
       unavailable ? grey : price > playState.run.coins ? red : gold,
       "right",
     );
@@ -132,7 +142,7 @@ function shopScreen() {
       518,
       y,
       714,
-      39,
+      112,
       () => {
         menuState.selection = j;
         transact(j);
