@@ -6,6 +6,7 @@ import { label } from "../engine/font.js";
 import { clamp, floor, max, min, round } from "../engine/math.js";
 import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
 import { evaluatePack } from "../game/pack.js";
+import { fee, payment, credits } from "../game/payment.js";
 import { condition } from "../game/run.js";
 import { endBag, openMap, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
@@ -190,7 +191,14 @@ function bag() {
     "right",
   );
   label(
-    i.name + "   " + (i.fragile ? "ХРУПКОЕ   " : "") + "ЦЕЛОСТЬ " + i.hp + "%   /   " + targetName(i),
+    i.name +
+      "   " +
+      (i.fragile ? "ХРУПКОЕ   " : "") +
+      "ЦЕЛОСТЬ " +
+      i.hp +
+      "%   /   " +
+      targetName(i) +
+      (i.equip ? "" : "   " + credits(fee(i))),
     RX,
     585,
     16,
@@ -231,7 +239,8 @@ function bag() {
     let a = bagState.items.filter((q) => q.to === playState.leg + 1),
       f = condition(a);
     label(
-      "ЗА СДАЧУ  +" +
+      credits(payment(a, playState.run.coins)) +
+        "   /   +" +
         round(f * 22) +
         " ОЗ   +" +
         round(f * 12) +

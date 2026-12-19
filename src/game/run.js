@@ -1,3 +1,4 @@
+import { payment, credits } from "./payment.js";
 import { stationArt } from "../art/metal.js";
 import { heavens, worldArt } from "../art/world.js";
 import { ammoCaps } from "../data/weapons.js";
@@ -93,6 +94,9 @@ function finishDelivery() {
   bagState.dropping = false;
   play();
   let a = bagState.items.filter((i) => i.to === playState.leg + 1);
+  const delta = payment(a, playState.run.coins);
+  playState.run.coins += delta;
+  playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
   for (let q of a) {
     playState.run.delivered++;
     playState.run.quality += q.hp;
@@ -116,10 +120,11 @@ function finishDelivery() {
   }
   if (playState.leg === 2) {
     order();
+    message(playState.run.receipt, 5);
     release();
     return;
   }
-  message("ДОСТАВЛЕНО  +" + a.length + "   /   НАГРАДА " + round(ratio * 100) + "%");
+  message("ДОСТАВКА   " + playState.run.receipt, 4);
 }
 function respawn() {
   playState.run.deaths++;

@@ -72,7 +72,12 @@ function result() {
       : dead
         ? "Вернитесь к последнему терминалу."
         : end
-          ? "ИТОГ   " + score() + " ОЧКОВ     /     РЕКОРД   " + profileState.best
+          ? "ИТОГ   " +
+            score() +
+            " ОЧКОВ     /     РЕКОРД   " +
+            profileState.best +
+            "    /    " +
+            playState.run.receipt
           : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
     74,
     226,
