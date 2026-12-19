@@ -37,15 +37,15 @@ function buildWordmark() {
     r = rng(245);
   for (let [dx, dy, col] of [
     [2, 5, 0],
-    [1, 3, 22],
-    [1, 2, 24],
-    [-1, 0, 27],
+    [1, 3, 10],
+    [1, 2, 11],
+    [-1, 0, 3],
     [0, 0, -1],
   ]) {
     for (let j = 0; j < 68; j++)
       for (let i = 0; i < x; i++) {
         if (u[4 * (j * 340 + i)] > 142 || (i > x - 4 && j < 23) || (i > x - 12 && j < 15)) continue;
-        let k = col >= 0 ? col : (j < 18 ? 21 : j < 35 ? 20 : j < 48 ? 15 : 14) - (r() < 0.1 ? 1 : 0);
+        let k = col >= 0 ? col : (j < 32 ? 9 : j < 48 ? 8 : 7) - (r() < 0.1 ? 1 : 0);
         ctx.fillStyle = palette[k];
         ctx.fillRect(i + dx, j + dy, 1, 1);
       }

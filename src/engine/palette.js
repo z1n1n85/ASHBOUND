@@ -1,37 +1,21 @@
 // Indexed output palette shared by every scene and all menus.
 const palette = [
   "#0a0b10",
-  "#12151d",
-  "#1c202b",
-  "#282f3e",
-  "#364257",
-  "#48556a",
-  "#637287",
-  "#8294a2",
-  "#252227",
-  "#342d2e",
-  "#493e39",
-  "#604f44",
-  "#80664d",
-  "#a28661",
+  "#1e1f29",
+  "#382e30",
+  "#354256",
+  "#584941",
+  "#586b80",
+  "#8a969f",
+  "#8d7158",
   "#c9aa78",
-  "#eacf9b",
-  "#49494b",
-  "#62605d",
-  "#85817a",
-  "#aba299",
-  "#d4cabb",
   "#eee6d2",
-  "#492727",
-  "#74342b",
-  "#a34832",
-  "#da6440",
+  "#742f29",
+  "#d75e3b",
   "#f8ae42",
-  "#28414a",
-  "#3f7584",
   "#78c2d1",
-  "#425348",
-  "#92ae8a",
+  "#405548",
+  "#93b28a",
 ];
 const lookup = new Uint32Array(32768);
 function preparePalette() {
@@ -54,9 +38,9 @@ function preparePalette() {
     }
   }
 }
-const rgb32 = palette.map((c) => parseInt(c.slice(1), 16));
-const pal32 = rgb32.map((n) => (0xff000000 | ((n & 255) << 16) | (n & 65280) | (n >>> 16)) >>> 0);
-function snap32(u) {
+const rgb = palette.map((c) => parseInt(c.slice(1), 16));
+const packedPalette = rgb.map((n) => (0xff000000 | ((n & 255) << 16) | (n & 65280) | (n >>> 16)) >>> 0);
+function quantize(u) {
   for (let i = 0; i < u.length; i++) {
     let n = u[i];
     u[i] = lookup[((n >> 3) & 31) | ((n >> 6) & 992) | ((n >> 9) & 31744)];
@@ -65,8 +49,8 @@ function snap32(u) {
 }
 function indexed(ctx, w, h) {
   let img = ctx.getImageData(0, 0, w, h);
-  snap32(new Uint32Array(img.data.buffer));
+  quantize(new Uint32Array(img.data.buffer));
   ctx.putImageData(img, 0, 0);
 }
 
-export { indexed, pal32, palette, preparePalette, snap32 };
+export { indexed, packedPalette, palette, preparePalette, quantize };

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluatePack } from "../src/game/pack.js";
 import { geometry } from "../src/engine/geometry.js";
-import { palette, pal32, snap32, preparePalette } from "../src/engine/palette.js";
+import { palette, packedPalette, quantize, preparePalette } from "../src/engine/palette.js";
 import { makeRelay, traceRelay, relayRoutes, turnPort } from "../src/game/relay.js";
 
 test("Packing bonuses require intact cargo in the backpack", () => {
@@ -26,15 +26,15 @@ test("Ray distance and flood-fill predecessor", () => {
   assert.equal(geometry.trace(walls, 4, 1.5, 1.5, 1, 0).d, 1.5);
   assert.equal(geometry.flood(walls, 4, [1, -1, 4, -4], null, 5)[6], 5);
 });
-test("The final palette contains 32 fixed colours", () => {
-  assert.equal(new Set(palette).size, 32);
+test("The final palette contains 16 fixed colours", () => {
+  assert.equal(new Set(palette).size, 16);
   preparePalette();
-  assert.deepEqual([...snap32(Uint32Array.from(pal32))], pal32);
+  assert.deepEqual([...quantize(Uint32Array.from(packedPalette))], packedPalette);
   const swatches = Uint32Array.from(
     { length: 32768 },
     (_, i) => (i & 31) * 8 + ((i >> 5) & 31) * 2048 + (i >> 10) * 524288,
   );
-  assert([...snap32(swatches)].every((c) => pal32.includes(c)));
+  assert([...quantize(swatches)].every((c) => packedPalette.includes(c)));
 });
 test("4096 lift seeds cover all 8 circuits, each initially open and solvable", () => {
   const covered = new Set();
