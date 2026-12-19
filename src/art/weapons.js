@@ -108,40 +108,9 @@ function profile(i) {
 export function prepareWeapons() {
   for (let i = 0; i < 4; i++) guns.push(sprite(7, i % 2, i >> 1, 2, 2, 128, 200));
   guns.push(sickle());
+  for (let i = 0; i < 4; i++) cartridges.push(sprite(8, i, 3, 4, 4, 58));
   for (let i = 0; i < 5; i++) arms.push(profile(i));
 }
 export { arms };
-const cartridges = Array.from({ length: 4 }, (_, j) =>
-  art(
-    36,
-    32,
-    (b, p, k) => {
-      if (!j)
-        for (let i of [3, 14, 25]) {
-          k(i, 5, 9, 22, "#a34832");
-          k(i, 22, 9, 6, amber);
-          b(i + 2, 7, 2, 14, red);
-        }
-      if (j === 1)
-        for (let i of [4, 18]) {
-          k(i, 6, 13, 24, "#48556a");
-          for (let l = 0; l < 3; l++) b(i + 2 + l * 3, 10, 2, 16, ink);
-          k(i + 2, 2, 9, 5, amber);
-        }
-      if (j === 2)
-        for (let i of [5, 12, 19, 26]) {
-          p([i, 11, i + 2, 0, i + 5, 11], white);
-          k(i, 10, 6, 19, ice);
-        }
-      if (j === 3) {
-        k(3, 6, 30, 21, "#342d2e");
-        k(7, 2, 22, 28, "#604f44");
-        k(10, 6, 16, 20, gold);
-        b(16, 9, 4, 14, white);
-      }
-    },
-    4,
-  ),
-);
-
+const cartridges = [];
 export { cartridges, guns };

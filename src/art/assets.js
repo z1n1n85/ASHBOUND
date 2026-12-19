@@ -1,5 +1,6 @@
 // Source paths are relative to the game page. Portable builds embed just these files.
 const imageFiles = {
+  relics: "assets/items/relics.png",
   arsenal: "assets/items/arsenal.png",
   sentinels: "assets/characters/sentinels.png",
   cover: "assets/ui/title.png",
@@ -18,8 +19,16 @@ function imageResource(key) {
   return img;
 }
 const cover = imageResource("cover");
-const atlases = ["actors", "cargo", "tiles", "horde", "knights", "letters", "sentinels", "arsenal"].map(
-  imageResource,
-);
+const atlases = [
+  "actors",
+  "cargo",
+  "tiles",
+  "horde",
+  "knights",
+  "letters",
+  "sentinels",
+  "arsenal",
+  "relics",
+].map(imageResource);
 
 export { atlases, cover, imageFiles };

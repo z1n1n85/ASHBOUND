@@ -79,7 +79,7 @@ function loadArt() {
   for (let j = 0; j < 8; j++)
     beings[8 + j] = extract(3, (j >> 1) + 4 * (j & 1), 2, [84, 110, 96, 138][j >> 1]);
   for (let j = 0; j < 16; j++) {
-    cargoArt[j] = extract(1, j, 4, 88);
+    cargoArt[j] = j < 12 ? extract(8, j, 4, 96) : extract(1, j, 4, 88);
     if (j < 12) {
       let a = cargoArt[j],
         c = a.getContext("2d"),
@@ -98,7 +98,8 @@ function loadArt() {
       ];
       for (let k = 0; k < px.length; k += 4) {
         let value = round((0.32 * px[k] + 0.52 * px[k + 1] + 0.16 * px[k + 2]) / 30);
-        px.set(bronze[min(value, 8)], k);
+        const tone = bronze[min(value, 8)];
+        for (let b = 0; b < 3; b++) px[k + b] = px[k + b] * 0.38 + tone[b] * 0.62;
       }
       c.putImageData(img, 0, 0);
     }
