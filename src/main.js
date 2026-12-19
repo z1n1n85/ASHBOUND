@@ -1,3 +1,4 @@
+import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
 import { atlases, cover } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
@@ -33,27 +34,29 @@ function loop(now) {
   let key =
     menuState.mode === "menu"
       ? [menuState.mode, menuState.selection, soundState.enabled, floor(playState.time * 16)].join("|")
-      : ["play", "transit", "climb"].includes(menuState.mode)
-        ? ""
-        : [
-            menuState.mode,
-            menuState.selection,
-            bagState.focus,
-            worldState.level,
-            tradeState.discussion,
-            playState.run?.coins,
-            menuState.mapLevel,
-            menuState.mode === "relay" ? playState.run.relay.turns : 0,
-            deviceState.usingPad,
-            soundState.enabled,
-            deviceState.mouseX,
-            deviceState.mouseY,
-            menuState.alertTime > 0 ? menuState.alert : "",
-            bagState.hand ? JSON.stringify(bagState.hand) : "",
-            menuState.mode === "bag" ? JSON.stringify(bagState.items) : "",
-            bagState.loadout,
-            bagState.dropping,
-          ].join("|");
+      : menuState.mode === "intro"
+        ? "intro/" + floor(menuState.introTime * 24)
+        : ["play", "transit", "climb"].includes(menuState.mode)
+          ? ""
+          : [
+              menuState.mode,
+              menuState.selection,
+              bagState.focus,
+              worldState.level,
+              tradeState.discussion,
+              playState.run?.coins,
+              menuState.mapLevel,
+              menuState.mode === "relay" ? playState.run.relay.turns : 0,
+              deviceState.usingPad,
+              soundState.enabled,
+              deviceState.mouseX,
+              deviceState.mouseY,
+              menuState.alertTime > 0 ? menuState.alert : "",
+              bagState.hand ? JSON.stringify(bagState.hand) : "",
+              menuState.mode === "bag" ? JSON.stringify(bagState.items) : "",
+              bagState.loadout,
+              bagState.dropping,
+            ].join("|");
   if (key && sceneKey === key) {
     requestAnimationFrame(loop);
     return;
@@ -61,7 +64,8 @@ function loop(now) {
   sceneKey = key;
   menuState.clicks = [];
   el.style.cursor = menuState.mode === "play" ? "none" : under() ? "pointer" : "default";
-  if (menuState.mode === "menu") title();
+  if (menuState.mode === "intro") intro();
+  else if (menuState.mode === "menu") title();
   else if (menuState.mode === "play") {
     renderWorld();
     hud();

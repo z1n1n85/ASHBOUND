@@ -4,7 +4,7 @@ import { cell } from "../engine/grid.js";
 import { axis, btn, controller } from "../engine/input.js";
 import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../engine/math.js";
 import { damageCargo, fight } from "./combat.js";
-import { message } from "./run.js";
+import { message, start } from "./run.js";
 import { arrive, travel } from "./travel.js";
 import { collectAmmo, fireWeapon } from "./weapons.js";
 import { bagState } from "../state/bag.js";
@@ -21,6 +21,11 @@ function update(dt) {
   controller();
   scoreMusic();
   menuState.alertTime -= dt;
+  if (menuState.mode === "intro") {
+    menuState.introTime += dt;
+    if (menuState.introTime >= 15) start();
+    return;
+  }
   if (menuState.mode === "relay") {
     if (playState.run.relay.powered && (playState.run.relay.delay -= dt) <= 0)
       travel(worldState.level ? 0 : 1);

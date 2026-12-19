@@ -56,7 +56,14 @@ function opts() {
     ];
   if (menuState.mode === "menu")
     return [
-      ["ПРИНЯТЬ НОШУ", () => start()],
+      [
+        "ПРИНЯТЬ НОШУ",
+        () => {
+          menuState.introTime = 0;
+          menuState.shot = -1;
+          menu("intro");
+        },
+      ],
       ["УПРАВЛЕНИЕ", help],
       ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
     ];
@@ -101,6 +108,10 @@ function opts() {
 }
 
 function act(k) {
+  if (menuState.mode === "intro") {
+    if (["yes", "go", "back", "pause"].includes(k)) start();
+    return;
+  }
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
   let dx = +(k === "right") - (k === "left"),
     dy = +(k === "down") - (k === "up");
