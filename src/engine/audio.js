@@ -4,11 +4,14 @@ import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { soundState } from "../state/sound.js";
 
-// Two original scores. Eight-bit wavetables, fixed-rate chip drums and circular echoes.
+import { ambience, musicId, stepSeconds } from "./ambience.js";
 
-function compose(battle) {
+// Four ambient scores and one combat track. Eight-bit wavetables, fixed-rate chip drums and circular echoes.
+
+function compose(id) {
+  const battle = id === 1;
   const rate = 16000,
-    step = battle ? 0.125 : 0.25,
+    step = stepSeconds[id],
     n = rate * step * 128,
     track = new Float32Array(n),
     random = rng(945);
@@ -73,7 +76,9 @@ function compose(battle) {
   for (let j = 0; j < 8; j++) {
     let t = j * 16,
       root = [38, 39, 34, 33, 38, 34, 36, 33][j];
-    if (!battle) {
+    if (id >= 2) {
+      ambience(id, j, t, note, drum);
+    } else if (!battle) {
       note(t, root, 21, 0.109, 0, 0.53);
       note(t, root + 7, 19, 0.055, 1, 0.7);
       note(t + 2, root + 12, 15, 0.034, 0, 0.72);
@@ -111,9 +116,21 @@ function compose(battle) {
 function scoreMusic() {
   if (!soundState.audioCtx) return;
   let now = soundState.audioCtx.currentTime,
-    id = !soundState.enabled ? -1 : menuState.mode === "play" && now < soundState.combatUntil ? 1 : 0;
+    id = musicId(soundState.enabled, menuState.mode === "play" && now < soundState.combatUntil, now);
   if ((soundState.musicVoice?.id ?? -1) === id) return;
-  let fade = id === 0 ? 0.85 : 0.09;
+  let fade =
+    id === 1 || id < 0 ? 0.09 : !soundState.musicVoice || soundState.musicVoice.id === 1 ? 0.85 : 3;
+  // A shot or mute can interrupt a long crossfade.
+  const tail = soundState.musicTail;
+  if (tail && tail.until > now + fade) {
+    const gain = tail.amp.gain,
+      v = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(v, now);
+    gain.linearRampToValueAtTime(0, now + fade);
+    tail.src.stop(now + fade + 0.01);
+  }
+  soundState.musicTail = null;
   if (soundState.musicVoice) {
     let { src, amp } = soundState.musicVoice;
     let volume = amp.gain.value;
@@ -121,6 +138,7 @@ function scoreMusic() {
     amp.gain.setValueAtTime(volume, now);
     amp.gain.linearRampToValueAtTime(0, now + fade);
     src.stop(now + fade + 0.01);
+    soundState.musicTail = { src, amp, until: now + fade };
     soundState.musicVoice = null;
   }
   if (id < 0) return;
@@ -133,8 +151,8 @@ function scoreMusic() {
   amp.gain.value = 0;
   now = soundState.audioCtx.currentTime;
   amp.gain.setValueAtTime(0, now);
-  amp.gain.linearRampToValueAtTime(id ? 0.74 : 0.67, now + fade);
-  src.start(now, id ? 0 : now % src.buffer.duration);
+  amp.gain.linearRampToValueAtTime(id === 1 ? 0.74 : 0.67, now + fade);
+  src.start(now, id === 1 ? 0 : (now % 180) % src.buffer.duration);
   soundState.musicVoice = { id, src, amp };
 }
 function initSound() {

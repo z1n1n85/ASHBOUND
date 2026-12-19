@@ -3,6 +3,7 @@ const soundState = {
   enabled: true,
   scores: [],
   musicVoice: null,
+  musicTail: null,
   combatUntil: 0,
 };
 
