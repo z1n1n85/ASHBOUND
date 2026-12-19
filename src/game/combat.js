@@ -34,6 +34,7 @@ function burst(o, color, n = 12) {
 function hurt(n, origin) {
   if (playState.player.inv > 0 || menuState.mode !== "play" || !worldState.zone[cell(playState.player)])
     return;
+  playState.run.combatEnd = playState.gameTime + 7;
   sceneState.hitDirs.push({
     angle: atan2(origin.y - playState.player.y, origin.x - playState.player.x),
     time: 1.28,
@@ -161,6 +162,7 @@ function fight(dt) {
     let a = atan2(goal.y - e.y, goal.x - e.x);
     if (seen && e.cd < 0 && d < type.reach) {
       e.attack = 0.32;
+      playState.run.combatEnd = playState.gameTime + 7;
       if (!ranged || d < 1) hurt(round(type.damage * (e.tier === 3 ? 1.32 : 1)), e);
       else {
         worldState.shots.push({

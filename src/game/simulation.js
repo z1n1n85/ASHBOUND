@@ -6,7 +6,7 @@ import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } fr
 import { damageCargo, fight } from "./combat.js";
 import { message } from "./run.js";
 import { arrive, travel } from "./travel.js";
-import { fireWeapon } from "./weapons.js";
+import { collectAmmo, fireWeapon } from "./weapons.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
@@ -150,6 +150,7 @@ function update(dt) {
   );
   if (deviceState.mouseFire || key("Space") || btn(7)) fireWeapon();
   fight(dt);
+  if (menuState.mode === "play") collectAmmo();
 }
 
 export { update };

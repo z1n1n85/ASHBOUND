@@ -1,3 +1,5 @@
+import { valid } from "./inventory.js";
+import { weigh } from "./transfer.js";
 import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
 import { bounty } from "../data/merchants.js";
@@ -39,14 +41,50 @@ function nearbyLoot() {
     }
   return near;
 }
-function takeLoot() {
-  let o = nearbyLoot();
+function inCombat() {
+  return worldState.zone[cell(playState.player)] && playState.gameTime < playState.run.combatEnd;
+}
+export function collectAmmo() {
+  if (!inCombat() || playState.gameTime < playState.run.nextPickup) return;
+  playState.run.nextPickup = playState.gameTime + 0.14;
+  for (let j = worldState.objects.length - 1; j >= 0; j--) {
+    const o = worldState.objects[j],
+      p = playState.player;
+    if (
+      o.kind === "loot" &&
+      o.id === 0 &&
+      p.ammo[o.ammo] < ammoCaps[o.ammo] &&
+      abs((p.z || 0) - (o.z || 0)) < 0.5 &&
+      dist(p, o) < 1.15 &&
+      clear(p, o)
+    )
+      takeLoot(o);
+  }
+}
+function takeLoot(o = nearbyLoot()) {
   if (!o) return;
   if (o.id === 0) {
     let i = o.ammo ?? 0;
     if (playState.player.ammo[i] >= ammoCaps[i]) return message("БОЕЗАПАС ПОЛОН");
     let n = min(ammoCaps[i] - playState.player.ammo[i], ammoPack[i]);
-    if (!ammoItem(i)) return beginPlacement(equipment(5 + i), 0, n, o);
+    if (!ammoItem(i)) {
+      const q = equipment(5 + i);
+      if (!inCombat()) return beginPlacement(q, 0, n, o);
+      q.right = false;
+      let best = Infinity,
+        spot;
+      for (let y = 4; y >= 0; y--)
+        for (let x = 0; x < 7; x++) {
+          const score = abs(x - 3 + bagState.bias * bagState.bagMass * 3) + (4 - y) * 0.25;
+          if (score < best && valid(q, { ...q, x, y })) {
+            best = score;
+            spot = { x, y };
+          }
+        }
+      if (!spot || bagState.bagMass + q.kg > 48) return message("НЕТ МЕСТА ДЛЯ ПАТРОНОВ", 0.6);
+      bagState.items.push(Object.assign(q, spot));
+      weigh();
+    }
     playState.player.ammo[i] += n;
     message(weapons[i] + " +" + n, 1.6);
   }
@@ -110,6 +148,7 @@ function fireWeapon() {
     sound(68, 0.07);
     return;
   }
+  playState.run.combatEnd = playState.gameTime + 7;
   if (!melee) {
     playState.player.ammo[a]--;
     if (soundState.audioCtx) {
