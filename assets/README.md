@@ -2,7 +2,7 @@
 
 ## Рабочие файлы
 
-[Загрузчик](../src/art/assets.js) содержит список из семи PNG. Пути считаются от корня проекта. Сборщик встраивает эти же файлы в автономную игру.
+[Загрузчик](../src/art/assets.js) содержит список игровых PNG. Пути считаются от корня проекта. Сборщик встраивает эти же файлы в автономную игру.
 
 | Файл | Содержание |
 | --- | --- |
@@ -10,6 +10,7 @@
 | [characters/actors.png](characters/actors.png) | Первые четыре типа врагов |
 | [characters/horde.png](characters/horde.png) | Четыре дополнительных типа врагов |
 | [characters/knights.png](characters/knights.png) | Три портрета торговцев |
+| [characters/sentinels.png](characters/sentinels.png) | Фигуры рыцарей в мире |
 | [items/cargo.png](items/cargo.png) | Посылки, предметы снабжения и снаряжение для скалы |
 | [ui/title.png](ui/title.png) | Обложка главного меню |
 | [ui/blackletter.png](ui/blackletter.png) | Рабочая копия присланного алфавита для логотипа |
