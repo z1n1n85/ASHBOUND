@@ -68,7 +68,14 @@ function damageCargo(v, crash = v >= 6) {
             ? 4
             : 11
         : Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
+      const before = q.hp;
       q.hp = max(0, q.hp - loss);
+      const notices = (playState.run.damageNotices ??= []);
+      const old = notices.find((n) => n.item === q && n.until > playState.time);
+      if (old) {
+        old.loss += before - q.hp;
+        old.until = playState.time + 3;
+      } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
     }
   breakGear();
   bagState.perks = evaluatePack(bagState.items);

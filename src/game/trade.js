@@ -43,8 +43,7 @@ function breakGear() {
   normalizeGun();
   weigh();
   bagState.focus = 0;
-  playState.run.broken = gone.map((q) => q.name).join("   ");
-  playState.run.brokenTime = playState.time + 4;
+
   sceneState.flash = 0;
   sound(145, 0.42, "sawtooth", 0.09, 33);
 }

@@ -43,10 +43,6 @@ function hud() {
   casing(1047, 15, 217, 246);
   mapView(1056, 24, 11.5, true);
   label(keyName("M", "VIEW") + "  КАРТА", 1155, 238, 17, milk, "center");
-  if (playState.run.brokenTime > playState.time) {
-    rect(383, 69, 514, 36, ink);
-    label("УТРАЧЕНО   /   " + playState.run.broken, 640, 87, 17, red, "center", "", g, 492);
-  }
   if (playState.run.coinTime > playState.time)
     label("+" + playState.run.lastCoin + " КР", 302, 128, 19, gold, "center");
   if (playState.fall <= 0) showWeakness();

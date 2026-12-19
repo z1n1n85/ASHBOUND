@@ -1,3 +1,4 @@
+import { damageNotices } from "./ui/damage.js";
 import { atlases, cover } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
 import { el, g } from "./engine/canvas.js";
@@ -71,6 +72,7 @@ function loop(now) {
   else if (menuState.mode === "shop") shopScreen();
   else if (menuState.mode === "relay") relayScreen();
   else result();
+  if (["play", "climb", "transit"].includes(menuState.mode)) damageNotices();
   // One final conversion includes illumination, translucent HUD, transitions and screen shake.
   indexed(g, 1280, 720);
   if (menuState.mode !== "play") el.style.cursor = under() ? "pointer" : "default";
