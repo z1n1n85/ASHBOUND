@@ -17,9 +17,9 @@ function instrumentLights(icon, figure) {
     ctx.fillRect(x, y, w, h);
   }
   if (figure === 0) {
-    lamp(43, 26, 4, 1, ice);
-    lamp(53, 54, 1, 4, ice);
-    lamp(29, 55, 3, 1, ice);
+    lamp(54, 33, 3, 1, ice);
+    lamp(63, 58, 1, 4, ice);
+    lamp(40, 59, 3, 1, ice);
   } else if (figure === 1) {
     for (const x of [38, 44]) lamp(x, 12, 2, 2, red);
     for (const y of [31, 33, 35]) lamp(40, y, 5, 1, red);
@@ -40,7 +40,10 @@ function prepareKnights() {
     ctx.drawImage(src, (col * src.width) / 3 + 5, 0, src.width / 3 - 10, src.height, 0, 0, 175, 267);
     portraits.push(pic);
     // The spiked shoulder extends past the first third of the 1536px atlas.
-    const icon = sprite(6, figure, 0, 3, 1, 132, undefined, [0, 466, 1024, 1536]);
+    const icon =
+      figure === 0
+        ? sprite(9, 0, 0, 1, 1, 132)
+        : sprite(6, figure, 0, 3, 1, 132, undefined, [0, 466, 1024, 1536]);
     instrumentLights(icon, figure);
     knightIcons.push(icon);
   }

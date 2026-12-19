@@ -10,7 +10,8 @@
 | [characters/actors.png](characters/actors.png) | Первые четыре типа врагов |
 | [characters/horde.png](characters/horde.png) | Четыре дополнительных типа врагов |
 | [characters/knights.png](characters/knights.png) | Три портрета торговцев |
-| [characters/sentinels.png](characters/sentinels.png) | Фигуры рыцарей в мире |
+| [characters/sentinels.png](characters/sentinels.png) | Рыцарь без ключа и Сборщик пепла (средняя и правая фигуры) |
+| [characters/bellringer.png](characters/bellringer.png) | Глухой звонарь с удлинённым козырьком |
 | [items/arsenal.png](items/arsenal.png) | Четыре вида оружия от первого лица |
 | [items/relics.png](items/relics.png) | Двенадцать грузов и четыре стопки боеприпасов |
 | [items/cargo.png](items/cargo.png) | Исходные посылки, предметы снабжения и снаряжение для скалы |
