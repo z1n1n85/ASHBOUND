@@ -1,0 +1,308 @@
+import { cargoArt } from "../art/load.js";
+import { goods } from "../data/freight.js";
+import { g } from "../engine/canvas.js";
+import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
+import { label } from "../engine/font.js";
+import { clamp, floor, max, min, round } from "../engine/math.js";
+import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
+import { evaluatePack } from "../game/pack.js";
+import { condition } from "../game/run.js";
+import { endBag, openMap, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
+import { bagState } from "../state/bag.js";
+import { deviceState } from "../state/device.js";
+import { menuState } from "../state/menu.js";
+import { playState } from "../state/play.js";
+import { tradeState } from "../state/trade.js";
+import { worldState } from "../state/world.js";
+import { inscription, ironBoard, relief, seal, trim } from "./frames.js";
+import { act } from "./navigation.js";
+import { equipBox, iconFor } from "./trade.js";
+import { hot, keyName, simpleBtn } from "./widgets.js";
+
+function objectIcon(q, x, y, w, h) {
+  let img = q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
+  if (!img) return;
+  let rt = img.width / img.height,
+    k = min(w / img.width, h / img.height, 1.68);
+  g.save();
+  g.imageSmoothingEnabled = false;
+  let iw = round(img.width * k),
+    ih = round(img.height * k);
+  g.drawImage(img, round(x + (w - iw) * 0.5), round(y + (h - ih) * 0.5), iw, ih);
+  g.restore();
+}
+function gridBox(i, j, held = false) {
+  let x = (i.right ? RX : GX) + i.x * GS,
+    y = GY + i.y * GS,
+    w = i.w * GS - 4,
+    h = i.h * GS - 4;
+  let bad = held && !valid(bagState.items[j], i),
+    a = bad ? red : amber,
+    sel = j === bagState.focus;
+  relief(x - 1, y - 1, w + 2, h + 2, sel ? "chosen" : "slot");
+  if (bad) {
+    rect(x + 2, y + 2, w - 4, h - 4, "#74342b91");
+    box(x + 1, y + 1, w - 2, h - 2, red, 2);
+  }
+  if (i.equip) {
+    equipBox(i, x, y, w, h);
+    if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
+    return;
+  }
+  let to = targetName(i).toUpperCase();
+  if (w >= 140 && h >= 140) {
+    objectIcon(i, x + 12, y + 8, w - 24, h - 61);
+    label(i.name + "  " + i.kg + " кг", x + w / 2, y + h - 39, 15, milk, "center");
+    label(to, x + w / 2, y + h - 17, min(18, floor((w - 10) / (0.61 * to.length))), a, "center");
+  } else if (h > 100) {
+    objectIcon(i, x + 7, y + 19, w - 14, h - 62);
+    label(i.kg + " кг", x + w / 2, y + h - 35, 14, milk, "center");
+    label(to, x + w / 2, y + h - 15, 14, a, "center", "", g, w - 7);
+  } else {
+    let tw = clamp(w * 0.56, 85, 139),
+      area = w - tw - 12;
+    objectIcon(i, x + 8, y + 7, area, h - 14);
+    label(i.kg + " кг", x + w - tw * 0.5 - 6, y + 23, 15, milk, "center");
+    label(to, x + w - tw * 0.5 - 6, y + 47, 16, a, "center", "", g, tw);
+  }
+  rect(x + 5, y + h - 5, w - 10, 3, "#492727");
+  rect(x + 5, y + h - 5, ((w - 10) * i.hp) / 100, 3, i.hp < 60 ? red : ice);
+  if (i.hp < 100) {
+    rect(x + 4, y + 4, 45, 18, ink);
+    label(i.hp + "%", x + 7, y + 13, 14, red);
+  }
+  if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
+}
+function packGuide() {
+  inscription("СВЯЗИ ГРУЗОВ", RX + 24, 211, 23, white);
+  let notes = [
+    ["ОПОРА", "От 10 кг на дне рюкзака", "Потеря баланса при беге и ветре −25%", bagState.perks.base],
+    [
+      "АМОРТИЗАЦИЯ",
+      "Общий край от двух клеток",
+      "Урон этим посылкам при падении −50%",
+      bagState.perks.safe.size,
+    ],
+    [
+      "КОНТУР",
+      "Соседние грузы с разными адресами",
+      "Интервал между выстрелами −15%",
+      bagState.perks.link,
+    ],
+  ];
+  for (let [j, [title, rule, bonus, on]] of notes.entries()) {
+    let y = 255 + j * 98;
+    rect(RX + 23, y - 13, 5, 72, on ? (j === 1 ? ice : gold) : "#493e39");
+    label(title, RX + 45, y, 18, on ? (j === 1 ? ice : gold) : milk);
+    label(on ? "ВКЛ" : "ВЫКЛ", RX + 494, y, 16, on ? milk : grey, "right");
+    label(rule, RX + 45, y + 25, 17, milk);
+    label(bonus, RX + 45, y + 49, 16, grey);
+  }
+}
+function bag() {
+  ironBoard();
+  let todo = pending(),
+    i = bagState.hand || bagState.items[bagState.focus],
+    next = worldState.stops[playState.leg + 1];
+  seal(84, 65, 21, amber);
+  inscription(
+    bagState.dropping ? "ПЕРЕДАЧА ГРУЗА" : bagState.loadout ? "ПОГРУЗКА" : "СНАРЯЖЕНИЕ",
+    126,
+    64,
+    33,
+    white,
+  );
+
+  label(keyName("M", "VIEW") + "   КАРТА", 1207, 64, 18, amber, "right");
+  hot(987, 34, 246, 42, openMap);
+  rect(45, 98, 1190, 2, "#80664d");
+  relief(513, 82, 254, 34, "wing");
+  inscription("РЮКЗАК", GX + 6, 128, 22, white);
+  label(bagState.bagMass + " / 48 КГ", GX + 524, 128, 18, amber, "right");
+  inscription(
+    bagState.dropping
+      ? "ПРИЁМ  /  " + next.name.toUpperCase()
+      : bagState.loadout
+        ? "СКЛАД  /  " + worldState.stops[playState.leg].name.toUpperCase()
+        : "СТОЛ ДЛЯ УКЛАДКИ",
+    RX + 2,
+    128,
+    20,
+    white,
+  );
+  label("ОСТАЛОСЬ " + todo.length, 1223, 128, 16, todo.length ? amber : ice, "right");
+  for (let X of [GX, RX]) {
+    relief(X - 26, GY - 26, 580, 428, "vault");
+    rect(X - 2, GY - 2, 532, 380, "#09090b");
+    if (X === RX && !bagState.dropping) continue;
+    for (let x = 0; x < 7; x++)
+      for (let y = 0; y < 5; y++) {
+        let u = X + x * GS,
+          v = GY + y * GS;
+        rect(u, v, GS - 4, GS - 4, "#0b0a0d");
+        box(u, v, 74, 74, "#352d29", 2);
+        rect(u - 2, v - 2, 4, 4, "#604f44");
+      }
+  }
+  let toRight = bagState.hand ? bagState.hand.right : bagState.dropping;
+  g.save();
+  g.translate(639, 362);
+  g.scale(toRight ? 1 : -1, 1);
+  seal(0, 0, 29, "#80664d");
+  path([-17, -7, 4, -7, 4, -17, 24, 0, 4, 17, 4, 7, -17, 7], gold);
+  g.restore();
+  rect(625, 413, 29, 25, ink);
+  label(keyName("F", "X"), 639, 426, 16, milk, "center");
+  if (!bagState.dropping && !todo.length && !bagState.hand) {
+    packGuide();
+  }
+  let k = 0,
+    rowH = min(74, floor(370 / max(1, todo.length)));
+  bagState.items.forEach((q, j) => {
+    if (!q.right || bagState.dropping) {
+      if (!bagState.hand || bagState.focus !== j) gridBox(q, j);
+      return;
+    }
+    let x = RX + 5,
+      y = GY + 5 + k++ * rowH,
+      a = amber;
+    relief(x, y, 517, rowH - 5, j === bagState.focus ? "chosen" : "slot");
+    objectIcon(q, x + 8, y + 4, 70, rowH - 14);
+    label(q.name + (q.fragile ? " *" : ""), x + 94, y + rowH * 0.29, 18, milk);
+    label(targetName(q).toUpperCase(), x + 94, y + rowH * 0.65, 16, a);
+    label(q.w + " × " + q.h, x + 307, y + 33, 17, grey);
+    label(q.kg + " кг", x + 497, y + 33, 19, milk, "right");
+    if (!bagState.hand) hot(x, y, 517, rowH - 5, () => pickFromGrid(j, x, y));
+  });
+  if (bagState.hand && (!bagState.hand.right || bagState.dropping))
+    gridBox(bagState.hand, bagState.focus, true);
+  if (bagState.hand && bagState.hand.right && !bagState.dropping) trim(RX - 6, GY - 6, 540, 388, ice);
+  label("БАЛАНС", GX, 585, 16, grey);
+  rect(130, 581, 155, 8, "#52513e");
+  rect(180, 581, 55, 8, ice);
+  rect(204 + bagState.bias * 75, 574, 7, 22, white);
+  label(
+    "СКОРОСТЬ " + round((100 * (4.22 - bagState.bagMass * 0.027)) / 4.22) + "%",
+    GX + 528,
+    585,
+    16,
+    grey,
+    "right",
+  );
+  label(
+    i.name + "   " + (i.fragile ? "ХРУПКОЕ   " : "") + "ЦЕЛОСТЬ " + i.hp + "%   /   " + targetName(i),
+    RX,
+    585,
+    16,
+    amber,
+  );
+  let msg = deviceState.usingPad
+    ? "Крестовина — выбор и движение. X — сменить сторону."
+    : "Перетащите ящики в рюкзак. Тяжёлые лучше класть вниз.";
+  if (bagState.dropping && !bagState.hand)
+    msg = "Перенесите вправо посылки для пункта «" + next.name + "». Остальные оставьте в рюкзаке.";
+  if (!todo.length && !bagState.hand)
+    msg = bagState.dropping
+      ? "Подтвердите передачу, чтобы получить награду."
+      : "Карта показывает все адреса партии. Порядок выбираете вы.";
+  let prevPack =
+    bagState.hand && valid(bagState.items[bagState.focus], bagState.hand)
+      ? evaluatePack(bagState.items.map((q, j) => (j === bagState.focus ? bagState.hand : q)))
+      : bagState.perks;
+  for (let { q, b, n } of prevPack.seams) {
+    let vertical = q.x + q.w === b.x,
+      X = GX + (vertical ? b.x : max(q.x, b.x) + n / 2) * GS - 2,
+      Y = GY + (vertical ? max(q.y, b.y) + n / 2 : b.y) * GS - 2;
+    let u = vertical ? 0 : 1,
+      v = 1 - u;
+    if (n >= 2) {
+      rect(X - 3 - 15 * u, Y - 3 - 15 * v, 6 + 30 * u, 6 + 30 * v, ink);
+      rect(X - 2 - 14 * u, Y - 2 - 14 * v, 4 + 28 * u, 4 + 28 * v, ice);
+    }
+    if (q.to !== b.to) {
+      path([X - 9, Y, X, Y - 9, X + 9, Y, X, Y + 9], ink);
+      path([X - 6, Y, X, Y - 6, X + 6, Y, X, Y + 6], gold);
+    }
+  }
+  label("ОПОРА", 49, 611, 15, prevPack.base ? gold : grey);
+  label("ЗАЩИТА ×" + prevPack.safe.size, 150, 611, 15, prevPack.safe.size ? ice : grey);
+  label("КОНТУР", 302, 611, 15, prevPack.link ? gold : grey);
+  if (bagState.dropping) {
+    let a = bagState.items.filter((q) => q.to === playState.leg + 1),
+      f = condition(a);
+    label(
+      "ЗА СДАЧУ  +" +
+        round(f * 22) +
+        " ОЗ   +" +
+        round(f * 12) +
+        " БРОНИ   БОЕЗАПАС " +
+        round(f * 100) +
+        "%",
+      RX,
+      611,
+      15,
+      amber,
+    );
+  } else if (bagState.hand) {
+    msg = "От 10 кг на дне — опора. Стык от 2 клеток — защита. Разные адреса рядом — контур.";
+    label("ПОТЕРЯ БАЛАНСА −25%   УРОН −50%   ИНТЕРВАЛ −15%", RX, 611, 14, grey);
+  }
+  if (tradeState.purchase)
+    msg = bagState.hand
+      ? "Найдите место в рюкзаке. " +
+        keyName("R", "Y") +
+        " — поворот. " +
+        keyName("ESC", "B") +
+        " — отпустить."
+      : (tradeState.purchase.loot
+          ? "Подбор"
+          : tradeState.purchase.price
+            ? "К оплате " + tradeState.purchase.price + " КР"
+            : "Дар рыцаря") +
+        "     /     " +
+        keyName("ESC", "B") +
+        " — отменить и вернуть вещи на свои места.";
+  else if (bagState.hand?.equip && !bagState.dropping)
+    msg = "Оружие и подсумки теряют прочность при уроне. В убежищах их чинят рыцари.";
+  label(
+    menuState.alertTime > 0
+      ? menuState.alert
+      : msg || "Дно от 10 кг — опора. Стык 2 клетки — защита. Разные адреса рядом — быстрый огонь.",
+    48,
+    634,
+    16,
+    menuState.alertTime > 0 ? red : milk,
+  );
+  simpleBtn(
+    47,
+    650,
+    218,
+    keyName("ПРОБЕЛ", "A") + (bagState.hand ? "  ПОЛОЖИТЬ" : "  ВЗЯТЬ"),
+    selectItem,
+  );
+  simpleBtn(279, 650, 220, keyName("R", "Y") + "  ПОВЕРНУТЬ", rotate);
+  simpleBtn(513, 650, 220, keyName("ESC", "B") + "  НАЗАД", () => endBag(true));
+  simpleBtn(
+    747,
+    650,
+    484,
+    keyName("ENTER", "MENU") +
+      (bagState.hand
+        ? "  ПОЛОЖИТЬ"
+        : tradeState.purchase
+          ? tradeState.purchase.loot
+            ? "  ПОДОБРАТЬ"
+            : tradeState.purchase.price
+              ? "  КУПИТЬ ЗА " + tradeState.purchase.price + " КР"
+              : "  ПРИНЯТЬ ДАР"
+          : bagState.dropping
+            ? "  ПОДТВЕРДИТЬ ПЕРЕДАЧУ"
+            : bagState.loadout
+              ? "  НАЧАТЬ ДОСТАВКУ"
+              : "  ПРОДОЛЖИТЬ"),
+    () => act("go"),
+    !todo.length && !bagState.hand,
+  );
+}
+
+export { bag };

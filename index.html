@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ASHBOUND</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles/game.css">
+</head>
+<body>
+  <canvas id="screen" width="1280" height="720" tabindex="0" aria-label="ASHBOUND. Нажмите Enter или A, чтобы начать рейс."></canvas>
+  <div id="notice" data-source-page>Загрузка ASHBOUND…</div>
+  <script>
+    if (location.protocol === 'file:' && document.querySelector('[data-source-page]')) {
+      document.getElementById('notice').innerHTML = 'Для локальной игры запустите play.cmd в папке проекта или откройте <a href="dist/ASHBOUND.html">собранную игру</a>.';
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

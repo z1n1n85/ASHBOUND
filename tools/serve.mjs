@@ -1,0 +1,30 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname } from "node:path";
+
+const root = new URL("../", import.meta.url);
+const port = Number(process.env.PORT || 8080);
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".png": "image/png",
+};
+const server = createServer(async (req, res) => {
+  try {
+    let { pathname } = new URL(req.url, "http://127.0.0.1");
+    if (pathname === "/") pathname = "/index.html";
+    const type = types[extname(pathname)];
+    if (!type || !/^\/(?:index\.html|(?:src|styles|assets)\/[\w/-]+\.\w+)$/.test(pathname))
+      throw Error("Unknown file");
+    const bytes = await readFile(new URL(pathname.slice(1), root));
+    res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
+    res.end(bytes);
+  } catch {
+    res.writeHead(404);
+    res.end("Not found");
+  }
+});
+server.listen(port, "127.0.0.1", () =>
+  console.log("ASHBOUND http://127.0.0.1:" + server.address().port + "/  (Ctrl+C)"),
+);

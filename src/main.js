@@ -1,0 +1,92 @@
+import { atlases, cover } from "./art/assets.js";
+import { loadArt } from "./art/load.js";
+import { el, g } from "./engine/canvas.js";
+import { under } from "./engine/input.js";
+import { clamp, floor } from "./engine/math.js";
+import { indexed } from "./engine/palette.js";
+import { renderWorld } from "./engine/render.js";
+import { update } from "./game/simulation.js";
+import { bagState } from "./state/bag.js";
+import { deviceState } from "./state/device.js";
+import { menuState } from "./state/menu.js";
+import { playState } from "./state/play.js";
+import { soundState } from "./state/sound.js";
+import { tradeState } from "./state/trade.js";
+import { worldState } from "./state/world.js";
+import { climbScreen } from "./ui/climb.js";
+import { hud } from "./ui/hud.js";
+import { bag } from "./ui/inventory.js";
+import { mapScreen } from "./ui/map.js";
+import { title } from "./ui/menu.js";
+import { relayScreen } from "./ui/relay.js";
+import { helpScreen, result } from "./ui/screens.js";
+import { shopScreen } from "./ui/trade.js";
+
+// The input module installs listeners once. No game state lives on window.
+let lastFrame = 0,
+  sceneKey = "";
+function loop(now) {
+  let dt = clamp((now - lastFrame) / 1000, 0, 0.065);
+  lastFrame = now;
+  update(dt);
+  let key =
+    menuState.mode === "menu"
+      ? [menuState.mode, menuState.selection, soundState.enabled, floor(playState.time * 16)].join("|")
+      : ["play", "transit", "climb"].includes(menuState.mode)
+        ? ""
+        : [
+            menuState.mode,
+            menuState.selection,
+            bagState.focus,
+            worldState.level,
+            tradeState.discussion,
+            playState.run?.coins,
+            menuState.mapLevel,
+            menuState.mode === "relay" ? playState.run.relay.turns : 0,
+            deviceState.usingPad,
+            soundState.enabled,
+            deviceState.mouseX,
+            deviceState.mouseY,
+            menuState.alertTime > 0 ? menuState.alert : "",
+            bagState.hand ? JSON.stringify(bagState.hand) : "",
+            menuState.mode === "bag" ? JSON.stringify(bagState.items) : "",
+            bagState.loadout,
+            bagState.dropping,
+          ].join("|");
+  if (key && sceneKey === key) {
+    requestAnimationFrame(loop);
+    return;
+  }
+  sceneKey = key;
+  menuState.clicks = [];
+  el.style.cursor = menuState.mode === "play" ? "none" : under() ? "pointer" : "default";
+  if (menuState.mode === "menu") title();
+  else if (menuState.mode === "play") {
+    renderWorld();
+    hud();
+  } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
+  else if (menuState.mode === "bag") bag();
+  else if (menuState.mode === "map") mapScreen();
+  else if (menuState.mode === "help") helpScreen();
+  else if (menuState.mode === "shop") shopScreen();
+  else if (menuState.mode === "relay") relayScreen();
+  else result();
+  // One final conversion includes illumination, translucent HUD, transitions and screen shake.
+  indexed(g, 1280, 720);
+  if (menuState.mode !== "play") el.style.cursor = under() ? "pointer" : "default";
+  requestAnimationFrame(loop);
+}
+async function boot() {
+  await Promise.all([cover, ...atlases].map((img) => img.decode()));
+  loadArt();
+  document.querySelector("#notice").hidden = true;
+  requestAnimationFrame(loop);
+}
+boot().catch((error) => {
+  document.querySelector("#notice").hidden = false;
+  document.querySelector("#notice").textContent =
+    "Не удалось загрузить графику ASHBOUND. Проверьте файлы в assets.";
+  console.error(error);
+});
+
+export { loop };

@@ -1,0 +1,21 @@
+// Source paths are relative to the game page. Portable builds embed just these files.
+const imageFiles = {
+  cover: "assets/ui/title.png",
+  actors: "assets/characters/actors.png",
+  cargo: "assets/items/cargo.png",
+  tiles: "assets/textures/tiles-v2.png",
+  horde: "assets/characters/horde.png",
+  knights: "assets/characters/knights.png",
+  letters: "assets/ui/blackletter.png",
+};
+const embeddedArt = JSON.parse(document.querySelector("#embedded-art")?.textContent || "{}");
+function imageResource(key) {
+  const img = new Image();
+  const file = imageFiles[key];
+  img.src = embeddedArt[file] || file;
+  return img;
+}
+const cover = imageResource("cover");
+const atlases = ["actors", "cargo", "tiles", "horde", "knights", "letters"].map(imageResource);
+
+export { atlases, cover, imageFiles };

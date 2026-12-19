@@ -1,0 +1,16 @@
+{
+  "name": "ashbound",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "ASHBOUND · одиночный шутер о доставке посылок",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "dev": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

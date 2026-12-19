@@ -1,0 +1,239 @@
+import { initSound, sound, toggleSound } from "./audio.js";
+import { el } from "./canvas.js";
+import { abs, clamp, hypot, max } from "./math.js";
+import { pointGrid, rotate, selectItem } from "../game/transfer.js";
+import { swapGun } from "../game/weapons.js";
+import { bagState } from "../state/bag.js";
+import { deviceState } from "../state/device.js";
+import { menuState } from "../state/menu.js";
+import { playState } from "../state/play.js";
+import { act, fullscreen, lock, pause, release } from "../ui/navigation.js";
+
+const bindings = {
+  ArrowUp: "up",
+  KeyW: "up",
+  ArrowDown: "down",
+  KeyS: "down",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+  KeyE: "yes",
+  Space: "yes",
+  Enter: "go",
+  Escape: "back",
+  Tab: "bag",
+  KeyI: "bag",
+  KeyM: "map",
+  KeyQ: "swap",
+  KeyR: "swap",
+  KeyF: "extra",
+  KeyP: "pause",
+  KeyG: "trade",
+};
+window.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (bindings[e.code] || e.code.startsWith("Shift")) e.preventDefault();
+  deviceState.usingPad = false;
+  deviceState.keys.add(e.code);
+  if (e.repeat) return;
+  initSound();
+  if (e.code === "F11") return;
+  if (e.code === "KeyV") toggleSound();
+  if (e.code === "F10") {
+    e.preventDefault();
+    fullscreen();
+  }
+  if (menuState.mode === "play" && /^Digit[1-5]$/.test(e.code)) {
+    swapGun(0, +e.code.slice(-1) - 1);
+    return;
+  }
+  if (
+    menuState.mode === "play" &&
+    [
+      "Space",
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+    ].includes(e.code)
+  )
+    return;
+  let k = bindings[e.code];
+  if (k) {
+    if (k === "go" && menuState.mode !== "bag") k = "yes";
+    let old = menuState.mode;
+    act(k);
+    if (old !== "play" && menuState.mode === "play" && deviceState.unlockOnNext) lock();
+  }
+});
+window.addEventListener("keyup", (e) => deviceState.keys.delete(e.code));
+window.addEventListener("blur", () => {
+  deviceState.keys.clear();
+  deviceState.mouseFire = deviceState.mouseAim = false;
+  pause();
+});
+document.addEventListener("pointerlockchange", () => {
+  if (!document.pointerLockElement && menuState.mode === "play" && !deviceState.usingPad) pause();
+});
+function coords(e) {
+  let r = el.getBoundingClientRect();
+  deviceState.mouseX = ((e.clientX - r.x) * 1280) / r.width;
+  deviceState.mouseY = ((e.clientY - r.y) * 720) / r.height;
+}
+function under() {
+  return [...menuState.clicks]
+    .reverse()
+    .find(
+      (o) =>
+        deviceState.mouseX >= o.x &&
+        deviceState.mouseX < o.x + o.w &&
+        deviceState.mouseY >= o.y &&
+        deviceState.mouseY < o.y + o.h,
+    );
+}
+el.onmousemove = (e) => {
+  if (menuState.mode === "play") {
+    if (document.pointerLockElement === el || e.buttons) {
+      deviceState.usingPad = false;
+      playState.player.angle += clamp(e.movementX, -180, 180) * 0.0027;
+      playState.aim = clamp(playState.aim - e.movementY * 0.28, -58, 58);
+    }
+    return;
+  }
+  coords(e);
+  if (menuState.mode === "bag" && bagState.hand) {
+    if (
+      !bagState.drag ||
+      hypot(deviceState.mouseX - bagState.drag.x, deviceState.mouseY - bagState.drag.y) > 4
+    )
+      pointGrid(deviceState.mouseX, deviceState.mouseY);
+  }
+
+  let a = under();
+  el.style.cursor = a ? "pointer" : "default";
+  if (a && a.index != null) {
+    menuState.selection = a.index;
+    deviceState.usingPad = false;
+  }
+};
+el.oncontextmenu = (e) => e.preventDefault();
+el.onmousedown = (e) => {
+  initSound();
+  coords(e);
+  deviceState.usingPad = false;
+  if (menuState.mode === "play") {
+    if (document.pointerLockElement !== el) {
+      lock();
+      return;
+    }
+    if (e.button === 0) deviceState.mouseFire = true;
+    if (e.button === 2) deviceState.mouseAim = true;
+    return;
+  }
+  if (e.button === 2) {
+    if (menuState.mode === "bag") rotate();
+    else act("back");
+    return;
+  }
+  if (menuState.mode === "bag" && bagState.hand && pointGrid(deviceState.mouseX, deviceState.mouseY)) {
+    selectItem();
+    return;
+  }
+
+  let a = under();
+  if (a) {
+    sound(430, 0.075);
+    a.f();
+    if (menuState.mode === "play") lock();
+  }
+};
+window.addEventListener("mouseup", (e) => {
+  if (e.button === 0) {
+    deviceState.mouseFire = false;
+    if (menuState.mode === "bag" && bagState.hand && bagState.drag) {
+      coords(e);
+      if (hypot(deviceState.mouseX - bagState.drag.x, deviceState.mouseY - bagState.drag.y) > 4) {
+        if (pointGrid(deviceState.mouseX, deviceState.mouseY)) selectItem();
+        else bagState.hand = null;
+      }
+      bagState.drag = null;
+    }
+  }
+  if (e.button === 2) deviceState.mouseAim = false;
+});
+el.onwheel = (e) => {
+  if (menuState.mode === "play") swapGun(Math.sign(e.deltaY));
+  else if (menuState.mode === "bag") act(e.deltaY > 0 ? "down" : "up");
+};
+const axis = (i) => {
+    let n = deviceState.pad?.axes[i] || 0;
+    return Math.sign(n) * max(0, (abs(n) - 0.17) / 0.83);
+  },
+  btn = (i) => !!deviceState.pad?.buttons[i]?.pressed;
+function controller() {
+  let old = deviceState.pad;
+  try {
+    deviceState.pad = Array.from(navigator.getGamepads?.() || []).find((p) => p?.connected);
+  } catch {
+    deviceState.pad = null;
+  }
+  if (!deviceState.pad) {
+    if (old && deviceState.usingPad) {
+      pause();
+      deviceState.usingPad = false;
+    }
+    deviceState.padLast = [];
+    return;
+  }
+  let names = [
+    "yes",
+    "back",
+    "extra",
+    "swap",
+    "gunPrev",
+    "gunNext",
+    null,
+    null,
+    "map",
+    "pause",
+    null,
+    null,
+    "up",
+    "down",
+    "left",
+    "right",
+    "",
+    "up",
+    "down",
+    "left",
+    "right",
+  ];
+  let now = names.map((k, i) =>
+    i < 17 ? btn(i) : [axis(1) < -0.55, axis(1) > 0.55, axis(0) < -0.55, axis(0) > 0.55][i - 17],
+  );
+  if (abs(axis(0)) + abs(axis(1)) + abs(axis(2)) + abs(axis(3)) > 0.12) deviceState.usingPad = true;
+  for (let i = 0; i < now.length; i++) {
+    if (!now[i]) continue;
+    let fresh = !deviceState.padLast[i];
+    if (fresh) {
+      deviceState.usingPad = true;
+      initSound();
+      if (document.pointerLockElement) release();
+    }
+    if (fresh || (i >= 12 && playState.time > deviceState.hold[i])) {
+      let k = names[i];
+      deviceState.hold[i] = playState.time + (fresh ? 0.34 : 0.125);
+      if (i === 9 && menuState.mode === "bag") k = "go";
+      if (i === 3 && menuState.mode === "play") k = "bag";
+      if (k && (menuState.mode !== "play" || i < 12)) act(k);
+    }
+  }
+  deviceState.padLast = now;
+}
+
+export { axis, btn, controller, under };

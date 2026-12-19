@@ -1,0 +1,31 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #0a0b10;
+  color: #eee6d2;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  overflow: hidden;
+}
+canvas {
+  image-rendering: pixelated;
+  display: block;
+  width: min(100vw, 177.77778dvh);
+  height: min(56.25vw, 100dvh);
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+#notice {
+  position: absolute;
+  padding: 1rem;
+  font: 16px monospace;
+  max-width: 42rem;
+  text-align: center;
+}
+a {
+  color: #78c2d1;
+}

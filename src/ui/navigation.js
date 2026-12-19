@@ -1,0 +1,197 @@
+import { sound, toggleSound } from "../engine/audio.js";
+import { el } from "../engine/canvas.js";
+import { clamp } from "../engine/math.js";
+import { climbTap } from "../game/climbing.js";
+import { relayKey } from "../game/lift.js";
+import { play, respawn, start } from "../game/run.js";
+import { atWarden, shopKey, shopOpen } from "../game/trade.js";
+import { closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
+import { nearSite, visit } from "../game/travel.js";
+import { swapGun, takeLoot } from "../game/weapons.js";
+import { bagState } from "../state/bag.js";
+import { deviceState } from "../state/device.js";
+import { menuState } from "../state/menu.js";
+import { playState } from "../state/play.js";
+import { soundState } from "../state/sound.js";
+import { worldState } from "../state/world.js";
+
+function fullscreen() {
+  try {
+    (document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+    ).catch(() => {});
+  } catch {}
+}
+function lock() {
+  try {
+    el.requestPointerLock()?.catch(() => {});
+  } catch {}
+}
+function release() {
+  if (document.pointerLockElement) deviceState.unlockOnNext = true;
+  deviceState.mouseFire = deviceState.mouseAim = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function menu(m) {
+  soundState.combatUntil = 0;
+  menuState.mode = m;
+  menuState.selection = 0;
+  deviceState.keys.clear();
+  release();
+  menuState.alertTime = 0;
+}
+function pause() {
+  if (menuState.mode === "play") menu("pause");
+}
+function help() {
+  menuState.previous = menuState.mode;
+  menu("help");
+}
+function opts() {
+  if (menuState.mode === "cancelLoad")
+    return [
+      ["К ПОГРУЗКЕ", () => menu("bag")],
+      ["ВЫЙТИ В МЕНЮ", () => menu("menu")],
+    ];
+  if (menuState.mode === "menu")
+    return [
+      ["ПРИНЯТЬ НОШУ", () => start()],
+      ["УПРАВЛЕНИЕ", help],
+      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+    ];
+  if (menuState.mode === "pause")
+    return [
+      ["ПРОДОЛЖИТЬ", play],
+      [
+        "РЮКЗАК",
+        () => {
+          play();
+          act("bag");
+        },
+      ],
+      ["КАРТА", openMap],
+      ["УПРАВЛЕНИЕ", help],
+      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+      ["ЗАВЕРШИТЬ РЕЙС", () => menu("confirm")],
+    ];
+  if (menuState.mode === "confirm")
+    return [
+      ["ВЕРНУТЬСЯ", play],
+      ["ВЫЙТИ В МЕНЮ", () => menu("menu")],
+    ];
+  if (menuState.mode === "dead")
+    return [
+      ["К ТЕРМИНАЛУ", respawn],
+      ["ВЫЙТИ В МЕНЮ", () => menu("confirmDead")],
+    ];
+  if (menuState.mode === "confirmDead")
+    return [
+      ["ЕЩЁ ОДНА ПОПЫТКА", respawn],
+      ["ВЫЙТИ В МЕНЮ", () => menu("menu")],
+    ];
+
+  if (menuState.mode === "done")
+    return [
+      ["ЕЩЁ ОДНА КЛЯТВА", () => start()],
+      ["ПОВТОРИТЬ МАРШРУТ", () => start(playState.run.seed)],
+      ["ГЛАВНОЕ МЕНЮ", () => menu("menu")],
+    ];
+  return [];
+}
+
+function act(k) {
+  sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
+  let dx = +(k === "right") - (k === "left"),
+    dy = +(k === "down") - (k === "up");
+  if (menuState.mode === "shop") {
+    shopKey(k, dx, dy);
+    return;
+  }
+  if (menuState.mode === "relay") {
+    relayKey(k, dx, dy);
+    return;
+  }
+  if (menuState.mode === "transit") return;
+  if (menuState.mode === "climb") {
+    if (k === "yes" || k === "go") climbTap();
+    if (k === "back" || k === "pause") play();
+    return;
+  }
+  if (menuState.mode === "play") {
+    if (k === "bag") {
+      bagState.loadout = false;
+      bagState.focus = 0;
+      bagState.hand = null;
+      menu("bag");
+    }
+    if (k === "map") openMap();
+    if (k === "pause" || (k === "back" && !deviceState.usingPad)) pause();
+    if (k === "swap" || k === "gunNext" || k === "gunPrev") swapGun(k === "gunPrev" ? -1 : 1);
+    if (k === "yes" || k === "use") {
+      visit();
+    }
+    if (k === "trade" && atWarden()) shopOpen();
+    if (k === "extra") {
+      if (atWarden() && deviceState.usingPad) shopOpen();
+      else if (nearSite() === worldState.gear) visit();
+      else takeLoot();
+    }
+    return;
+  }
+  if (menuState.mode === "bag") {
+    if (k === "back") {
+      endBag(true);
+      return;
+    }
+    if (k === "map") {
+      openMap();
+      return;
+    }
+    if (k === "yes" || k === "use" || (bagState.hand && k === "go")) {
+      selectItem();
+      return;
+    }
+    if (k === "extra") {
+      if (!bagState.hand) selectItem();
+      else bagState.hand.right = !bagState.hand.right;
+    }
+    if (k === "swap") rotate();
+    if (dx || dy) {
+      if (bagState.hand) {
+        let x = bagState.hand.x + dx;
+        if (x < 0 && bagState.hand.right) {
+          bagState.hand.right = false;
+          x = 7 - bagState.hand.w;
+        } else if (x > 7 - bagState.hand.w && !bagState.hand.right) {
+          bagState.hand.right = true;
+          x = 0;
+        }
+        bagState.hand.x = clamp(x, 0, 7 - bagState.hand.w);
+        bagState.hand.y = clamp(bagState.hand.y + dy, 0, 5 - bagState.hand.h);
+      } else bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
+    }
+    if (!bagState.hand && (k === "bag" || k === "pause" || k === "go")) endBag();
+    return;
+  }
+  if (menuState.mode === "help") {
+    if (["yes", "back", "pause", "go"].includes(k)) menu(menuState.previous);
+    return;
+  }
+  if (menuState.mode === "map") {
+    if (["yes", "map", "back", "pause", "go"].includes(k)) closeMap();
+    if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
+    return;
+  }
+  let a = opts();
+  if (dx || dy) menuState.selection = (menuState.selection + dy + dx + a.length) % a.length;
+  if (k === "yes" || k === "go") a[menuState.selection]?.[1]();
+  if (k === "pause" || k === "back") {
+    if (menuState.mode === "cancelLoad") menu("bag");
+    else if (menuState.mode === "pause") play();
+    else if (menuState.mode === "confirm") menu("pause");
+    else if (menuState.mode === "confirmDead") menu("dead");
+  }
+}
+
+export { act, fullscreen, lock, menu, opts, pause, release };

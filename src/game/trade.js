@@ -1,0 +1,167 @@
+import { ammoNames, costs } from "../data/merchants.js";
+import { ammoCaps, ammoPack, weapons } from "../data/weapons.js";
+import { chime, sound } from "../engine/audio.js";
+import { cell } from "../engine/grid.js";
+import { floor, max, min } from "../engine/math.js";
+import { message, play } from "./run.js";
+import { selectItem, weigh } from "./transfer.js";
+import { bagState } from "../state/bag.js";
+import { menuState } from "../state/menu.js";
+import { playState } from "../state/play.js";
+import { sceneState } from "../state/scene.js";
+import { tradeState } from "../state/trade.js";
+import { worldState } from "../state/world.js";
+import { menu } from "../ui/navigation.js";
+
+const weaponItem = (k) => bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
+const ammoItem = (k) => bagState.items.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
+function equipment(row) {
+  let ammo = row >= 5,
+    k = ammo ? row - 5 : row;
+  return {
+    equip: ammo ? "ammo" : "gun",
+    slot: k,
+    name: ammo ? ammoNames[k] : weapons[k],
+    kg: ammo ? 1 : [3, 2, 2, 3, 1][k],
+    w: ammo ? 1 : [3, 2, 3, 2, 2][k],
+    h: 1,
+    x: 0,
+    y: 0,
+    right: true,
+    hp: 100,
+  };
+}
+function normalizeGun() {
+  if (weaponItem(playState.player.gun)) return;
+  playState.player.gun = [0, 1, 2, 3, 4].find((k) => weaponItem(k)) ?? 5;
+}
+function breakGear() {
+  let gone = bagState.items.filter((q) => q.equip && q.hp <= 0);
+  if (!gone.length) return;
+  for (let q of gone) if (q.equip === "ammo") playState.player.ammo[q.slot] = 0;
+  bagState.items = bagState.items.filter((q) => !gone.includes(q));
+  normalizeGun();
+  weigh();
+  bagState.focus = 0;
+  playState.run.broken = gone.map((q) => q.name).join("   ");
+  playState.run.brokenTime = playState.time + 4;
+  sceneState.flash = 0;
+  sound(145, 0.42, "sawtooth", 0.09, 33);
+}
+function atWarden() {
+  return (
+    menuState.mode === "play" &&
+    worldState.arch.room[cell(playState.player)] === 1 &&
+    !worldState.zone[cell(playState.player)]
+  );
+}
+function shopOpen(row = 0) {
+  tradeState.discussion = false;
+  menu("shop");
+  menuState.selection = row;
+  playState.lockFire = 0.3;
+  sound(130, 0.6, "triangle", 0.08, 80);
+}
+function offer(row) {
+  let q = equipment(row),
+    ammo = q.equip === "ammo",
+    k = q.slot,
+    existing = ammo ? ammoItem(k) : weaponItem(k);
+  let amount = ammo ? min(ammoCaps[k] - playState.player.ammo[k], ammoPack[k]) : 0;
+  let repair = existing && (!ammo || !amount) && existing.hp < 100;
+  let unavailable = existing && !repair && !amount;
+  let price = repair
+    ? max(1, Math.ceil((100 - existing.hp) * 0.09))
+    : ammo
+      ? Math.ceil((costs[row] * amount) / ammoPack[k])
+      : costs[row];
+  if (!repair && [2, 1, 3][worldState.level] === row) price = floor(price * 0.8);
+  return { q, ammo, k, existing, amount, repair, unavailable, price };
+}
+function transact(row) {
+  let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(row);
+  if (unavailable) return message(ammo ? "ПОДСУМОК ПОЛОН" : "УЖЕ В РЮКЗАКЕ");
+  if (price > playState.run.coins)
+    return message("НЕ ХВАТАЕТ  " + (price - playState.run.coins) + "  КР");
+  if (existing) {
+    playState.run.coins -= price;
+    if (repair) existing.hp = 100;
+    else playState.player.ammo[k] += amount;
+    message(repair ? "ЗАКЛЁПКИ СНОВА ДЕРЖАТ" : "В СТОПКУ   +" + amount);
+    chime();
+    return;
+  }
+  tradeState.returnRow = row;
+  beginPlacement(q, price, amount, null);
+}
+function beginPlacement(q, price, amount, loot) {
+  tradeState.purchase = { q, price, amount, loot, snapshot: bagState.items.map((i) => ({ ...i })) };
+  bagState.items.push(q);
+  bagState.focus = bagState.items.length - 1;
+  bagState.loadout = bagState.dropping = false;
+  bagState.hand = bagState.drag = null;
+  menu("bag");
+  selectItem();
+}
+function settle(cancel) {
+  let { q, price, amount, loot, snapshot } = tradeState.purchase;
+  tradeState.purchase = null;
+  if (cancel) bagState.items = snapshot;
+  else {
+    playState.run.coins -= price;
+    if (q.equip === "ammo") playState.player.ammo[q.slot] += amount;
+    else playState.player.gun = q.slot;
+    if (loot) {
+      let j = worldState.objects.indexOf(loot);
+      if (j >= 0) worldState.objects.splice(j, 1);
+    }
+    chime();
+  }
+  bagState.focus = 0;
+  weigh();
+  normalizeGun();
+  if (loot) {
+    play();
+    if (!cancel) message(q.name + "   +" + amount);
+  } else {
+    shopOpen(tradeState.returnRow);
+    if (!cancel) message(q.name + "   /   В РЮКЗАКЕ");
+  }
+}
+function shopKey(k, dx, dy) {
+  if (k === "back" || k === "pause") {
+    if (tradeState.discussion) tradeState.discussion = false;
+    else play();
+    return;
+  }
+  if (k === "swap") {
+    tradeState.discussion = !tradeState.discussion;
+    menuState.alertTime = 0;
+    if (tradeState.discussion) playState.run.heard[worldState.level] = true;
+    return;
+  }
+  if (tradeState.discussion) {
+    if (k === "yes" || k === "go") tradeState.discussion = false;
+    return;
+  }
+  if (dx || dy) {
+    menuState.selection = (menuState.selection + dy + dx + 9) % 9;
+    menuState.alertTime = 0;
+  }
+  if (k === "yes" || k === "go") transact(menuState.selection);
+}
+
+export {
+  ammoItem,
+  atWarden,
+  beginPlacement,
+  breakGear,
+  equipment,
+  normalizeGun,
+  offer,
+  settle,
+  shopKey,
+  shopOpen,
+  transact,
+  weaponItem,
+};

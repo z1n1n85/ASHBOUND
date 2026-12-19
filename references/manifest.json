@@ -1,0 +1,52 @@
+[
+  {
+    "file": "01-biomorphic-pixels.png",
+    "original": "codex-clipboard-6266b11f-e071-4bbc-9c36-36b8698cf81a.png",
+    "sha256": "2c8192b64ac7b2880b74050fe3fa2e09cddda7a18357c5bf36ec3beaac372d1a"
+  },
+  {
+    "file": "02-armored-hunter.png",
+    "original": "codex-clipboard-1fb20975-033e-4fae-9f0c-32fbbfc15865.png",
+    "sha256": "833de8baf7540e36a464a69c7ed208c31a36478ceb38beabdf04477c72a64b81"
+  },
+  {
+    "file": "03-occult-interface.png",
+    "original": "codex-clipboard-f105456b-e523-4bdf-ba20-e089fa0570d6.png",
+    "sha256": "558fa681e36cd5cadca0c9f7de7f20d03e54a646124b719b44cf413fe1edb250"
+  },
+  {
+    "file": "04-inventory-grid.png",
+    "original": "codex-clipboard-ea71c7e1-749b-455e-baaa-198acf6188d0.png",
+    "sha256": "f1ea3ffef150ecfd98ec52c8dd2fa4d837ed6645988a4b2d43e98f680546c40f"
+  },
+  {
+    "file": "05-equipment.png",
+    "original": "codex-clipboard-901de362-9c5f-45da-a755-6c2353f254ad.png",
+    "sha256": "cb74364cfbd08bcd020d7d462720e82ad71ab98f5d64e92260915ae78174da08"
+  },
+  {
+    "file": "06-dark-inventory.png",
+    "original": "codex-clipboard-6d65201d-dffc-43a9-bc37-5825dec9d756.png",
+    "sha256": "158a7a7a872624882dc7134ddf54509e652eaec60957b2340a3519b05e84bb14"
+  },
+  {
+    "file": "07-title-composition.png",
+    "original": "codex-clipboard-24c54a9b-d38b-469f-9206-63dd4c05593d.png",
+    "sha256": "130c1f7245c0b7d136fe8f4655321faaf7a86bf04a4eaff260aa88b136721305"
+  },
+  {
+    "file": "08-merchant-shadow.png",
+    "original": "codex-clipboard-49c4b2ef-c833-461e-afd0-666b43503c1c.png",
+    "sha256": "3ddf180c7b38d6ea4a45e5f772c090ca8567c7297a770ca1856f1c9fd7cef103"
+  },
+  {
+    "file": "09-helmets.png",
+    "original": "codex-clipboard-2276cfbb-4242-407c-bc8f-63638e109965.png",
+    "sha256": "85d141e2d61a0ab92e57fe3492847b005e84b000b66d93adc6853732ef9a215c"
+  },
+  {
+    "file": "10-blackletter.png",
+    "original": "codex-clipboard-0b11bf8c-aa5e-4dcf-b38d-9cb56b6a49d7.png",
+    "sha256": "00bd93037b9883e95e7a1562466c1d2eeb68362a7e2ce6b0239bc8c819ce9875"
+  }
+]
