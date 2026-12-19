@@ -541,9 +541,9 @@ function renderWorld() {
   if (playState.player.gun < 5)
     v.drawImage(
       guns[playState.player.gun],
-      round(x - 112 * zoom),
+      round(x - (guns[playState.player.gun].width / 2) * zoom),
       y,
-      round(224 * zoom),
+      round(guns[playState.player.gun].width * zoom),
       round(128 * zoom),
     );
   if (sceneState.hitFX > 0) rect(0, 0, W, H, "rgba(243,28,4," + sceneState.hitFX * 0.58 + ")", v);

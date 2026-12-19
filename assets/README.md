@@ -11,6 +11,7 @@
 | [characters/horde.png](characters/horde.png) | Четыре дополнительных типа врагов |
 | [characters/knights.png](characters/knights.png) | Три портрета торговцев |
 | [characters/sentinels.png](characters/sentinels.png) | Фигуры рыцарей в мире |
+| [items/arsenal.png](items/arsenal.png) | Четыре вида оружия от первого лица |
 | [items/cargo.png](items/cargo.png) | Посылки, предметы снабжения и снаряжение для скалы |
 | [ui/title.png](ui/title.png) | Обложка главного меню |
 | [ui/blackletter.png](ui/blackletter.png) | Рабочая копия присланного алфавита для логотипа |

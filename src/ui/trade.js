@@ -1,5 +1,5 @@
-import { arms, portraits } from "../art/knights.js";
-import { cartridges } from "../art/weapons.js";
+import { portraits } from "../art/knights.js";
+import { arms, cartridges } from "../art/weapons.js";
 import { wardens } from "../data/merchants.js";
 import { weapons } from "../data/weapons.js";
 import { g } from "../engine/canvas.js";

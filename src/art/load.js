@@ -1,3 +1,4 @@
+import { prepareWeapons } from "./weapons.js";
 import { atlases } from "./assets.js";
 import { prepareKnights } from "./knights.js";
 import { gateArt, lootArt } from "./objects.js";
@@ -71,6 +72,7 @@ function extract(sheet, index, rows, size, solid = false) {
 function loadArt() {
   preparePalette();
   prepareKnights();
+  prepareWeapons();
   buildWordmark();
   for (let j = 0; j < 8; j++)
     beings[j] = extract(0, (j >> 1) + 4 * (j & 1), 2, [96, 104, 116, 150][j >> 1]);
