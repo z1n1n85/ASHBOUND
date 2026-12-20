@@ -23,7 +23,7 @@ test("A vertical circuit needs a loaded pouch of the same calibre", () => {
   assert.ok(evaluatePack([pouch, gun], [2]).guns.has(0));
   assert.ok(
     evaluatePack([
-      { ...gun, slot: 4 },
+      { ...gun, slot: 3 },
       { ...box, name: "Плазма", slot: null },
     ]).blood,
   );

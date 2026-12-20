@@ -16,14 +16,14 @@ import { menu } from "../ui/navigation.js";
 const weaponItem = (k) => bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
 const ammoItem = (k) => bagState.items.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
 function equipment(row) {
-  let ammo = row >= 5,
-    k = ammo ? row - 5 : row;
+  let ammo = row >= weapons.length,
+    k = ammo ? row - weapons.length : row;
   return {
     equip: ammo ? "ammo" : "gun",
     slot: k,
     name: ammo ? ammoNames[k] : weapons[k],
-    kg: ammo ? 1 : [3, 2, 2, 3, 1][k],
-    w: ammo ? 1 : [3, 2, 3, 2, 2][k],
+    kg: ammo ? 1 : [3, 2, 2, 1][k],
+    w: ammo ? 1 : [3, 2, 3, 2][k],
     h: 1,
     x: 0,
     y: 0,
@@ -33,7 +33,7 @@ function equipment(row) {
 }
 function normalizeGun() {
   if (weaponItem(playState.player.gun)) return;
-  playState.player.gun = [0, 1, 2, 3, 4].find((k) => weaponItem(k)) ?? 5;
+  playState.player.gun = [0, 1, 2, 3].find((k) => weaponItem(k)) ?? weapons.length;
 }
 function breakGear() {
   let gone = bagState.items.filter((q) => q.equip && q.hp <= 0);
@@ -75,7 +75,7 @@ function offer(index) {
     : ammo
       ? Math.ceil((costs[row] * amount) / ammoPack[k])
       : costs[row];
-  if (!repair && [2, 1, 3][worldState.level] === row) price = floor(price * 0.8);
+  if (!repair && [2, 1, 0][worldState.level] === row) price = floor(price * 0.8);
   return { q, ammo, k, existing, amount, repair, unavailable, price };
 }
 function transact(row) {

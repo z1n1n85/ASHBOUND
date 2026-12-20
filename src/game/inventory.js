@@ -26,7 +26,7 @@ const targetName = (q) =>
 function order(offer) {
   const id = playState.run.accepted + 1;
   bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));
-  const carried = id === 1 ? [equipment(0), equipment(4), equipment(5)] : bagState.items;
+  const carried = id === 1 ? [equipment(0), equipment(3), equipment(4)] : bagState.items;
   bagState.items = offer.parcels.map((q) => ({ ...q, orderId: id }));
   bagState.items.push(...carried);
   bagState.loadout = true;

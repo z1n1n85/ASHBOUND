@@ -3,7 +3,7 @@ export function sockets(q) {
   const turn = q.turn || 0;
   let w = turn % 2 ? q.h : q.w,
     h = turn % 2 ? q.w : q.h;
-  const blood = q.slot === 4 || ["Плазма", "Сыворотка"].includes(q.name);
+  const blood = q.slot === 3 || ["Плазма", "Сыворотка"].includes(q.name);
   const ports = [
     [0, 0.5, -1, 0, "+"],
     [w, 0.5, 1, 0, "+"],

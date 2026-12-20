@@ -194,7 +194,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       if (i === count[j] - 1 && h) q = { ...center(cell(h) - 2 * h.V), z: RISE };
       used.push(q);
       supply(q, j);
-      if (!j) ammoType(worldState.objects.at(-1), (i + z) % 4);
+      if (!j) ammoType(worldState.objects.at(-1), i + z);
     }
   for (let n of spots)
     if (rand() < 0.115 && worldState.zone[n] === 1 && !B.deck[n]) {

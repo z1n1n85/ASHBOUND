@@ -62,8 +62,8 @@ function profile(i) {
     96,
     40,
     (b, p, k, m, c) => {
-      const light = [red, "#92ae8a", gold, ice, red][i];
-      if (i === 4) {
+      const light = [red, "#92ae8a", gold, red][i];
+      if (i === 3) {
         p([6, 35, 52, 10, 57, 15, 12, 39], dust);
         p([40, 14, 54, 4, 73, 3, 88, 14, 90, 25, 78, 38, 81, 22, 72, 13, 61, 12], white);
         p([51, 11, 72, 6, 86, 17, 85, 27, 73, 14, 54, 16], amber);
@@ -71,7 +71,7 @@ function profile(i) {
         eye(c, 54, 12, 6, red);
         return;
       }
-      const end = i === 3 ? 78 : 91;
+      const end = 91;
       k(4, 17, 27, 12, "#493e39", dust);
       k(21, 11, end - 22, 13, steel, dust);
       k(27, 20, 11, 16, "#604f44", amber);
@@ -95,21 +95,16 @@ function profile(i) {
         p([x, y, x + 2, y - 7, x + 7, y + 6, x + 2, y + 16, x + 3, y + 5], j % 2 ? dust : amber);
         b(x + 2, y, 2, 6, white);
       }
-      if (i === 3) {
-        k(52, 5, 28, 26, "#28414a");
-        for (let j = 0; j < 6; j++) b(55 + j * 4, 7, 2, 22, ice);
-        eye(c, 69, 18, 12, ice);
-      }
       eye(c, 28, 17, 8, light);
     },
     15,
   );
 }
 export function prepareWeapons() {
-  for (let i = 0; i < 4; i++) guns.push(sprite(7, i % 2, i >> 1, 2, 2, 128, 200));
+  for (let i = 0; i < 3; i++) guns.push(sprite(7, i % 2, i >> 1, 2, 2, 128, 200));
   guns.push(sickle());
-  for (let i = 0; i < 4; i++) cartridges.push(sprite(8, i, 3, 4, 4, 58));
-  for (let i = 0; i < 5; i++) arms.push(profile(i));
+  for (let i = 0; i < 3; i++) cartridges.push(sprite(8, i, 3, 4, 4, 58));
+  for (let i = 0; i < 4; i++) arms.push(profile(i));
 }
 export { arms };
 const cartridges = [];

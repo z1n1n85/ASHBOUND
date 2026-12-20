@@ -13,7 +13,7 @@ import { message } from "./run.js";
 
 export function leaveRemains() {
   const p = game.player;
-  const protectedSlot = weaponItem(4) ? 4 : p.gun;
+  const protectedSlot = weaponItem(3) ? 3 : p.gun;
   const gear = bag.items.filter(
     (q) => q.equip && q.slot !== protectedSlot && (q.equip !== "ammo" || p.ammo[q.slot]),
   );

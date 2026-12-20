@@ -555,19 +555,15 @@ function renderWorld() {
           h = r * (1 - 0.27 * j) * (k % 2 ? 0.42 : 0.7 + Math.random() * 0.6);
         pts.push(round(x + cos(a) * h), round(yy + sin(a) * h));
       }
-      path(
-        pts,
-        [gunCol[playState.player.gun], playState.player.gun === 3 ? "#eba9ff" : milk, "#ffffd4"][j],
-        v,
-      );
+      path(pts, [gunCol[playState.player.gun], milk, "#ffffd4"][j], v);
     }
   }
-  if (playState.player.gun === 4) {
+  if (playState.player.gun === 3) {
     x -= round(112 * sin(sceneState.kick * PI));
     y -= round(21 * sin(sceneState.kick * PI));
   }
   if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, hor], gunCol[2], v, 3);
-  if (playState.player.gun < 5)
+  if (playState.player.gun < 4)
     v.drawImage(
       guns[playState.player.gun],
       round(x - (guns[playState.player.gun].width / 2) * zoom),

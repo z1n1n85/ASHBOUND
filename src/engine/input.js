@@ -52,7 +52,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     fullscreen();
   }
-  if (menuState.mode === "play" && /^Digit[1-5]$/.test(e.code)) {
+  if (menuState.mode === "play" && /^Digit[1-4]$/.test(e.code)) {
     swapGun(0, +e.code.slice(-1) - 1);
     return;
   }

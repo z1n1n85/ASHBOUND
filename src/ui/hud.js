@@ -165,9 +165,9 @@ function hud() {
     gunCol[playState.player.gun] || grey,
   );
   head(
-    playState.player.gun === 5
+    playState.player.gun === weapons.length
       ? "—"
-      : playState.player.gun === 4
+      : playState.player.gun === 3
         ? "∞"
         : playState.player.ammo[playState.player.gun],
     1231,
@@ -177,11 +177,11 @@ function hud() {
     "right",
   );
   label(keyName("Q", "LB/RB"), 951, 672, 15, milk);
-  for (let i = 0; i < 5; i++) {
-    let x = 1009 + i * 45;
+  for (let i = 0; i < weapons.length; i++) {
+    let x = 1021 + i * 54;
     rect(x, 658, 40, 28, i === playState.player.gun ? gunCol[i] : "#252227");
     label(
-      !weaponItem(i) ? "—" : i === 4 ? "∞" : playState.player.ammo[i],
+      !weaponItem(i) ? "—" : i === 3 ? "∞" : playState.player.ammo[i],
       x + 20,
       673,
       16,

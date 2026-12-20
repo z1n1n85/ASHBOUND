@@ -58,7 +58,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     armor: 25,
     stamina: 100,
     stability: 100,
-    ammo: [18, 0, 0, 0],
+    ammo: [18, 0, 0],
     gun: 0,
     cd: 0,
     inv: 0,
@@ -122,7 +122,7 @@ function finishDelivery() {
   playState.player.hp = min(100, playState.player.hp + round(22 * ratio));
   playState.player.armor = min(75, playState.player.armor + round(12 * ratio));
   playState.player.ammo = playState.player.ammo.map((n, j) =>
-    ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3, 2][j] * ratio)) : 0,
+    ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3][j] * ratio)) : 0,
   );
   weigh();
   contact(station, a);
