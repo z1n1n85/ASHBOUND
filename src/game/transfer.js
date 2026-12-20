@@ -68,6 +68,7 @@ function selectItem() {
 function rotate() {
   if (!bagState.hand) selectItem();
   if (!bagState.hand) return;
+  bagState.hand.turn = ((bagState.hand.turn || 0) + 1) % 4;
   [bagState.hand.w, bagState.hand.h] = [bagState.hand.h, bagState.hand.w];
   bagState.hand.x = min(7 - bagState.hand.w, bagState.hand.x);
   bagState.hand.y = min(5 - bagState.hand.h, bagState.hand.y);
@@ -154,7 +155,8 @@ function openTerminal() {
   bagState.receiver = station.id;
   bagState.dropping = true;
   bagState.loadout = false;
-  for (let i of bagState.items) i.home = { x: i.x, y: i.y, w: i.w, h: i.h, right: false };
+  for (let i of bagState.items)
+    i.home = { turn: i.turn || 0, x: i.x, y: i.y, w: i.w, h: i.h, right: false };
   bagState.hand = bagState.drag = null;
   bagState.focus = bagState.items.findIndex((q) => q.to === bagState.receiver);
   menu("bag");

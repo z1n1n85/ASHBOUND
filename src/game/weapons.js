@@ -150,9 +150,9 @@ function fireWeapon() {
     return;
   }
   playState.run.combatEnd = playState.gameTime + 7;
-  playState.player.cd = [0.68, 0.112, 0.82, 1.03, 0.43][a] * (bagState.perks.link && !melee ? 0.85 : 1);
+  playState.player.cd = [0.68, 0.112, 0.82, 1.03, 0.43][a];
   if (!melee) {
-    playState.player.ammo[a]--;
+    if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
     if (playState.player.ammo[a] === 0) weigh();
     if (soundState.audioCtx) {
       soundState.combatUntil = soundState.audioCtx.currentTime + 7;
@@ -225,7 +225,7 @@ function fireWeapon() {
       playState.run.lastCoin = bounty[e.id];
       playState.run.coinTime = playState.time + 1.4;
       sceneState.killMark = 0.28;
-      if (melee) playState.player.hp = min(100, playState.player.hp + 6);
+      if (melee) playState.player.hp = min(100, playState.player.hp + (bagState.perks.blood ? 14 : 6));
       if (e.id === 3 || rand() < 0.08) supply(e, e.id === 3 ? 2 : ri(4) ? 0 : 1);
       hiss(0.3, 0.08);
     }

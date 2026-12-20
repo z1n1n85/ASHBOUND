@@ -1,3 +1,4 @@
+import { fatalHit } from "./combat.js";
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 import { doorStep, move } from "../engine/collision.js";
 import { cell } from "../engine/grid.js";
@@ -126,7 +127,7 @@ function update(dt) {
     rumble(310, 0.78);
     sound(84, 0.45, "sawtooth", 0.22, 24);
     hiss(0.52, 0.29);
-    if (playState.player.hp === 0) {
+    if (fatalHit()) {
       menu("dead");
       return;
     }

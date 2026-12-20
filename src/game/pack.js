@@ -1,34 +1,62 @@
-function evaluatePack(pack, ammo = []) {
-  const { min, max } = Math;
-  const active = pack.filter((q) => !q.right && q.hp > 0 && (q.equip !== "ammo" || ammo[q.slot] > 0));
+// Positions are in grid units. Each socket is centred on one cell, even on long edges.
+export function sockets(q) {
+  const turn = q.turn || 0;
+  let w = turn % 2 ? q.h : q.w,
+    h = turn % 2 ? q.w : q.h;
+  const blood = q.slot === 4 || ["Плазма", "Сыворотка"].includes(q.name);
+  const ports = [
+    [0, 0.5, -1, 0, "+"],
+    [w, 0.5, 1, 0, "+"],
+    [0.5, 0, 0, -1, blood ? "К" : "="],
+    [0.5, h, 0, 1, blood ? "К" : "="],
+  ];
+  return ports.map(([x, y, dx, dy, glyph]) => {
+    let height = h;
+    for (let i = 0; i < turn; i++) {
+      [x, y, dx, dy] = [height - y, x, -dy, dx];
+      height = i % 2 ? h : w;
+    }
+    return { q, x: q.x + x, y: q.y + y, dx, dy, glyph };
+  });
+}
+export function evaluatePack(pack, ammo = []) {
   const safe = new Set(),
-    seams = [];
-  // Only test the right and bottom edges to record each contact once.
-  for (const q of active) {
-    for (const b of active) {
-      const n =
-        q.x + q.w === b.x
-          ? min(q.y + q.h, b.y + b.h) - max(q.y, b.y)
-          : q.y + q.h === b.y
-            ? min(q.x + q.w, b.x + b.w) - max(q.x, b.x)
-            : 0;
-      if (n <= 0) continue;
-
-      const hasAmmo = q.equip === "ammo" || b.equip === "ammo";
-      const protects = (!q.equip || !b.equip) && (n >= 2 || hasAmmo);
-      const links =
-        !q.equip && !b.equip
-          ? q.to !== b.to
-          : hasAmmo && (q.equip === "gun" || b.equip === "gun") && q.slot === b.slot;
-      if (protects) {
-        if (!q.equip) safe.add(q);
-        if (!b.equip) safe.add(b);
+    guns = new Set(),
+    seams = [],
+    open = new Map(),
+    vertical = new Map();
+  let base = false,
+    blood = false,
+    trinity = false;
+  for (const q of pack) {
+    if (q.right || !(q.hp > 0) || (q.equip === "ammo" && !ammo[q.slot])) continue;
+    for (const port of sockets(q)) {
+      const key = port.x + "," + port.y,
+        other = open.get(key);
+      open.set(key, port);
+      if (!other || other.glyph !== port.glyph || other.dx !== -port.dx || other.dy !== -port.dy)
+        continue;
+      const pair = [q, other.q],
+        gun = pair.find((i) => i.equip === "gun"),
+        pouch = pair.find((i) => i.equip === "ammo");
+      if (port.glyph === "+") {
+        if (!pair.some((i) => !i.equip)) continue;
+        for (const item of pair) if (!item.equip) safe.add(item);
+        base ||= pair.some((i) => i.kg >= 10);
+      } else if (port.glyph === "К") {
+        if (!gun || !pair.some((i) => !i.equip)) continue;
+        blood = true;
+      } else {
+        if (!gun || (pouch ? gun.slot !== pouch.slot : !pair.some((i) => !i.equip))) continue;
+        guns.add(gun.slot);
       }
-      if (protects || links) seams.push({ q, b, n, protects, links });
+      seams.push(port);
+      if (port.dy)
+        for (const item of pair) {
+          if (vertical.has(item)) trinity = true;
+          vertical.set(item, true);
+        }
     }
   }
-  const base = active.some((q) => !q.equip && q.kg >= 10 && q.y + q.h === 5);
-  return { safe, link: seams.some((s) => s.links), seams, base };
+  return { safe, guns, seams, base, blood, trinity };
 }
-
-export { evaluatePack };

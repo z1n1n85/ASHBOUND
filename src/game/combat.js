@@ -31,6 +31,16 @@ function burst(o, color, n = 12) {
       color,
     });
 }
+import { message } from "./run.js";
+export function fatalHit() {
+  if (playState.player.hp > 0) return false;
+  if (!bagState.perks.trinity || playState.run.saved) return true;
+  playState.run.saved = true;
+  playState.player.hp = 1;
+  playState.player.inv = 3;
+  message("ТРОИЦА   /   ОСТАЛСЯ ОДИН ВДОХ", 3);
+  return false;
+}
 function hurt(n, origin) {
   if (playState.player.inv > 0 || menuState.mode !== "play" || !worldState.zone[cell(playState.player)])
     return;
@@ -49,7 +59,7 @@ function hurt(n, origin) {
   damageCargo(playState.brace ? 1 : 3);
   sound(105, 0.23, "sawtooth", 0.15, 30);
   rumble(120, 0.55);
-  if (playState.player.hp <= 0) {
+  if (fatalHit()) {
     playState.player.hp = 0;
     menu("dead");
   }
