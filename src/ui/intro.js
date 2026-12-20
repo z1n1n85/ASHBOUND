@@ -3,15 +3,14 @@ import { grad, rect, path, white, gold, red, ink, ice, milk, grey } from "../eng
 import { label } from "../engine/font.js";
 import { rng } from "../engine/random.js";
 import { sound, hiss } from "../engine/audio.js";
-import { knightIcons } from "../art/knights.js";
-import { cargoArt } from "../art/load.js";
+import { beings, cargoArt } from "../art/load.js";
 import { menuState } from "../state/menu.js";
 import { act } from "./navigation.js";
 import { hot, keyName } from "./widgets.js";
 
 const captions = [
   "Над заставой погасла последняя звезда.",
-  "В ту же ночь рыцарь принёс посылку.",
+  "Под чёрным солнцем появились монстры.",
   "На печати отправителя стояло твоё имя.",
 ];
 const film = canvas(320, 132),
@@ -74,38 +73,65 @@ function eclipse(t) {
     ctx.globalAlpha = 1;
   }
 }
-function gate(t) {
-  box(0, 0, 320, 132, grad(ctx, 0, 132, ["#12151d", "#74342b", "#da6440"]));
-  for (let j = 0; j < 9; j++) {
-    const x = j * 40;
-    box(x - 6, 0, 12, 123, ink);
-    for (const s of [-1, 1]) shape([x, 72, x + 21 * s, 0, x, 0], ink);
-    for (const s of [-1, 1]) box(x + s * 4, 40, 1, 74, "#493e39");
+// The last star has fallen. The eclipsed disc is now the only light.
+function blackSun(t) {
+  const r = rng(71);
+  box(0, 0, 320, 132, grad(ctx, 0, 104, [ink, "#742f29", red, "#742f29", ink]));
+  for (let i = 0; i < 180; i++) {
+    const a = r() * PI * 2,
+      length = 34 + r() ** 4 * 16 + sin(t * 3 + a * 8) * 2;
+    for (let d = 31; d < length; d++)
+      box(160 + cos(a) * d, 38 + sin(a) * d, 1, 1, d > 36 ? "#d75e3b88" : gold);
   }
-  const top = round(124 * max(0, 1 - t * 0.7));
-  for (let x = 0; x < 320; x += 14) {
-    box(x, 0, 5, top, ink);
-    shape([x - 2, top, x + 2, top + 10, x + 6, top], ink);
+  disc(160, 38, 33, red);
+  disc(160, 38, 31, gold);
+  disc(160, 38, 29, ink);
+  for (let i = 0; i < 55; i++)
+    box(((r() * 360 + 360 - t * (1 + r() * 4)) % 360) - 40, 47 + r() * 42, 9 + r() * 31, 1, "#382e3066");
+  // A breach between two halves of the outpost.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 9; i++)
+      tower(160 + side * (47 + 15 * i), 88 - i * 3 + r() * 15, 4 + floor(r() * 5), "#382e30");
+    const x = 160 + side * 137;
+    tower(x, 51, 13, ink, red);
+    tower(x - side * 18, 66, 7, ink);
+    box(x - 41, 74, 79, 42, ink);
+    for (let k = -4; k <= 4; k++) box(x + k * 9, 70, 6, 6, ink);
+    for (let k = 0; k < 23; k++) box(x + side * (k - 16), 26 + k, 2, 2, ink);
   }
-  box(0, top - 12, 320, 12, "#252227");
-  box(0, 114, 320, 18, ink);
-  for (let i = 0; i < 30; i++) box(i * 11, 116, 7, 1, "#74342b");
-  const knight = knightIcons[1];
-  ctx.drawImage(knight, 66, 5 + round(sin(t * 3)), 64, 127);
-  box(140, 106, 180, 27, "#12151d");
-  for (let i = 0; i < 18; i++) box(144 + i * 10 - (floor(min(t, 3) * 35) % 10), 109, 7, 5, "#493e39");
-  const x = round(194 + 130 * Math.pow(max(0, 1 - t / 3), 2));
-  box(x - 3, 56, 66, 49, ink);
-  box(x, 60, 60, 42, "#342d2e");
-  for (let a of [2, 48]) {
-    box(x + a, 59, 9, 44, "#80664d");
-    box(x + a + 1, 59, 2, 44, milk);
+  box(0, 100, 320, 32, ink);
+  for (let i = 0; i < 150; i++)
+    box(r() * 320, 98 + r() * 31, 1 + r() * 12, 1, r() < 0.25 ? "#742f29" : "#382e30");
+  // Beasts resolve through the ash in staggered silhouettes.
+  for (const [id, x, y, height, delay] of [
+    [14, 160, 119, 84, 0.05],
+    [8, 69, 126, 56, 0.65],
+    [8, 251, 125, 61, 1.1],
+  ]) {
+    const u = min(1, max(0, (t - delay) / 1.65));
+    if (!u) continue;
+    const roar = t > 3.1 + delay * 0.35 && t < 4.2 + delay * 0.35;
+    const creature = beings[id + Number(roar)];
+    const h = round(height * (0.84 + 0.16 * u)),
+      w = round((h * creature.width) / creature.height);
+    ctx.save();
+    ctx.globalAlpha = u;
+    ctx.translate(x, y);
+    if (x > 160) ctx.scale(-1, 1);
+    ctx.drawImage(creature, -round(w / 2), -h, w, h);
+    ctx.restore();
   }
-  disc(x + 30, 80, 14, ink);
-  disc(x + 30, 80, 11, red);
-  disc(x + 30, 80, 8, "#492727");
-  box(x + 29, 74, 2, 12, gold);
-  box(x + 25, 78, 10, 2, gold);
+  for (let i = 0; i < 90; i++) {
+    const y = 95 + r() * 37;
+    box(
+      ((r() * 400 + t * (3 + r() * 7)) % 400) - 80,
+      y,
+      10 + r() * 56,
+      1,
+      y < 114 ? "#742f2933" : "#0a0b1066",
+    );
+  }
+  for (let x = 0; x < 320; x += 3) box(x, 130 - r() * 5, 4, 8, ink);
 }
 function imprint(t) {
   box(0, 0, 320, 132, grad(ctx, 0, 132, ["#0a0b10", "#28414a", "#0a0b10"]));
@@ -141,7 +167,7 @@ function imprint(t) {
   box(28, y, 264, 1, ice);
   box(28, y - 4, 264, 4, "#78c2d124");
 }
-const scenes = [eclipse, gate, imprint];
+const scenes = [eclipse, blackSun, imprint];
 export function intro() {
   const elapsed = menuState.introTime,
     shot = min(2, floor(elapsed / 5)),
