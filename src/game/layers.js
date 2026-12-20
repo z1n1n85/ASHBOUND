@@ -4,7 +4,7 @@ import { gateArt } from "../art/objects.js";
 import { consoleArt } from "../art/travel.js";
 import { heavens, themes } from "../art/world.js";
 import { clients } from "../data/freight.js";
-import { N } from "../engine/grid.js";
+import { N, blocks } from "../engine/grid.js";
 import { dist, floor, min } from "../engine/math.js";
 import { rand, reseed, ri } from "../engine/random.js";
 import { buildArchitecture } from "./architecture.js";
@@ -28,13 +28,15 @@ function makeLayers() {
   worldState.layers = [];
   worldState.hasGear = worldState.anchored = false;
   reseed(playState.run.seed);
-  let nodes = Array.from({ length: 49 }, (_, i) => ({
-    x: 4.5 + 8 * (i % 7),
-    y: 4.5 + 8 * floor(i / 7),
+  let nodes = Array.from({ length: blocks ** 2 }, (_, i) => ({
+    x: 4.5 + 8 * (i % blocks),
+    y: 4.5 + 8 * floor(i / blocks),
   }));
   // Place all five addresses in a shared projection so separate floors also use distant regions.
   let corners = shuffle(
-    [0, 6, 42, 48].map((i) => nodes[i + (i % 7 ? -1 : 1) * ri(2) + (i >= 42 ? -7 : 7) * ri(2)]),
+    [0, blocks - 1, blocks * (blocks - 1), blocks ** 2 - 1].map(
+      (i) => nodes[i + (i % blocks ? -1 : 1) * ri(2) + (i >= blocks ? -blocks : blocks) * ri(2)],
+    ),
   );
   let addresses = corners.slice();
   function farFrom(blocked, score) {

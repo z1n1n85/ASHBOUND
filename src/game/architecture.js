@@ -1,6 +1,7 @@
 import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
-import { connectRoads } from "./crossings.js";
+import { cable } from "../art/cable.js";
+import { connectRoads, markTrail } from "./crossings.js";
 import { blooms } from "../art/objects.js";
 import { enemyPools } from "../data/enemies.js";
 import { D, N, cell, center } from "../engine/grid.js";
@@ -30,6 +31,8 @@ function buildArchitecture(z, nodes, sites, roads) {
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
   connectRoads(B, nodes, sites);
+  for (const o of B.cables) o.art = cable;
+  worldState.objects.push(...B.cables);
   const reserved = [...sites, ...B.cables];
   let safe = shuffle(
     nodes.filter(
@@ -99,7 +102,7 @@ function buildArchitecture(z, nodes, sites, roads) {
           ![...reserved, ...safe].some((s) => dist(n, s) < 6) &&
           hasSide(n),
       ),
-    ).slice(0, 2),
+    ).slice(0, 4),
   );
   for (let o of candidates) {
     let m = cell(o),
@@ -126,6 +129,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       }
   }
   courts(B, nodes);
+  markTrail(B);
   reserved.push(...B.courts);
   let allowed = (o) =>
     !worldState.walls[cell(o)] &&
@@ -147,7 +151,7 @@ function buildArchitecture(z, nodes, sites, roads) {
   let spawns = spots.filter(
     (i) => B.spawnClear[i] && !B.deck[i] && !B.trail[i] && !D.some((d) => B.trail[i + d]),
   );
-  let target = 46 + (z === 1 ? 0 : 8);
+  let target = z === 1 ? 98 : 110;
   const population = enemyPools[z];
   // Establish the local populations before filling the wilderness.
   for (let tier of [3, 2, 1]) {
@@ -155,7 +159,7 @@ function buildArchitecture(z, nodes, sites, roads) {
     const classes = population.tiers[tier];
     // The titan leads the dark zone once and is excluded from subsequent draws.
     const repeats = tier === 3 ? classes.filter((id) => id !== 3) : classes;
-    let quota = tier === 3 ? 13 : tier === 2 ? 10 : target - worldState.enemies.length,
+    let quota = tier === 3 ? 16 : tier === 2 ? 23 : target - worldState.enemies.length,
       start = worldState.enemies.length;
     for (let i of pool) {
       let n = worldState.enemies.length - start;
@@ -174,7 +178,7 @@ function buildArchitecture(z, nodes, sites, roads) {
     addEnemy(center(n), pick(population.reserve));
   }
   appoint(z, B);
-  let count = [8, 4, 3],
+  let count = [15, 7, 5],
     used = [];
   for (let j = 0; j < 3; j++)
     for (let i = 0; i < count[j]; i++) {

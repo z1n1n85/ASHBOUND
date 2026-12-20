@@ -1,19 +1,6 @@
+import { geometry } from "../engine/geometry.js";
 import { N, D, cell, center } from "../engine/grid.js";
 import { worldState as w } from "../state/world.js";
-import { art, black, bone, steel, dust } from "../art/drawing.js";
-const cable = art(36, 76, (b, p, k, m) => {
-  m(() => {
-    p([1, 76, 6, 68, 11, 67, 13, 28, 18, 14, 18, 76], black);
-    k(7, 61, 11, 11, steel);
-    k(12, 27, 6, 38, dust);
-    p([17, 4, 3, 14, 4, 24, 10, 31, 18, 26], black);
-    p([17, 7, 5, 15, 7, 24, 12, 25, 9, 16], bone);
-    b(15, 35, 2, 18, "#70c6cb");
-  });
-  k(12, 14, 12, 11, steel);
-  b(15, 16, 6, 5, "#85e3eb");
-  b(17, 0, 2, 14, bone);
-});
 export function connectRoads(B, nodes, sites) {
   const cells = new Set(nodes.map(cell)),
     dark = B.areas[0],
@@ -69,7 +56,9 @@ export function connectRoads(B, nodes, sites) {
   for (const a of points)
     for (const b of points) {
       const len = Math.hypot(a.x - b.x, a.y - b.y);
-      if (len < 16) continue;
+      if (len < 20) continue;
+      const across = (a.x < dark.x && b.x > dark.x + dark.w) || (a.y < dark.y && b.y > dark.y + dark.h);
+      if (!across) continue;
       const miss = Math.hypot((a.x + b.x) / 2 - target.x, (a.y + b.y) / 2 - target.y);
       const score = 6 * (trail[cell(a)] + trail[cell(b)]) - miss - Math.abs(len - 32) * 0.45;
       if (score > best) {
@@ -81,9 +70,20 @@ export function connectRoads(B, nodes, sites) {
     ...o,
     kind: "cable",
     size: 1.55,
-    art: cable,
+
     end: center(cell(ends[1 - i])),
   }));
   network(cell(sites[0]), true);
-  w.objects.push(...B.cables);
+}
+// Trace the bypass on the completed floor so its dots follow doors and go around cliff walls.
+export function markTrail(B) {
+  const walls = w.walls.map((wall, i) => wall || w.zone[i] > 1);
+  const back = geometry.flood(walls, N, D, B.ramp, cell(B.sites[0]));
+  B.trail.fill(0);
+  for (const o of [...B.sites, ...B.cables]) {
+    for (let n = cell(o); n > 0; n = back[n]) {
+      B.trail[n] = 1;
+      w.wind[n] = 0;
+    }
+  }
 }

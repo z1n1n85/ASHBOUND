@@ -1,4 +1,4 @@
-import { D, N, cell, center } from "../engine/grid.js";
+import { blocks, D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, floor, min } from "../engine/math.js";
 import { pick, rand, ri } from "../engine/random.js";
 import { pathTo, shuffle } from "./routes.js";
@@ -19,19 +19,19 @@ function makeMap() {
         worldState.ground[i + j * N] = g;
       }
   }
-  for (let j = 0; j < 7; j++)
-    for (let i = 0; i < 7; i++) {
+  for (let j = 0; j < blocks; j++)
+    for (let i = 0; i < blocks; i++) {
       let x = 4 + i * 8,
         y = 4 + j * 8,
         a = 1 + ri(3),
         b = 1 + ri(3),
-        u = j * 7 + i;
+        u = j * blocks + i;
       carve(x - a, y - b, a * 2 + 1, b * 2 + 1, ri(2));
       nodes.push(center(x + y * N));
       if (a === 3 && b === 3)
         for (let h of [-2, 2]) for (let k of [-2, 2]) worldState.walls[x + h + (y + k) * N] = 4;
       if (i) edges.push([u - 1, u]);
-      if (j) edges.push([u - 7, u]);
+      if (j) edges.push([u - blocks, u]);
     }
   shuffle(edges);
   while (used.size < nodes.length) {
@@ -41,7 +41,7 @@ function makeMap() {
     used.add(e[0]);
     used.add(e[1]);
   }
-  links.push(...edges.slice(0, 11));
+  links.push(...edges.slice(0, Math.round(nodes.length * 0.22)));
   for (let [a, b] of links) {
     let x = floor(nodes[a].x),
       y = floor(nodes[a].y),
@@ -68,7 +68,7 @@ function districts(nodes, sites, roads) {
   const busy = new Set(sites.map(cell)),
     road = new Set(roads.flatMap(([a, b]) => pathTo(a, b)));
   let areas = [];
-  for (let tier of [3, 2]) {
+  for (let tier of [3, 2, 2]) {
     let candidates = [],
       preferred = pick([4, 6, 6, 9]);
     for (let [w, h] of [
@@ -77,10 +77,11 @@ function districts(nodes, sites, roads) {
       [3, 2],
       [2, 2],
     ])
-      for (let y = 0; y <= 7 - h; y++)
-        for (let x = 0; x <= 7 - w; x++) {
+      for (let y = 0; y <= blocks - h; y++)
+        for (let x = 0; x <= blocks - w; x++) {
           let rooms = [];
-          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) rooms.push(nodes[x + i + 7 * (y + j)]);
+          for (let j = 0; j < h; j++)
+            for (let i = 0; i < w; i++) rooms.push(nodes[x + i + blocks * (y + j)]);
           if (rooms.some((o) => busy.has(cell(o)))) continue;
           // At least one external wall must be long enough for a ramp without sealing an exit.
           if (
@@ -98,7 +99,7 @@ function districts(nodes, sites, roads) {
             if (road.has(cell(o))) traffic++;
             if (sites.every((q) => q === worldState.cliff || dist(q, o) > 15)) free++;
           }
-          const touchesEdge = x === 0 || y === 0 || x + w === 7 || y + h === 7;
+          const touchesEdge = x === 0 || y === 0 || x + w === blocks || y + h === blocks;
           let score =
             (touchesEdge ? -50 : 0) +
             free * 1.6 +
@@ -115,7 +116,17 @@ function districts(nodes, sites, roads) {
             score,
           });
         }
-    let a = candidates.sort((u, v) => v.score - u.score)[0];
+    // The remaining streets must still form a connected network without any hostile district.
+    let a = candidates
+      .sort((u, v) => v.score - u.score)
+      .find((candidate) => {
+        const free = new Set(
+          nodes.filter((o) => worldState.zone[cell(o)] === 1 && !candidate.rooms.includes(o)).map(cell),
+        );
+        const seen = new Set([cell(sites[0])]);
+        for (const n of seen) for (const d of D) if (free.has(n + 8 * d)) seen.add(n + 8 * d);
+        return seen.size === free.size;
+      });
     if (!a) throw Error("district placement");
     areas.push(a);
     for (let o of a.rooms) busy.add(cell(o));
@@ -138,7 +149,7 @@ function districts(nodes, sites, roads) {
     }
   }
   // Wind occupies exposed strips rather than entire buildings.
-  for (let o of shuffle(nodes.filter((o) => !busy.has(cell(o)))).slice(0, 7)) {
+  for (let o of shuffle(nodes.filter((o) => !busy.has(cell(o)))).slice(0, 14)) {
     let sign = ri(2) ? 1 : -1;
     for (let i = -3; i <= 3; i++)
       for (let j = -2; j <= 2; j++) {

@@ -140,7 +140,7 @@ function mapScreen() {
   let L = worldState.layers[menuState.mapLevel];
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
-  mapView(48, 46, 11, false);
+  mapView(48, 46, 627 / N, false);
   label("Точки — обход. Т — трос с комплектом. Стрелки — пандус.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");

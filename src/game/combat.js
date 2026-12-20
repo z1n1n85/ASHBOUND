@@ -157,7 +157,7 @@ function fight(dt) {
       e.active = 0;
       e.saw = false;
       e.attack = 0;
-      patrol(e, dt);
+      if (d < 24) patrol(e, dt);
       continue;
     }
     const action = e.boss && behaviour(e, d, dt, d < 16 && clear(playState.player, e));
