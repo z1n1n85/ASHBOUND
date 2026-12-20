@@ -79,7 +79,9 @@ function loadArt() {
   for (let j = 0; j < 8; j++)
     beings[8 + j] = extract(3, (j >> 1) + 4 * (j & 1), 2, [84, 110, 96, 138][j >> 1]);
   for (let j = 0; j < 16; j++) {
-    cargoArt[j] = j < 12 ? extract(8, j, 4, 96) : extract(1, j, 4, 88);
+    // Bastion is already a standalone pickup at its native 88-pixel height.
+    if (j === 14) cargoArt[j] = atlases[10];
+    else cargoArt[j] = j < 12 ? extract(8, j, 4, 96) : extract(1, j, 4, 88);
     if (j < 12) {
       let a = cargoArt[j],
         c = a.getContext("2d"),
