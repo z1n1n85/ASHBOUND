@@ -7,7 +7,6 @@ const soundState = {
   scores: [],
   musicVoice: null,
   musicTail: null,
-  combatUntil: 0,
 };
 
 export { soundState };

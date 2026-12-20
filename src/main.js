@@ -1,3 +1,4 @@
+import { warmBattleMusic } from "./engine/audio.js";
 import { contactScreen } from "./ui/contact.js";
 import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
@@ -131,7 +132,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 async function boot() {
-  await Promise.all([cover, ...atlases].map((img) => img.decode()));
+  await Promise.all([warmBattleMusic(), ...[cover, ...atlases].map((img) => img.decode())]);
   loadArt();
   document.querySelector("#notice").hidden = true;
   requestAnimationFrame(loop);

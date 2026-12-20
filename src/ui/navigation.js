@@ -14,7 +14,7 @@ import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
-import { soundState } from "../state/sound.js";
+
 import { worldState } from "../state/world.js";
 
 function fullscreen() {
@@ -37,7 +37,6 @@ function release() {
 }
 function menu(m) {
   menuState.sliderDrag = null;
-  soundState.combatUntil = 0;
   menuState.mode = m;
   menuState.selection = 0;
   deviceState.keys.clear();

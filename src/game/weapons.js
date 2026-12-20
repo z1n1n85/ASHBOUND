@@ -5,7 +5,7 @@ import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
 import { bounty, weaponDamage } from "../data/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../data/weapons.js";
-import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
+import { hiss, rumble, sound } from "../engine/audio.js";
 
 import { cell } from "../engine/grid.js";
 import { abs, atan2, dist, hypot, max, min, wrap } from "../engine/math.js";
@@ -17,7 +17,7 @@ import { ammoItem, beginPlacement, equipment, weaponItem } from "./trade.js";
 import { bagState } from "../state/bag.js";
 import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
-import { soundState } from "../state/sound.js";
+
 import { worldState } from "../state/world.js";
 import { keyName } from "../ui/widgets.js";
 
@@ -154,10 +154,6 @@ function fireWeapon() {
     if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
     playState.run.noiseUntil = playState.gameTime + 2.5;
     if (playState.player.ammo[a] === 0) weigh();
-    if (soundState.audioCtx) {
-      soundState.combatUntil = soundState.audioCtx.currentTime + 7;
-      scoreMusic();
-    }
   }
   sceneState.kick = 1;
   sceneState.shake = [0.11, 0.046, 0.09, 0.06][a];
