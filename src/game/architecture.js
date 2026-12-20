@@ -1,3 +1,4 @@
+import { connectRoads } from "./crossings.js";
 import { blooms } from "../art/objects.js";
 import { enemyPools } from "../data/enemies.js";
 import { D, N, cell, center } from "../engine/grid.js";
@@ -26,8 +27,15 @@ function buildArchitecture(z, nodes, sites, roads) {
     };
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
+  connectRoads(B, nodes, sites);
+  const reserved = [...sites, ...B.cables];
   let safe = shuffle(
-    nodes.filter((o) => worldState.zone[cell(o)] === 1 && sites.every((s) => dist(s, o) > 16)),
+    nodes.filter(
+      (o) =>
+        worldState.zone[cell(o)] === 1 &&
+        sites.every((s) => dist(s, o) > 16) &&
+        B.cables.every((s) => dist(s, o) > 4),
+    ),
   ).slice(0, z === 1 ? 0 : 1);
   function room(o, type) {
     let m = cell(o),
@@ -86,7 +94,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       nodes.filter(
         (n) =>
           worldState.zone[cell(n)] === 1 &&
-          ![...sites, ...safe].some((s) => dist(n, s) < 6) &&
+          ![...reserved, ...safe].some((s) => dist(n, s) < 6) &&
           hasSide(n),
       ),
     ).slice(0, 2),
@@ -119,7 +127,7 @@ function buildArchitecture(z, nodes, sites, roads) {
     !worldState.walls[cell(o)] &&
     !B.room[cell(o)] &&
     !B.ramp[cell(o)] &&
-    sites.every((s) => dist(s, o) > 2);
+    reserved.every((s) => dist(s, o) > 2);
   // Ten clear tiles from the outside of each shelter, including lift doors.
   B.spawnClear = new Uint8Array(len);
   for (let i = 0; i < len; i++)
@@ -132,7 +140,9 @@ function buildArchitecture(z, nodes, sites, roads) {
   let spots = shuffle(
     Array.from({ length: len }, (_, i) => i).filter((i) => !worldState.walls[i] && allowed(center(i))),
   );
-  let spawns = spots.filter((i) => B.spawnClear[i] && !B.deck[i]);
+  let spawns = spots.filter(
+    (i) => B.spawnClear[i] && !B.deck[i] && !B.trail[i] && !D.some((d) => B.trail[i + d]),
+  );
   let target = 46 + (z === 1 ? 0 : 8);
   const population = enemyPools[z];
   // Establish the local populations before filling the wilderness.

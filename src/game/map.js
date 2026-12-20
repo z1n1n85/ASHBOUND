@@ -98,7 +98,13 @@ function districts(nodes, sites, roads) {
             if (road.has(cell(o))) traffic++;
             if (sites.every((q) => q === worldState.cliff || dist(q, o) > 15)) free++;
           }
-          let score = free * 1.6 + min(traffic, 3) * 3 + (w * h === preferred ? 10 : 0) + rand() * 8;
+          const touchesEdge = x === 0 || y === 0 || x + w === 7 || y + h === 7;
+          let score =
+            (touchesEdge ? -50 : 0) +
+            free * 1.6 +
+            min(traffic, 3) * 3 +
+            (w * h === preferred ? 10 : 0) +
+            rand() * 8;
           candidates.push({
             tier,
             x: 1 + x * 8,

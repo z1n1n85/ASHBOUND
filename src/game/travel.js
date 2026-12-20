@@ -26,7 +26,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        ["gear", "cliff", "lift"].includes(o.kind) &&
+        ["gear", "cliff", "lift", "cable"].includes(o.kind) &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
         clear(playState.player, o) &&
         (o !== worldState.lift || worldState.arch.room[cell(playState.player)] === 2),
@@ -34,6 +34,8 @@ function nearSite() {
     .sort((a, b) => dist(playState.player, a) - dist(playState.player, b))[0];
 }
 function portalName(o) {
+  if (o.kind === "cable")
+    return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
   return o === worldState.gear
     ? "ВЗЯТЬ АЛЬПКОМПЛЕКТ"
     : o === worldState.lift
@@ -55,6 +57,19 @@ function visit() {
   if (!o) {
     if (atWarden()) shopOpen();
     else takeLoot();
+    return;
+  }
+  if (o.kind === "cable") {
+    if (!worldState.hasGear) return message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
+    Object.assign(playState.player, o.end, {
+      z: 0,
+      inv: 1.5,
+      angle: atan2(o.end.y - o.y, o.end.x - o.x),
+    });
+    sound(550, 0.65, "triangle", 0.14, 64);
+    rumble(300, 0.34);
+    sceneState.shake = 0.16;
+    message("ПЕРЕПРАВА   /   ТРОС ВЫДЕРЖАЛ");
     return;
   }
   if (o === worldState.gear) {
