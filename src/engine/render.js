@@ -459,7 +459,7 @@ function renderWorld() {
       rect(x - h * 0.75, y - h * 0.25, 1.5 * h, 1.5 * h, glow, v);
     }
     if (o.hurt > 0.09) v.filter = "brightness(1.58) sepia(0.28)";
-    v.globalAlpha = max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
+    v.globalAlpha = o.boss ? 1 : max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
     const image =
       o.kind === "warden"
         ? wardenFrame(o, playState.player, playState.gameTime)

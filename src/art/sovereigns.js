@@ -1,55 +1,91 @@
 import { art, black as k, bone as b, dust as d, steel as s, fire as f, lit } from "./drawing.js";
-import { sprite } from "./sprites.js";
+import { atlases } from "./assets.js";
+import { canvas } from "../engine/canvas.js";
+import { packedPalette as colors, quantize } from "../engine/palette.js";
 
 const blue = "#6fc1ce";
 export const lords = [];
-// The atlas has neutral matte left between the lower wing blades.
-// Remove it and ink exposed edges once, before the first frame.
-function bossFrame(z, row, cuts) {
-  const img = sprite(11, z, row, 3, 2, 160, undefined, cuts);
-  const c = img.getContext("2d"),
-    w = img.width;
-  const data = c.getImageData(0, 0, w, img.height),
-    p = data.data;
+
+// Key the neutral backing out at source resolution. Otherwise its light pixels
+// get averaged into the dark wing tips and cables during downsampling.
+function cutout() {
+  const src = atlases[11],
+    mask = canvas(src.width, src.height),
+    ctx = mask.getContext("2d");
+  ctx.drawImage(src, 0, 0);
+  const image = ctx.getImageData(0, 0, src.width, src.height),
+    p = image.data;
   for (let i = 0; i < p.length; i += 4) {
-    if (!p[i + 3]) continue;
     const r = p[i],
       g = p[i + 1],
       b = p[i + 2];
-    if (z === 2 && i > 4 * w * 82 && r > 138 && Math.abs(r - b) < 16 && Math.abs(r - g) < 12)
-      p[i + 3] = 0;
-    if (z === 0 && g > r + 15 && b > r + 14) p.set([r, g * 1.65, b * 1.7], i);
-    if (z === 1 && r > 90 && r > 1.8 * g && g < 105) p.set([r * 1.55, g * 1.2, b], i);
+    const matte = r > 98 && r < 246 && Math.max(r, g, b) - Math.min(r, g, b) < 15;
+    p[i + 3] = p[i + 3] < 216 || matte ? 0 : 255;
   }
-  // Alpha 254 distinguishes the outline from the source so it cannot spread.
-  const stride = w * 4;
-  for (let i = stride + 4; i < p.length - stride - 4; i += 4) {
-    if (p[i + 3]) continue;
-    if (p[i - 1] === 255 || p[i + 7] === 255 || p[i - stride + 3] === 255 || p[i + stride + 3] === 255)
-      p.set([10, 11, 16, 254], i);
+  ctx.putImageData(image, 0, 0);
+  return mask;
+}
+
+function bossFrame(sheet, z, row) {
+  // The spread wings extend a little past the last third of the atlas.
+  const cuts = [0, 512, 1000, 1536],
+    width = cuts[z + 1] - cuts[z];
+  const h = 96,
+    w = Math.round((width * h) / 512),
+    img = canvas(w, h),
+    c = img.getContext("2d");
+  c.imageSmoothingQuality = "high";
+  c.drawImage(sheet, cuts[z], 512 * row, width, 512, 0, 0, w, h);
+  const image = c.getImageData(0, 0, w, h),
+    p = image.data,
+    pixels = new Uint32Array(p.buffer);
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < pixels.length; i++) {
+    const j = 4 * i;
+    if (p[j + 3] < 105) continue;
+    solid[i] = 1;
+    const r = p[j],
+      g = p[j + 1],
+      b = p[j + 2];
+    const light = 1.23;
+    p[j] = r * light;
+    p[j + 1] = g * light;
+    p[j + 2] = b * light;
+    if (z === 0 && g > r + 12 && b > r + 12) pixels[i] = colors[13];
+    if (z === 1 && r > 80 && r > 1.8 * g && g < 100) pixels[i] = colors[11];
   }
-  c.putImageData(data, 0, 0);
-  // Keep the eye lights visible when the sprite is sampled at a distance.
+  quantize(pixels);
+  for (let i = 0; i < pixels.length; i++) {
+    if (solid[i]) continue;
+    const edge =
+      (i % w > 0 && solid[i - 1]) || (i % w < w - 1 && solid[i + 1]) || solid[i + w] || solid[i - w];
+    pixels[i] = edge ? colors[0] : 0;
+  }
+  // Eye glints and the visor are only a few pixels wide at game scale.
   if (z === 1) {
-    c.fillStyle = f;
-    for (const x of row ? [78, 89] : [75, 87]) c.fillRect(x, row ? 59 : 65, 2, 2);
-    c.fillStyle = lit;
-    c.fillRect(row ? 81 : 79, row ? 24 : 22, 3, 1);
+    for (const x of row ? [47, 53] : [45, 52]) {
+      const eye = (row ? 35 : 39) * w + x;
+      pixels[eye] = colors[12];
+      pixels[eye + w] = colors[11];
+    }
+    pixels[(row ? 14 : 13) * w + (row ? 49 : 48)] = colors[12];
+  }
+  if (z === 2) {
+    const core = (row ? 41 : 55) * w + 52;
+    pixels[core - w] = pixels[core + w] = colors[12];
+    pixels[core] = colors[9];
   }
   if (z === 0) {
-    c.fillStyle = k;
-    c.fillRect(row ? 83 : 84, row ? 94 : 84, 2, 4);
-    c.fillStyle = lit;
-    c.fillRect(row ? 82 : 83, row ? 94 : 84, 2, 1);
+    const iris = (row ? 57 : 51) * w + 50;
+    pixels[iris] = pixels[iris + w] = colors[0];
+    pixels[iris - 1] = colors[9];
   }
+  c.putImageData(image, 0, 0);
   return img;
 }
 export function prepareLords() {
-  // The spread wings extend a little past the last third of the atlas.
-  const cuts = [0, 512, 1000, 1536];
-  for (let z = 0; z < 3; z++) {
-    lords[z] = [0, 1].map((row) => bossFrame(z, row, cuts));
-  }
+  const sheet = cutout();
+  for (let z = 0; z < 3; z++) lords[z] = [0, 1].map((row) => bossFrame(sheet, z, row));
 }
 
 export const tokens = [blue, f, lit].map((col, i) =>
