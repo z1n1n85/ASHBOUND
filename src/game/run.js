@@ -11,7 +11,7 @@ import { contact } from "./contact.js";
 import { makeLayers, setLevel } from "./layers.js";
 import { saveBest } from "./profile.js";
 import { makeRelay } from "./relay.js";
-import { ammoItem, normalizeGun } from "./trade.js";
+import { ammoItem, equipment, normalizeGun } from "./trade.js";
 import { weigh } from "./transfer.js";
 import { facingExit } from "./travel.js";
 import { bagState } from "../state/bag.js";
@@ -40,7 +40,11 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     relay: makeRelay(seed),
   };
   bagState.beforeOrder = bagState.receiver = null;
-  bagState.items = [];
+  bagState.items = [
+    { ...equipment(0), x: 2, y: 4, right: false },
+    { ...equipment(3), x: 0, y: 4, right: false },
+    { ...equipment(4), x: 6, y: 4, right: false },
+  ];
   tradeState.purchase = null;
   reseed(seed);
   for (let z = 0; z < 3; z++) {
@@ -49,11 +53,15 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   }
   stationArt();
   makeLayers();
-  let o = worldState.stops[0];
+  const o = worldState.stops[0],
+    angle = facingExit(o);
+  // Start across the room, facing the order terminal and the exit.
+  const dx = Math.cos(angle),
+    dy = Math.sin(angle);
   playState.player = {
-    x: o.x,
-    y: o.y,
-    angle: 0,
+    x: o.x - 2 * dx - 0.85 * dy,
+    y: o.y - 2 * dy + 0.85 * dx,
+    angle,
     hp: 100,
     armor: 25,
     stamina: 100,
@@ -62,7 +70,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     gun: 0,
     cd: 0,
   };
-  playState.player.angle = facingExit(playState.player);
   sceneState.kick =
     playState.aim =
     playState.walk =
@@ -76,7 +83,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   bagState.hand = bagState.drag = null;
   bagState.dropping = bagState.loadout = false;
   weigh();
-  contact(o);
+  play();
 }
 function message(s, time = 2) {
   menuState.alert = s;

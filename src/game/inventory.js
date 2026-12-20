@@ -1,5 +1,4 @@
 import { weapons } from "../data/weapons.js";
-import { equipment } from "./trade.js";
 import { weigh } from "./transfer.js";
 import { bagState } from "../state/bag.js";
 import { playState } from "../state/play.js";
@@ -26,7 +25,7 @@ const targetName = (q) =>
 function order(offer) {
   const id = playState.run.accepted + 1;
   bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));
-  const carried = id === 1 ? [equipment(0), equipment(3), equipment(4)] : bagState.items;
+  const carried = bagState.items;
   bagState.items = offer.parcels.map((q) => ({ ...q, orderId: id }));
   bagState.items.push(...carried);
   bagState.loadout = true;

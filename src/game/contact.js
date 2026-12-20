@@ -49,6 +49,5 @@ export function contactKey(key, step = 0) {
   if (!back && key !== "yes" && key !== "go") return;
 
   if (!back && offers.length) return order(offers[menuState.selection]);
-  if (!playState.run.accepted) return menu("menu");
   play();
 }

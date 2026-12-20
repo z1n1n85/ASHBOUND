@@ -96,8 +96,6 @@ export function contactScreen() {
     label(active.mass + " КГ   /   ПРИ ПОЛНОЙ ЦЕЛОСТИ", 588, 578, 16, grey);
     label(credits(active.parcels.reduce((sum, q) => sum + fee(q), 0)), 1209, 578, 21, ice, "right");
   }
-  simpleBtn(586, 615, 246, keyName("ESC", "B") + (run.accepted ? "  ПОЗЖЕ" : "  В МЕНЮ"), () =>
-    contactKey("back"),
-  );
+  simpleBtn(586, 615, 246, keyName("ESC", "B") + "  ПОЗЖЕ", () => contactKey("back"));
   simpleBtn(846, 615, 366, keyName("ENTER", "A") + "  ПРИНЯТЬ ЗАКАЗ", () => contactKey("yes"), true);
 }
