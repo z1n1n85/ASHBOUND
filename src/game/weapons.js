@@ -6,7 +6,7 @@ import { cartridges } from "../art/weapons.js";
 import { bounty } from "../data/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../data/weapons.js";
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
-import { ice } from "../engine/draw.js";
+
 import { cell } from "../engine/grid.js";
 import { abs, atan2, dist, hypot, max, min, wrap } from "../engine/math.js";
 import { rand, ri } from "../engine/random.js";
@@ -112,9 +112,6 @@ function swapGun(step = 1, index = (playState.player.gun + step + 5) % 5) {
   playState.player.cd = 0.24;
   sound(166, 0.1, "square", 0.045, 67);
 }
-function requiredGun(e) {
-  return e.id === 2 ? 0 : e.id === 3 ? 2 : -1;
-}
 function inSight() {
   let best = null;
   for (let e of worldState.enemies) {
@@ -201,20 +198,8 @@ function fireWeapon() {
       .filter((e) => dist(e, o) < 3.15 && clear(o, e))
       .map((e) => ({ e, d: dist(e, o), diff: 0 }));
   }
-  let ricochet = false;
+
   for (let { e, d, diff } of hits) {
-    let gun = requiredGun(e);
-    if (gun >= 0 && gun !== a) {
-      if (clear(playState.player, e)) {
-        burst(e, ice, 7);
-        if (!ricochet) {
-          sound(1020, 0.11, "triangle", 0.092, 220);
-          message("БРОНЯ   /   НУЖЕН " + weapons[gun], 0.82);
-          ricochet = true;
-        }
-      }
-      continue;
-    }
     let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 182 - d * 28, 76][a];
     e.hp -= damage * (bagState.perks.relics.has(2) ? 1.25 : 1);
     e.hurt = 0.16;
@@ -254,4 +239,4 @@ function supply(o, id) {
   );
 }
 
-export { ammoType, fireWeapon, inSight, nearbyLoot, requiredGun, supply, swapGun, takeLoot };
+export { ammoType, fireWeapon, inSight, nearbyLoot, supply, swapGun, takeLoot };
