@@ -10,6 +10,7 @@ import { play } from "../game/run.js";
 import { offer, shopKey, transact } from "../game/trade.js";
 import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
+import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
@@ -95,8 +96,8 @@ function shopScreen() {
     simpleBtn(520, 615, 712, keyName("ENTER", "A") + "   К ТОВАРАМ", () => shopKey("yes"), true);
     return;
   }
-  let title = menuState.alertTime > 0 ? menuState.alert : "СНАРЯЖЕНИЕ";
-  label(title, 521, 193, 17, menuState.alertTime > 0 ? gold : grey);
+  if (menuState.alertTime > 0) holo(menuState.alert, 827, 193, 610, 30, 17, gold);
+  else label("СНАРЯЖЕНИЕ", 521, 193, 17, grey);
   label("ЦЕНА", 1210, 193, 16, grey, "right");
   for (let j = 0; j < 3; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);

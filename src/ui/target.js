@@ -5,7 +5,7 @@ import { clamp } from "../engine/math.js";
 import { weaponItem } from "../game/trade.js";
 import { inSight, requiredGun } from "../game/weapons.js";
 import { playState } from "../state/play.js";
-import { casing } from "./frames.js";
+import { projection } from "./hologram.js";
 import { keyName } from "./widgets.js";
 
 function showWeakness() {
@@ -26,7 +26,7 @@ function showWeakness() {
           keyName(gun + 1, (gun - playState.player.gun + 5) % 5 < 3 ? "RB" : "LB") +
           "]   " +
           count;
-  casing(447, 24, 386, 76);
+  projection(447, 20, 386, 76);
   rect(451, 39, 3, 46, color);
   label(e.id === 2 ? "МУТАНТ" : "ИСПОЛИН", 470, 46, 17, milk);
   rect(574, 42, 234, 7, ink);

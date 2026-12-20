@@ -11,6 +11,7 @@ import { endBag, openMap, packBonuses, pickFromGrid, rotate, selectItem } from "
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
+import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
@@ -275,13 +276,8 @@ function bag() {
         " — отменить и вернуть вещи на свои места.";
   else if (bagState.hand?.equip && !bagState.dropping)
     msg = "Оружие и его патроны рядом дают контур. Пустой подсумок не даёт бонусов.";
-  label(
-    menuState.alertTime > 0 ? menuState.alert : msg,
-    48,
-    634,
-    16,
-    menuState.alertTime > 0 ? red : milk,
-  );
+  if (menuState.alertTime > 0) holo(menuState.alert, 640, 633, 1180, 28, 16, red);
+  else label(msg, 48, 634, 16, milk);
   simpleBtn(
     47,
     650,

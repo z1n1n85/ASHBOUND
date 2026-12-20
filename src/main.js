@@ -86,6 +86,7 @@ function loop(now) {
               deviceState.mouseX,
               deviceState.mouseY,
               menuState.alertTime > 0 ? menuState.alert : "",
+              menuState.alertTime > 0 ? floor(playState.time * 16) : 0,
               bagState.hand ? JSON.stringify(bagState.hand) : "",
               menuState.mode === "bag" ? JSON.stringify(bagState.items) : "",
               bagState.loadout,

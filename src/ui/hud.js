@@ -18,7 +18,8 @@ import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
-import { casing, inscription, relief } from "./frames.js";
+import { casing, inscription } from "./frames.js";
+import { holo } from "./hologram.js";
 import { mapView } from "./map.js";
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
@@ -46,7 +47,7 @@ function hud() {
   mapView(1056, 24, 11.5, true);
   label(keyName("M", "VIEW") + "  КАРТА", 1155, 238, 17, milk, "center");
   if (playState.run.coinTime > playState.time)
-    label("+" + playState.run.lastCoin + " КР", 302, 128, 19, gold, "center");
+    holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
   let y = sceneState.crossY,
     d = playState.brace ? 7 : 13 + sceneState.kick * 7;
@@ -72,14 +73,13 @@ function hud() {
       clear(playState.player, s),
   );
   if (atWarden()) {
-    relief(406, 391, 468, 47, "button");
-    label(
+    holo(
       "[" + keyName("G", "X") + "]  " + wardens[worldState.level].name.toUpperCase() + "   /   ТОРГ",
       640,
       415,
+      468,
+      38,
       18,
-      white,
-      "center",
     );
   }
   let prompt = canDeliver
@@ -95,8 +95,7 @@ function hud() {
             : lootNames[loot.id])
         : "";
   if (prompt && !sceneState.hitDirs.length && playState.fall <= 0) {
-    relief(370, 458, 540, 54, "lit");
-    head("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 20, "#eacf9b", "center");
+    holo("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 560, 42, 20);
   }
   let z = worldState.zone[cell(playState.player)];
   rect(24, 149, 234, 37, "#100e11ed");
@@ -127,14 +126,12 @@ function hud() {
     let name = ["СПЕРЕДИ", "СПРАВА", "СЗАДИ", "СЛЕВА"][(round(a / (PI / 2)) + 4) % 4],
       X = sin(a) * 234,
       Y = -cos(a) * 218;
-    rect(X - 60, Y - 14, 120, 28, "#690f1a");
-    label(name, X, Y + 1, 19, white, "center");
+    holo(name, X, Y, 128, 30, 18, red);
     g.restore();
   }
 
   if (menuState.alertTime > 0 && !sceneState.hitDirs.length) {
-    rect(390, 115, 500, 36, "#081117dd");
-    label(menuState.alert, 640, 134, 17, milk, "center", "", g, 492);
+    holo(menuState.alert, 640, 134, 510, 36, 17);
   }
 
   casing(24, 600, 323, 96);
@@ -197,14 +194,14 @@ function hud() {
     playState.fall <= 0 &&
     !sceneState.hitDirs.length
   ) {
-    rect(398, 546, 484, 38, ink);
-    label(
+    holo(
       (worldState.windHere ? "БОКОВОЙ ВЕТЕР   /   " : "") + keyName("C / ПКМ", "LT") + "  БАЛАНС",
       640,
       566,
+      500,
+      38,
       19,
       playState.brace ? ice : gold,
-      "center",
     );
   }
   let capture = !deviceState.usingPad && !document.pointerLockElement;
