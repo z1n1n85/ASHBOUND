@@ -212,6 +212,31 @@ function surfaces(dx, dy, eye, hor, F) {
   }
 }
 
+// Wind pushes along world X. Viewed head-on, the ash fans out from the horizon.
+function windStreaks(dx, dy, hor) {
+  const t = playState.gameTime,
+    drift = worldState.windHere;
+  const gust = 0.8 + 0.2 * sin(t * 4);
+  const distance = drift * (t * 270 - 17 * cos(t * 4));
+  for (let i = 0; i < 96; i++) {
+    const near = i % 3 === 0,
+      speed = 0.73 + (i % 13) * 0.064;
+    const phase = ((((i * 97 + distance * speed) % (W + 160)) + (W + 160)) % (W + 160)) - 80;
+    const across = phase - W / 2,
+      depth = 1 + (dx * across) / W;
+    const x = W / 2 + (dx * (((i * 151) % W) - W / 2) - dy * across) / depth;
+    const y = hor + (((i * 71) % H) - hor + sin(i * 17 + t * 4) * 6) / depth;
+    if (y < 0 || y >= H || x < -64 || x > W + 64 || (abs(y - hor) < 28 && abs(x - W / 2) < 82)) continue;
+    const length = ((near ? 48 : 25) * speed * gust * min(1, (W / 2 + 80 - abs(across)) / 55)) / depth;
+    const vx = drift * (-dy - (dx * (x - W / 2)) / W),
+      vy = (-drift * dx * (y - hor)) / W;
+    const tail = i % 4 ? "#b6d6ef60" : "#f2cd9266";
+    path([x - vx * length, y - vy * length, x, y], tail, v, near ? 2 : 1);
+    path([x - vx * length * 0.4, y - vy * length * 0.4, x, y], near ? "#e1f4ffae" : "#d4ebff7a", v, 1);
+    if (near) rect(x, y, 2, 2, i % 4 ? "#eee6d2" : "#f8ae42", v);
+  }
+}
+
 function renderWorld() {
   const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
@@ -495,19 +520,7 @@ function renderWorld() {
         v,
       );
     }
-  if (worldState.windHere) {
-    for (let i = 0; i < 44; i++) {
-      let x = ((i * 37 + playState.gameTime * (225 + i * 3)) % (W + 48)) - 24;
-      rect(
-        worldState.windHere > 0 ? x : W - x,
-        (i * 73 + 6 * sin(playState.gameTime * 6 + i)) % H,
-        9 + (i % 20),
-        1,
-        i % 2 ? "#fff4c64d" : "#fff4c62f",
-        v,
-      );
-    }
-  }
+  if (worldState.windHere) windStreaks(dx, dy, hor);
   let x = round(W / 2 + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
     y = round(
       H -
