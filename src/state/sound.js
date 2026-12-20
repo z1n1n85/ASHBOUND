@@ -1,6 +1,7 @@
 const soundState = {
   audioCtx: null,
   enabled: true,
+  musicEnabled: true,
   volume: 100,
   master: null,
   scores: [],

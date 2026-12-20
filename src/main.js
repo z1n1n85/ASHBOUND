@@ -52,6 +52,7 @@ function loop(now) {
               deviceState.usingPad,
               soundState.enabled,
               soundState.volume,
+              soundState.musicEnabled,
               menuState.settingsTab,
               viewState.fov,
               deviceState.mouseX,

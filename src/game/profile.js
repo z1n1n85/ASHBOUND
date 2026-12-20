@@ -7,6 +7,7 @@ import { viewState, normalFov, maxFov } from "../state/view.js";
 try {
   profileState.best = Number(localStorage.getItem("mgBestUntimed")) || 0;
   soundState.enabled = localStorage.getItem("mgSound") !== "0";
+  soundState.musicEnabled = localStorage.getItem("ashMusic") !== "0";
   const volume = Number(localStorage.getItem("ashVolume"));
   if (Number.isInteger(volume) && volume > 0 && volume <= 100) soundState.volume = volume;
   const fov = Number(localStorage.getItem("ashFov"));

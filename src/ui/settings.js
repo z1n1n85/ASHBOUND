@@ -1,6 +1,6 @@
 import { beings } from "../art/load.js";
 import { view } from "../art/world.js";
-import { setVolume, toggleSound } from "../engine/audio.js";
+import { setVolume, toggleMusic, toggleSound } from "../engine/audio.js";
 import { g } from "../engine/canvas.js";
 import { amber, grey, ice, ink, milk, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
@@ -54,9 +54,13 @@ export function settingsKey(k, dx, dy) {
     if (dx || k === "yes") selectTab(1);
     return;
   }
-  const count = sliders.length;
+  const count = sliders.length + 1;
   if (dy) menuState.selection = (menuState.selection + dy + count) % count;
   const row = sliders[menuState.selection];
+  if (!row) {
+    if (k === "yes" || (dx && dx > 0 !== soundState.musicEnabled)) toggleMusic();
+    return;
+  }
   if (dx) adjust(row, dx);
   if (k === "yes" && menuState.selection === 1) toggleSound();
 }
@@ -105,6 +109,30 @@ function slider(row, i) {
     },
     i,
   );
+}
+
+function musicSwitch() {
+  const index = sliders.length,
+    selected = menuState.selection === index;
+  relief(56, 479, 646, 92, selected ? "lit" : "button");
+  inscription("МУЗЫКА", 90, 525, 21, selected ? white : milk);
+  hot(56, 479, 646, 92, toggleMusic, index);
+  for (const [i, name] of ["ВЫКЛ", "ВКЛ"].entries()) {
+    const active = Boolean(i) === soundState.musicEnabled,
+      x = 409 + i * 132;
+    rect(x, 503, 125, 44, active ? (selected ? ice : amber) : ink);
+    label(name, x + 62, 525, 19, active ? ink : grey, "center");
+    hot(
+      x,
+      503,
+      125,
+      44,
+      () => {
+        if (!active) toggleMusic();
+      },
+      index,
+    );
+  }
 }
 
 // Show the paused scene or a fixed composition without starting a run.
@@ -174,6 +202,7 @@ export function settingsScreen() {
   });
   if (tab) {
     sliders.forEach(slider);
+    musicSwitch();
     preview(paused);
     label("↑ ↓  ВЫБОР      ← →  ИЗМЕНИТЬ", 640, 664, 17, milk, "center");
   } else controlsTable();

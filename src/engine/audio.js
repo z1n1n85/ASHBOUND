@@ -116,7 +116,11 @@ function compose(id) {
 function scoreMusic() {
   if (!soundState.audioCtx) return;
   let now = soundState.audioCtx.currentTime,
-    id = musicId(soundState.enabled, menuState.mode === "play" && now < soundState.combatUntil, now);
+    id = musicId(
+      soundState.enabled && soundState.musicEnabled,
+      menuState.mode === "play" && now < soundState.combatUntil,
+      now,
+    );
   if ((soundState.musicVoice?.id ?? -1) === id) return;
   let fade =
     id === 1 || id < 0 ? 0.09 : !soundState.musicVoice || soundState.musicVoice.id === 1 ? 0.85 : 3;
@@ -215,6 +219,13 @@ export function setVolume(value) {
   try {
     localStorage.setItem("mgSound", soundState.enabled ? "1" : "0");
     localStorage.setItem("ashVolume", soundState.volume);
+  } catch {}
+}
+export function toggleMusic() {
+  soundState.musicEnabled = !soundState.musicEnabled;
+  scoreMusic();
+  try {
+    localStorage.setItem("ashMusic", soundState.musicEnabled ? "1" : "0");
   } catch {}
 }
 function toggleSound() {
