@@ -38,7 +38,7 @@ function marks(i, x, y) {
     let X = x + (p.x - i.x) * GS - 2 - p.dx * 8,
       Y = y + (p.y - i.y) * GS - 2 - p.dy * 8;
     rect(X - 7, Y - 7, 14, 14, ink);
-    label(p.glyph, X, Y, 14, p.glyph === "+" ? ice : p.glyph === "К" ? red : gold, "center");
+    label(p.glyph, X, Y, 14, p.glyph === "+" ? ice : gold, "center");
   }
 }
 function gridBox(i, j, held = false) {
@@ -89,23 +89,12 @@ function packGuide() {
   inscription("СВЯЗИ В РЮКЗАКЕ", RX + 24, 211, 23, white);
   const f = bagState.perks;
   let notes = [
-    [
-      "+  ЩИТ",
-      "Груз и любая вещь с таким же знаком",
-      "Урон при падении −50%   /   от 10 кг — опора",
-      f.safe.size,
-    ],
+    ["+  ЩИТ", "Груз и любая вещь с таким же знаком", "Урон посылке при падении −50%", f.safe.size],
     ["=  КОНТУР", "Оружие и его патроны или груз", "Шанс сберечь выстрел 20%", f.guns.size],
-    ["К  КРОВЬ", "Серп и плазма или сыворотка", "Убийство серпом даёт 14 ОЗ", f.blood],
-    [
-      "ТРОИЦА",
-      "Три вещи связаны по вертикали",
-      playState.run.saved ? "Уже спасла вас" : "Спасает от смерти один раз за рейс",
-      f.trinity && !playState.run.saved,
-    ],
+    ["+  ОПОРА", "Свяжите груз с предметом от 10 кг", "Потеря баланса при беге и ветре −25%", f.base],
   ];
   for (let [j, [title, rule, bonus, on]] of notes.entries()) {
-    let y = 255 + j * 75;
+    let y = 255 + j * 98;
     rect(RX + 23, y - 13, 5, 72, on ? (j === 1 ? ice : gold) : "#493e39");
     label(title, RX + 45, y, 18, on ? (j === 1 ? ice : gold) : milk);
     label(on ? "ВКЛ" : "ВЫКЛ", RX + 494, y, 16, on ? milk : grey, "right");
@@ -239,26 +228,17 @@ function bag() {
   for (const { x, y, dx, glyph } of prevPack.seams) {
     const X = GX + x * GS - 2,
       Y = GY + y * GS - 2,
-      c = glyph === "+" ? ice : glyph === "К" ? red : gold;
+      c = glyph === "+" ? ice : gold;
     box(X - (dx ? 16 : 9), Y - (dx ? 9 : 16), dx ? 32 : 18, dx ? 18 : 32, c, 2);
   }
   label("ОПОРА", 49, 611, 15, prevPack.base ? gold : grey);
   label("ЗАЩИТА ×" + prevPack.safe.size, 150, 611, 15, prevPack.safe.size ? ice : grey);
   label("КОНТУР", 302, 611, 15, prevPack.guns.size ? gold : grey);
-  label("КРОВЬ", 397, 611, 15, prevPack.blood ? red : grey);
-  label("ТРОИЦА", 481, 611, 15, prevPack.trinity && !playState.run.saved ? gold : grey);
   if (bagState.dropping) {
     let a = bagState.items.filter((q) => q.to === bagState.receiver),
       f = condition(a);
     label(
-      credits(payment(a, playState.run.coins)) +
-        "   /   +" +
-        round(f * 22) +
-        " ОЗ   +" +
-        round(f * 12) +
-        " БРОНИ   БОЕЗАПАС " +
-        round(f * 100) +
-        "%",
+      credits(payment(a, playState.run.coins)) + "   /   БОЕЗАПАС " + round(f * 100) + "%",
       RX,
       611,
       15,
@@ -266,7 +246,7 @@ function bag() {
     );
   } else if (bagState.hand) {
     msg = "Совместите знаки на гранях. Поворот — " + keyName("R", "Y") + ".";
-    label("+ ЩИТ   /   = ЭКОНОМИЯ   /   К КРОВЬ", RX, 611, 14, grey);
+    label("+ ЩИТ И ОПОРА   /   = ЭКОНОМИЯ", RX, 611, 14, grey);
   }
   if (tradeState.purchase)
     msg = bagState.hand

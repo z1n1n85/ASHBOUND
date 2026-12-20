@@ -1,6 +1,6 @@
 import { hiss, rumble, sound } from "../engine/audio.js";
-import { abs, cos, max, min, round } from "../engine/math.js";
-import { damageCargo } from "./combat.js";
+import { abs, cos, max, min } from "../engine/math.js";
+import { checkDeath, damageCargo } from "./combat.js";
 import { message } from "./run.js";
 import { travel } from "./travel.js";
 import { playState } from "../state/play.js";
@@ -33,12 +33,10 @@ function climbTap() {
     transitState.misses++;
     hiss(0.09, 0.08);
     rumble(80, 0.19);
-    let loss = transitState.misses > 1 ? max(0, min(2, playState.player.hp - 1)) : 0;
-    if (transitState.misses > 1) {
-      playState.player.hp -= loss;
-      damageCargo(2, true);
-    }
-    message((loss ? "−" + round(loss) + " ОЗ   /   " : "") + "СТРАХОВКА УДЕРЖАЛА", 0.88);
+    playState.player.hp = max(0, playState.player.hp - 2);
+    if (transitState.misses > 1) damageCargo(2, true);
+    if (checkDeath()) return;
+    message("СРЫВ   /   −2 ОЗ", 0.88);
   }
   transitState.climbLock = transitState.climbTime + 0.26;
 }

@@ -61,7 +61,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     ammo: [18, 0, 0],
     gun: 0,
     cd: 0,
-    inv: 0,
   };
   playState.player.angle = facingExit(playState.player);
   sceneState.kick =
@@ -119,8 +118,6 @@ function finishDelivery() {
   bagState.focus = 0;
   playState.player.stability = 100;
   let ratio = condition(a);
-  playState.player.hp = min(100, playState.player.hp + round(22 * ratio));
-  playState.player.armor = min(75, playState.player.armor + round(12 * ratio));
   playState.player.ammo = playState.player.ammo.map((n, j) =>
     ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3][j] * ratio)) : 0,
   );
@@ -142,7 +139,6 @@ function respawn() {
   playState.player.hp = 100;
   playState.player.stability = 100;
   playState.player.armor = 15;
-  playState.player.inv = 4;
   if (ammoItem(0)) playState.player.ammo[0] = max(6, playState.player.ammo[0]);
   weigh();
   normalizeGun();

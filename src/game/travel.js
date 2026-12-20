@@ -98,7 +98,6 @@ function visit() {
     if (!worldState.hasGear) return message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
     Object.assign(playState.player, o.end, {
       z: 0,
-      inv: 1.5,
       angle: atan2(o.end.y - o.y, o.end.x - o.x),
     });
     sound(550, 0.65, "triangle", 0.14, 64);
@@ -164,7 +163,6 @@ function arrive() {
     d.open = 0;
     d.want = false;
   }
-  playState.player.inv = 1.2;
   playState.player.angle = facingExit(playState.player);
   play();
   message(floors[worldState.level], 1.6);

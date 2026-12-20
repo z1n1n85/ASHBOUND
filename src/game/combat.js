@@ -32,19 +32,14 @@ function burst(o, color, n = 12) {
       color,
     });
 }
-import { message } from "./run.js";
-export function fatalHit() {
+export function checkDeath() {
   if (playState.player.hp > 0) return false;
-  if (!bagState.perks.trinity || playState.run.saved) return true;
-  playState.run.saved = true;
-  playState.player.hp = 1;
-  playState.player.inv = 3;
-  message("ТРОИЦА   /   ОСТАЛСЯ ОДИН ВДОХ", 3);
-  return false;
+  playState.player.hp = 0;
+  menu("dead");
+  return true;
 }
 function hurt(n, origin) {
-  if (playState.player.inv > 0 || menuState.mode !== "play" || !worldState.zone[cell(playState.player)])
-    return;
+  if (menuState.mode !== "play" || !worldState.zone[cell(playState.player)]) return;
   playState.run.combatEnd = playState.gameTime + 7;
   sceneState.hitDirs.push({
     angle: atan2(origin.y - playState.player.y, origin.x - playState.player.x),
@@ -53,17 +48,14 @@ function hurt(n, origin) {
   let a = min(playState.player.armor, n * 0.65);
   playState.player.armor -= a;
   playState.player.hp -= n - a;
-  playState.player.inv = 0.88;
+
   sceneState.hitFX = 0.48;
   sceneState.shake = 0.14;
   playState.player.stability = max(0, playState.player.stability - (playState.brace ? 3 : 12));
   damageCargo(playState.brace ? 1 : 3);
   sound(105, 0.23, "sawtooth", 0.15, 30);
   rumble(120, 0.55);
-  if (fatalHit()) {
-    playState.player.hp = 0;
-    menu("dead");
-  }
+  checkDeath();
 }
 function damageCargo(v, crash = v >= 6) {
   let carried = bagState.items.filter((q) => !q.right && q.hp > 0);

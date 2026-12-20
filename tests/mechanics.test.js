@@ -17,15 +17,16 @@ test("A vertical circuit needs a loaded pouch of the same calibre", () => {
   const pouch = { x: 0, y: 0, w: 1, h: 1, hp: 100, equip: "ammo", slot: 0 },
     gun = { ...pouch, equip: "gun", y: 1, w: 2 },
     box = { ...gun, y: 2, equip: null };
-  assert.ok(evaluatePack([pouch, gun, box], [1]).trinity);
+  assert.equal(evaluatePack([pouch, gun, box], [1]).seams.length, 2);
   assert.equal(evaluatePack([pouch, gun], [0]).guns.size, 0);
   assert.equal(evaluatePack([pouch, { ...gun, slot: 1 }], [2]).guns.size, 0);
   assert.ok(evaluatePack([pouch, gun], [2]).guns.has(0));
-  assert.ok(
+  assert.equal(
     evaluatePack([
       { ...gun, slot: 3 },
       { ...box, name: "Плазма", slot: null },
-    ]).blood,
+    ]).seams.length,
+    0,
   );
 });
 test("Ray distance and flood-fill predecessor", () => {

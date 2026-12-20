@@ -205,7 +205,6 @@ function fireWeapon() {
       playState.run.lastCoin = bounty[e.id];
       playState.run.coinTime = playState.time + 1.4;
       sceneState.killMark = 0.28;
-      if (melee) playState.player.hp = min(100, playState.player.hp + (bagState.perks.blood ? 14 : 6));
       if (e.boss) {
         legacy(e);
         message(e.boss.name + "   /   " + e.boss.relic.toUpperCase(), 3);

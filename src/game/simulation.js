@@ -1,12 +1,12 @@
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
-import { fatalHit } from "./combat.js";
+
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 import { doorStep, move } from "../engine/collision.js";
 import { cell } from "../engine/grid.js";
 import { axis, btn, controller } from "../engine/input.js";
 import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../engine/math.js";
-import { damageCargo, fight } from "./combat.js";
+import { checkDeath, damageCargo, fight } from "./combat.js";
 import { message, start } from "./run.js";
 import { arrive, travel } from "./travel.js";
 import { collectAmmo, fireWeapon } from "./weapons.js";
@@ -58,7 +58,7 @@ function update(dt) {
   doorStep(dt);
   playState.fall = max(0, playState.fall - dt);
 
-  for (let k of ["cd", "inv"]) playState.player[k] -= dt;
+  playState.player.cd -= dt;
   sceneState.flash -= dt;
   sceneState.hitFX -= dt;
   playState.lockFire -= dt;
@@ -130,7 +130,7 @@ function update(dt) {
     playState.player.stamina = 0;
     playState.exhausted = true;
     playState.player.stability = 52;
-    playState.player.inv = 1.25;
+
     sceneState.hitFX = 0.46;
     sceneState.hitDirs = [];
     damageCargo(9);
@@ -139,10 +139,7 @@ function update(dt) {
     rumble(310, 0.78);
     sound(84, 0.45, "sawtooth", 0.22, 24);
     hiss(0.52, 0.29);
-    if (fatalHit()) {
-      menu("dead");
-      return;
-    }
+    if (checkDeath()) return;
   }
   let speed =
       (4.22 - bagState.bagMass * 0.027) *

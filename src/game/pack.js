@@ -3,13 +3,13 @@ export function sockets(q) {
   const turn = q.turn || 0;
   let w = turn % 2 ? q.h : q.w,
     h = turn % 2 ? q.w : q.h;
-  const blood = q.slot === 3 || ["Плазма", "Сыворотка"].includes(q.name);
   const ports = [
     [0, 0.5, -1, 0, "+"],
     [w, 0.5, 1, 0, "+"],
-    [0.5, 0, 0, -1, blood ? "К" : "="],
-    [0.5, h, 0, 1, blood ? "К" : "="],
   ];
+  if (q.equip !== "relic" && !(q.equip === "gun" && q.slot === 3)) {
+    ports.push([0.5, 0, 0, -1, "="], [0.5, h, 0, 1, "="]);
+  }
   return ports.map(([x, y, dx, dy, glyph]) => {
     let height = h;
     for (let i = 0; i < turn; i++) {
@@ -24,11 +24,8 @@ export function evaluatePack(pack, ammo = []) {
     safe = new Set(),
     guns = new Set(),
     seams = [],
-    open = new Map(),
-    vertical = new Map();
-  let base = false,
-    blood = false,
-    trinity = false;
+    open = new Map();
+  let base = false;
   for (const q of pack) {
     if (q.right || !(q.hp > 0) || (q.equip === "ammo" && !ammo[q.slot])) continue;
     if (q.equip === "relic") relics.add(q.relic);
@@ -45,20 +42,12 @@ export function evaluatePack(pack, ammo = []) {
         if (!pair.some((i) => !i.equip)) continue;
         for (const item of pair) if (!item.equip) safe.add(item);
         base ||= pair.some((i) => i.kg >= 10);
-      } else if (port.glyph === "К") {
-        if (!gun || !pair.some((i) => !i.equip)) continue;
-        blood = true;
       } else {
         if (!gun || (pouch ? gun.slot !== pouch.slot : !pair.some((i) => !i.equip))) continue;
         guns.add(gun.slot);
       }
       seams.push(port);
-      if (port.dy)
-        for (const item of pair) {
-          if (vertical.has(item)) trinity = true;
-          vertical.set(item, true);
-        }
     }
   }
-  return { relics, safe, guns, seams, base, blood, trinity };
+  return { relics, safe, guns, seams, base };
 }
