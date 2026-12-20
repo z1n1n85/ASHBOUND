@@ -78,7 +78,7 @@ function damageCargo(v, crash = v >= 6) {
       } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
     }
   breakGear();
-  bagState.perks = evaluatePack(bagState.items);
+  bagState.perks = evaluatePack(bagState.items, playState.player.ammo);
 }
 
 function makePatrol(e) {

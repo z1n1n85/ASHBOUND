@@ -102,7 +102,6 @@ function finishDelivery() {
     playState.run.quality += q.hp;
   }
   bagState.items = bagState.items.filter((i) => !a.includes(i));
-  weigh();
   playState.leg++;
   chime();
   bagState.focus = 0;
@@ -113,6 +112,7 @@ function finishDelivery() {
   playState.player.ammo = playState.player.ammo.map((n, j) =>
     ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3, 2][j] * ratio)) : 0,
   );
+  weigh();
   if (playState.leg === 4) {
     menu("done");
     saveBest();
@@ -138,6 +138,7 @@ function respawn() {
   playState.player.armor = 15;
   playState.player.inv = 4;
   if (ammoItem(0)) playState.player.ammo[0] = max(6, playState.player.ammo[0]);
+  weigh();
   normalizeGun();
   sceneState.hitDirs = [];
   worldState.shots = [];

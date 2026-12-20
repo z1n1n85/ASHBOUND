@@ -86,7 +86,10 @@ function transact(row) {
   if (existing) {
     playState.run.coins -= price;
     if (repair) existing.hp = 100;
-    else playState.player.ammo[k] += amount;
+    else {
+      playState.player.ammo[k] += amount;
+      weigh();
+    }
     message(repair ? "ЗАКЛЁПКИ СНОВА ДЕРЖАТ" : "В СТОПКУ   +" + amount);
     chime();
     return;

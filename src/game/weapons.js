@@ -83,9 +83,10 @@ function takeLoot(o = nearbyLoot()) {
         }
       if (!spot || bagState.bagMass + q.kg > 48) return message("НЕТ МЕСТА ДЛЯ ПАТРОНОВ", 0.6);
       bagState.items.push(Object.assign(q, spot));
-      weigh();
     }
+    const wasEmpty = playState.player.ammo[i] === 0;
     playState.player.ammo[i] += n;
+    if (wasEmpty) weigh();
     message(weapons[i] + " +" + n, 1.6);
   }
   if (o.id === 1) {
@@ -149,14 +150,15 @@ function fireWeapon() {
     return;
   }
   playState.run.combatEnd = playState.gameTime + 7;
+  playState.player.cd = [0.68, 0.112, 0.82, 1.03, 0.43][a] * (bagState.perks.link && !melee ? 0.85 : 1);
   if (!melee) {
     playState.player.ammo[a]--;
+    if (playState.player.ammo[a] === 0) weigh();
     if (soundState.audioCtx) {
       soundState.combatUntil = soundState.audioCtx.currentTime + 7;
       scoreMusic();
     }
   }
-  playState.player.cd = [0.68, 0.112, 0.82, 1.03, 0.43][a] * (bagState.perks.link && !melee ? 0.85 : 1);
   sceneState.kick = 1;
   sceneState.shake = [0.11, 0.046, 0.09, 0.13, 0.06][a];
   sceneState.flash = melee ? 0 : a === 1 ? 0.06 : 0.12;

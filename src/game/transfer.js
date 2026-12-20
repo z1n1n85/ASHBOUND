@@ -13,8 +13,17 @@ import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
 import { menu } from "../ui/navigation.js";
 
+export function packBonuses(items) {
+  const purchase = tradeState.purchase;
+  const ammo = playState.player.ammo;
+  if (purchase?.q.equip !== "ammo") return evaluatePack(items, ammo);
+  // A new pouch has stock on the packing table, before the transaction settles.
+  const preview = ammo.slice();
+  preview[purchase.q.slot] += purchase.amount;
+  return evaluatePack(items, preview);
+}
 function weigh() {
-  bagState.perks = evaluatePack(bagState.items);
+  bagState.perks = packBonuses(bagState.items);
   let a = bagState.items.filter((o) => !o.right);
   bagState.bagMass = a.reduce((n, i) => n + i.kg, 0);
   bagState.bias = a.reduce((n, i) => n + i.kg * (i.x + i.w / 2 - 3.5), 0) / max(1, bagState.bagMass) / 3;

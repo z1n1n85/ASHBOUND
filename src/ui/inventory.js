@@ -5,10 +5,9 @@ import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "
 import { label } from "../engine/font.js";
 import { clamp, floor, max, min, round } from "../engine/math.js";
 import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
-import { evaluatePack } from "../game/pack.js";
 import { fee, payment, credits } from "../game/payment.js";
 import { condition } from "../game/run.js";
-import { endBag, openMap, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
+import { endBag, openMap, packBonuses, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
@@ -75,18 +74,18 @@ function gridBox(i, j, held = false) {
   if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
 }
 function packGuide() {
-  inscription("СВЯЗИ ГРУЗОВ", RX + 24, 211, 23, white);
+  inscription("СВЯЗИ В РЮКЗАКЕ", RX + 24, 211, 23, white);
   let notes = [
     ["ОПОРА", "От 10 кг на дне рюкзака", "Потеря баланса при беге и ветре −25%", bagState.perks.base],
     [
       "АМОРТИЗАЦИЯ",
-      "Общий край от двух клеток",
-      "Урон этим посылкам при падении −50%",
+      "С грузом или оружием 2 клетки, с патронами 1",
+      "Урон посылке при падении и срыве −50%",
       bagState.perks.safe.size,
     ],
     [
       "КОНТУР",
-      "Соседние грузы с разными адресами",
+      "Разные адреса или оружие и его патроны рядом",
       "Интервал между выстрелами −15%",
       bagState.perks.link,
     ],
@@ -213,21 +212,24 @@ function bag() {
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
       : "Карта показывает все адреса партии. Порядок выбираете вы.";
-  let prevPack =
-    bagState.hand && valid(bagState.items[bagState.focus], bagState.hand)
-      ? evaluatePack(bagState.items.map((q, j) => (j === bagState.focus ? bagState.hand : q)))
-      : bagState.perks;
-  for (let { q, b, n } of prevPack.seams) {
+  let prevPack = bagState.perks;
+  if (bagState.hand) {
+    const preview = bagState.items.slice();
+    if (valid(preview[bagState.focus], bagState.hand)) preview[bagState.focus] = bagState.hand;
+    else preview.splice(bagState.focus, 1);
+    prevPack = packBonuses(preview);
+  }
+  for (let { q, b, n, protects, links } of prevPack.seams) {
     let vertical = q.x + q.w === b.x,
       X = GX + (vertical ? b.x : max(q.x, b.x) + n / 2) * GS - 2,
       Y = GY + (vertical ? max(q.y, b.y) + n / 2 : b.y) * GS - 2;
     let u = vertical ? 0 : 1,
       v = 1 - u;
-    if (n >= 2) {
+    if (protects) {
       rect(X - 3 - 15 * u, Y - 3 - 15 * v, 6 + 30 * u, 6 + 30 * v, ink);
       rect(X - 2 - 14 * u, Y - 2 - 14 * v, 4 + 28 * u, 4 + 28 * v, ice);
     }
-    if (q.to !== b.to) {
+    if (links) {
       path([X - 9, Y, X, Y - 9, X + 9, Y, X, Y + 9], ink);
       path([X - 6, Y, X, Y - 6, X + 6, Y, X, Y + 6], gold);
     }
@@ -253,7 +255,7 @@ function bag() {
       amber,
     );
   } else if (bagState.hand) {
-    msg = "От 10 кг на дне — опора. Стык от 2 клеток — защита. Разные адреса рядом — контур.";
+    msg = "Для защиты совместите 2 клетки края с грузом или оружием либо 1 с патронами.";
     label("ПОТЕРЯ БАЛАНСА −25%   УРОН −50%   ИНТЕРВАЛ −15%", RX, 611, 14, grey);
   }
   if (tradeState.purchase)
@@ -272,11 +274,9 @@ function bag() {
         keyName("ESC", "B") +
         " — отменить и вернуть вещи на свои места.";
   else if (bagState.hand?.equip && !bagState.dropping)
-    msg = "Оружие и подсумки теряют прочность при уроне. В убежищах их чинят рыцари.";
+    msg = "Оружие и его патроны рядом дают контур. Пустой подсумок не даёт бонусов.";
   label(
-    menuState.alertTime > 0
-      ? menuState.alert
-      : msg || "Дно от 10 кг — опора. Стык 2 клетки — защита. Разные адреса рядом — быстрый огонь.",
+    menuState.alertTime > 0 ? menuState.alert : msg,
     48,
     634,
     16,
