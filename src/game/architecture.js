@@ -1,3 +1,4 @@
+import { courts } from "./courts.js";
 import { connectRoads } from "./crossings.js";
 import { blooms } from "../art/objects.js";
 import { enemyPools } from "../data/enemies.js";
@@ -123,6 +124,8 @@ function buildArchitecture(z, nodes, sites, roads) {
         if (worldState.walls[n] && !B.room[n]) B.high[n] = 2.4;
       }
   }
+  courts(B, nodes);
+  reserved.push(...B.courts);
   let allowed = (o) =>
     !worldState.walls[cell(o)] &&
     !B.room[cell(o)] &&

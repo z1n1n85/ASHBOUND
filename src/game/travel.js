@@ -1,3 +1,5 @@
+import { ri } from "../engine/random.js";
+import { supply } from "./weapons.js";
 import { floors } from "../data/zones.js";
 import { chime, rumble, sound } from "../engine/audio.js";
 import { cell } from "../engine/grid.js";
@@ -26,7 +28,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        ["gear", "cliff", "lift", "cable"].includes(o.kind) &&
+        (["gear", "cliff", "lift", "cable"].includes(o.kind) || (o.kind === "monument" && !o.used)) &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
         clear(playState.player, o) &&
         (o !== worldState.lift || worldState.arch.room[cell(playState.player)] === 2),
@@ -34,6 +36,7 @@ function nearSite() {
     .sort((a, b) => dist(playState.player, a) - dist(playState.player, b))[0];
 }
 function portalName(o) {
+  if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
   if (o.kind === "cable")
     return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
   return o === worldState.gear
@@ -57,6 +60,27 @@ function visit() {
   if (!o) {
     if (atWarden()) shopOpen();
     else takeLoot();
+    return;
+  }
+  if (o.kind === "monument") {
+    if (o.id === 1 && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
+    o.used = true;
+    if (o.id === 0) {
+      message("НА КЛИНКЕ ВАШЕ ИМЯ. ПОД НИМ ЕЩЁ ОДНО.", 3.8);
+      sound(72, 2, "triangle", 0.13, 110);
+    }
+    if (o.id === 1) {
+      const hp = min(25, 100 - playState.player.hp);
+      playState.player.hp += hp;
+      message("ЖИВАЯ ВОДА   +" + Math.ceil(hp) + " ОЗ");
+      chime();
+    }
+    if (o.id === 2) {
+      const drop = ri(3);
+      supply({ x: (o.x + playState.player.x) / 2, y: (o.y + playState.player.y) / 2 }, drop);
+      message("В ОСТОВЕ   /   " + ["ПАТРОНЫ", "АПТЕЧКА", "БРОНЯ"][drop]);
+      sound(91, 0.4);
+    }
     return;
   }
   if (o.kind === "cable") {

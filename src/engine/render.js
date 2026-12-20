@@ -369,6 +369,7 @@ function renderWorld() {
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
       (o.kind === "flora" && d < 0.48) ||
+      (o.kind === "monument" && d < 0.55) ||
       (["terminal", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
       continue;
@@ -394,7 +395,9 @@ function renderWorld() {
                   ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
                   : 0)
           ]
-        : o.art;
+        : o.frames
+          ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
+          : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
     let h = max(1, round(scale * o.size)),
