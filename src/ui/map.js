@@ -131,6 +131,7 @@ function mapScreen() {
   let targets = worldState.stops
     .filter((s, j) => bagState.items.some((i) => i.to === j))
     .sort((a, b) => a.mapId - b.mapId);
+  if (!targets.length) label("Заказ можно взять у терминала станции.", 730, 282, 17, milk);
   targets.forEach((s, j) => {
     let y = 282 + j * 42;
     sealOf(s, 745, y);

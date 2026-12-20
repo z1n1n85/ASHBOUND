@@ -1,6 +1,7 @@
+import { contact, nearbyStation } from "./contact.js";
 import { sound } from "../engine/audio.js";
-import { clamp, dist, floor, max, min } from "../engine/math.js";
-import { clear } from "../engine/visibility.js";
+import { clamp, floor, max, min } from "../engine/math.js";
+
 import { GS, GX, GY, RX, pending, targetName, valid } from "./inventory.js";
 import { evaluatePack } from "./pack.js";
 import { finishDelivery, message, play } from "./run.js";
@@ -32,6 +33,7 @@ function weigh() {
 function selectItem() {
   if (!bagState.hand) {
     let q = bagState.items[bagState.focus];
+    if (!q) return;
     bagState.hand = { ...q };
     if (q.right && !bagState.dropping) {
       bagState.hand.right = false;
@@ -65,6 +67,7 @@ function selectItem() {
 }
 function rotate() {
   if (!bagState.hand) selectItem();
+  if (!bagState.hand) return;
   [bagState.hand.w, bagState.hand.h] = [bagState.hand.h, bagState.hand.w];
   bagState.hand.x = min(7 - bagState.hand.w, bagState.hand.x);
   bagState.hand.y = min(5 - bagState.hand.h, bagState.hand.y);
@@ -129,14 +132,13 @@ function endBag(cancel = false) {
   else play();
 }
 function openTerminal() {
-  let k = bagState.items.find((q) => {
-    if (q.equip) return false;
-    let s = worldState.stops[q.to];
-    return (
-      s.level === worldState.level && dist(s, playState.player) <= 1.7 && clear(playState.player, s)
-    );
-  })?.to;
-  if (!k) return false;
+  const station = nearbyStation();
+  if (!station) return false;
+  const k = worldState.stops.indexOf(station);
+  if (!bagState.items.some((q) => !q.equip && q.to === k)) {
+    contact(station);
+    return true;
+  }
   let n = playState.leg + 1;
   if (k !== n) {
     [worldState.stops[n], worldState.stops[k]] = [worldState.stops[k], worldState.stops[n]];

@@ -1,3 +1,4 @@
+import { contactScreen } from "./ui/contact.js";
 import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
 import { atlases, cover } from "./art/assets.js";
@@ -70,6 +71,7 @@ function loop(now) {
               menuState.slideX,
               menuState.slideY,
               menuState.selection,
+              menuState.mode === "contact" ? floor(playState.time * 12) : "",
               bagState.focus,
               worldState.level,
               tradeState.discussion,
@@ -100,6 +102,7 @@ function loop(now) {
   menuState.clicks = [];
   el.style.cursor = menuState.mode === "play" ? "none" : under() ? "pointer" : "default";
   if (menuState.mode === "intro") intro();
+  else if (menuState.mode === "contact") contactScreen();
   else if (menuState.mode === "menu") title();
   else if (menuState.mode === "play") {
     renderWorld();

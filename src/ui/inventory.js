@@ -124,7 +124,7 @@ function bag() {
     bagState.dropping
       ? "ПРИЁМ  /  " + next.name.toUpperCase()
       : bagState.loadout
-        ? "СКЛАД  /  " + worldState.stops[playState.leg].name.toUpperCase()
+        ? "СКЛАД  /  " + playState.run.contact.station.name.toUpperCase()
         : "СТОЛ ДЛЯ УКЛАДКИ",
     RX + 2,
     128,
@@ -190,20 +190,25 @@ function bag() {
     grey,
     "right",
   );
-  label(
-    i.name +
-      "   " +
-      (i.fragile ? "ХРУПКОЕ   " : "") +
-      "ЦЕЛОСТЬ " +
-      i.hp +
-      "%   /   " +
-      targetName(i) +
-      (i.equip ? "" : "   " + credits(fee(i))),
-    RX,
-    585,
-    16,
-    amber,
-  );
+  if (i)
+    label(
+      i.name +
+        "   " +
+        (i.fragile ? "ХРУПКОЕ   " : "") +
+        "ЦЕЛОСТЬ " +
+        i.hp +
+        "%   /   " +
+        targetName(i) +
+        (i.equip ? "" : "   " + credits(fee(i))),
+      RX,
+      585,
+      16,
+      amber,
+      "left",
+      "",
+      g,
+      532,
+    );
   let msg = deviceState.usingPad
     ? "Крестовина — выбор и движение. X — сменить сторону."
     : "Перетащите ящики в рюкзак. Тяжёлые лучше класть вниз.";

@@ -1,7 +1,4 @@
-import { goods } from "../data/freight.js";
 import { weapons } from "../data/weapons.js";
-import { reseed } from "../engine/random.js";
-import { shuffle } from "./routes.js";
 import { equipment } from "./trade.js";
 import { weigh } from "./transfer.js";
 import { bagState } from "../state/bag.js";
@@ -26,37 +23,15 @@ const targetName = (q) =>
           ? tradeState.purchase.amount
           : playState.player.ammo[q.slot])
       : "ОРУЖИЕ";
-function order() {
-  reseed(playState.run.seed + playState.leg * 7879 + 331);
-  let w = shuffle([...goods]),
-    a = 3;
-  let m = 0,
-    area = 0;
-  // Every shipment offers a possible base bonus.
-  let first = w.findIndex((row) => row[3] >= 10);
-  [w[first], w[0]] = [w[0], w[first]];
-  let carried = playState.leg
+function order(offer) {
+  const carried = playState.leg
     ? bagState.items.filter((i) => i.equip)
     : [equipment(0), equipment(4), equipment(5)];
-  bagState.items = [];
-  for (let [name, b, h, kg, fragile] of w) {
-    if (area + b * h > 16 || m + kg > 33) continue;
-    bagState.items.push({
-      name,
-      w: b,
-      h,
-      kg,
-      fragile,
-      to: playState.leg + 1 + (bagState.items.length % 2),
-      hp: 100,
-      x: 0,
-      y: 0,
-      right: true,
-    });
-    m += kg;
-    area += b * h;
-    if (bagState.items.length === a) break;
-  }
+  const next = playState.leg + 1;
+  // Only reorder undelivered stops, preserving the respawn point and station identity.
+  const remaining = worldState.stops.slice(next).filter((s) => !offer.targets.includes(s));
+  worldState.stops.splice(next, worldState.stops.length, ...offer.targets, ...remaining);
+  bagState.items = offer.parcels.map((q) => ({ ...q }));
   bagState.items.push(...carried);
   bagState.loadout = true;
   bagState.dropping = false;

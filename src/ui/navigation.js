@@ -1,4 +1,5 @@
 import { sound } from "../engine/audio.js";
+import { contactKey } from "../game/contact.js";
 import { settingsKey } from "./settings.js";
 import { el } from "../engine/canvas.js";
 import { clamp } from "../engine/math.js";
@@ -109,6 +110,7 @@ function act(k) {
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
   let dx = +(k === "right") - (k === "left"),
     dy = +(k === "down") - (k === "up");
+  if (menuState.mode === "contact") return contactKey(k, dx || dy);
   if (menuState.mode === "shop") {
     shopKey(k, dx, dy);
     return;
@@ -174,7 +176,8 @@ function act(k) {
         }
         bagState.hand.x = clamp(x, 0, 7 - bagState.hand.w);
         bagState.hand.y = clamp(bagState.hand.y + dy, 0, 5 - bagState.hand.h);
-      } else bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
+      } else if (bagState.items.length)
+        bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
     }
     if (!bagState.hand && (k === "bag" || k === "pause" || k === "go")) endBag();
     return;

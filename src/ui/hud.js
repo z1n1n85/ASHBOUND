@@ -6,8 +6,9 @@ import { g } from "../engine/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
 import { head, label } from "../engine/font.js";
 import { cell } from "../engine/grid.js";
-import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
 import { clear } from "../engine/visibility.js";
+import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
+
 import { RISE } from "../game/architecture.js";
 import { atWarden, weaponItem } from "../game/trade.js";
 import { nearSite, portalName } from "../game/travel.js";
@@ -23,26 +24,27 @@ import { holo } from "./hologram.js";
 import { mapView } from "./map.js";
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
+import { nearbyStation } from "../game/contact.js";
+import { keepers } from "../data/keepers.js";
 import { visor } from "./visor.js";
 
 function hud() {
   visor();
-  let dest = bagState.items
-      .map((q) => worldState.stops[q.to])
-      .find(
-        (s) =>
-          s &&
-          s.level === worldState.level &&
-          dist(s, playState.player) <= 1.7 &&
-          clear(playState.player, s),
-      ),
-    near = !!dest;
+  const dest = nearbyStation();
   casing(24, 24, 345, 84);
   rect(28, 42, 3, 48, gold);
   label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
   rect(24, 111, 234, 34, "#100e11ed");
-  label("ДОСТАВКА   " + (playState.leg + 1) + " / 4", 39, 127, 17, white);
+  label(
+    bagState.items.some((q) => !q.equip)
+      ? "ДОСТАВКА   " + (playState.leg + 1) + " / 4"
+      : "ЗАКАЗ У ТЕРМИНАЛА",
+    39,
+    127,
+    17,
+    white,
+  );
   casing(1047, 15, 217, 246);
   mapView(1056, 24, 11.5, true);
   label(keyName("M", "VIEW") + "  КАРТА", 1155, 238, 17, milk, "center");
@@ -64,7 +66,7 @@ function hud() {
 
   let loc = nearSite(),
     loot = nearbyLoot(),
-    canDeliver = near;
+    canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);
   let localStation = worldState.stops.find(
     (s) =>
       s.level === worldState.level &&
@@ -82,8 +84,8 @@ function hud() {
       18,
     );
   }
-  let prompt = canDeliver
-    ? "ТЕРМИНАЛ  /  " + dest.name.toUpperCase()
+  let prompt = dest
+    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
     : loc
       ? portalName(loc)
       : loot

@@ -6,7 +6,7 @@ import { chime } from "../engine/audio.js";
 import { cell } from "../engine/grid.js";
 import { max, min, round } from "../engine/math.js";
 import { reseed } from "../engine/random.js";
-import { order } from "./inventory.js";
+import { contact } from "./contact.js";
 import { makeLayers, setLevel } from "./layers.js";
 import { saveBest } from "./profile.js";
 import { makeRelay } from "./relay.js";
@@ -20,7 +20,7 @@ import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
-import { menu, release } from "../ui/navigation.js";
+import { menu } from "../ui/navigation.js";
 
 function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
@@ -68,7 +68,11 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     sceneState.shake =
       0;
   playState.exhausted = false;
-  order();
+  bagState.focus = 0;
+  bagState.hand = bagState.drag = null;
+  bagState.dropping = bagState.loadout = false;
+  weigh();
+  contact(o);
 }
 function message(s, time = 2) {
   menuState.alert = s;
@@ -113,18 +117,8 @@ function finishDelivery() {
     ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3, 2][j] * ratio)) : 0,
   );
   weigh();
-  if (playState.leg === 4) {
-    menu("done");
-    saveBest();
-    return;
-  }
-  if (playState.leg === 2) {
-    order();
-    message(playState.run.receipt, 5);
-    release();
-    return;
-  }
-  message("ДОСТАВКА   " + playState.run.receipt, 4);
+  if (playState.leg === 4) saveBest();
+  contact(worldState.stops[playState.leg], a);
 }
 function respawn() {
   playState.run.deaths++;
