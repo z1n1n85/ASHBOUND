@@ -7,7 +7,6 @@ const playState = {
   sprint: false,
   exhausted: false,
   player: null,
-  leg: 0,
   run: null,
   gameTime: 0,
   time: 0,

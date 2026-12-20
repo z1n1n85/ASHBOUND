@@ -8,6 +8,7 @@ import { renderWorld } from "../engine/render.js";
 import { climbGoal, climbPos, climbTap, windowSize } from "../game/climbing.js";
 import { play } from "../game/run.js";
 import { menuState } from "../state/menu.js";
+import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
 import { transitState } from "../state/transit.js";
 import { trim } from "./frames.js";
@@ -72,14 +73,8 @@ function climbScreen() {
     X = 339;
   rect(X - 36, 499, w + 72, 177, "#090b1aeb");
   trim(X - 36, 499, w + 72, 177, "#889066");
-  label(
-    menuState.alertTime > 0 ? menuState.alert : "НАЖМИТЕ " + keyName("ПРОБЕЛ", "A") + " В ЗЕЛЁНОЙ ЗОНЕ",
-    640,
-    531,
-    19,
-    menuState.alertTime > 0 ? gold : milk,
-    "center",
-  );
+  if (menuState.alertTime > 0) holo(menuState.alert, 640, 531, 630, 32, 19, gold);
+  else label("НАЖМИТЕ " + keyName("ПРОБЕЛ", "A") + " В ЗЕЛЁНОЙ ЗОНЕ", 640, 531, 19, milk, "center");
   rect(X, 558, w, 31, "#343650");
   rect(X + w * (climbGoal() - windowSize()), 558, w * windowSize() * 2, 31, "#92ae8a");
   rect(X + w * climbPos() - 5, 551, 10, 45, white);

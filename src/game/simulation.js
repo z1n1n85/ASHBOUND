@@ -1,9 +1,12 @@
+import { stepOmen } from "./omens.js";
+import { rand } from "../engine/random.js";
+
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 import { doorStep, move } from "../engine/collision.js";
 import { cell } from "../engine/grid.js";
 import { axis, btn, controller } from "../engine/input.js";
 import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../engine/math.js";
-import { damageCargo, fight } from "./combat.js";
+import { checkDeath, damageCargo, fight } from "./combat.js";
 import { message, start } from "./run.js";
 import { arrive, travel } from "./travel.js";
 import { collectAmmo, fireWeapon } from "./weapons.js";
@@ -46,10 +49,16 @@ function update(dt) {
   }
   if (menuState.mode !== "play") return;
   playState.gameTime += dt;
+  const warning = stepOmen(playState.run, dt, worldState.zone[cell(playState.player)], rand);
+  if (warning) {
+    sound(92, 0.9, "triangle", 0.13, 42);
+    message(warning.toUpperCase(), 3);
+  }
+
   doorStep(dt);
   playState.fall = max(0, playState.fall - dt);
 
-  for (let k of ["cd", "inv"]) playState.player[k] -= dt;
+  playState.player.cd -= dt;
   sceneState.flash -= dt;
   sceneState.hitFX -= dt;
   playState.lockFire -= dt;
@@ -83,13 +92,17 @@ function update(dt) {
     playState.moving > 0.2 &&
     !playState.exhausted;
   playState.player.stamina = clamp(
-    playState.player.stamina + dt * (playState.sprint ? -12 - bagState.bagMass * 0.22 : 13),
+    playState.player.stamina +
+      dt *
+        (playState.sprint && !bagState.perks.relics.has(1) && playState.run.omen !== "grace"
+          ? -12 - bagState.bagMass * 0.22
+          : 13),
     0,
     100,
   );
   if (playState.player.stamina === 0) playState.exhausted = true;
   let lastWind = worldState.windHere;
-  worldState.windHere = worldState.wind[cell(playState.player)];
+  worldState.windHere = playState.run.omen === "ash" ? 1 : worldState.wind[cell(playState.player)];
   if (worldState.windHere && !lastWind) {
     hiss(0.7, 0.044);
     rumble(100, 0.15);
@@ -117,7 +130,7 @@ function update(dt) {
     playState.player.stamina = 0;
     playState.exhausted = true;
     playState.player.stability = 52;
-    playState.player.inv = 1.25;
+
     sceneState.hitFX = 0.46;
     sceneState.hitDirs = [];
     damageCargo(9);
@@ -126,10 +139,7 @@ function update(dt) {
     rumble(310, 0.78);
     sound(84, 0.45, "sawtooth", 0.22, 24);
     hiss(0.52, 0.29);
-    if (playState.player.hp === 0) {
-      menu("dead");
-      return;
-    }
+    if (checkDeath()) return;
   }
   let speed =
       (4.22 - bagState.bagMass * 0.027) *

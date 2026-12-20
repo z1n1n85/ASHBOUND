@@ -1,10 +1,11 @@
+import { behaviour } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
-import { species } from "../data/enemies.js";
+import { enemyDamage, species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
 import { elevation, move, spaceFree } from "../engine/collision.js";
 import { amber } from "../engine/draw.js";
 import { N, cell, center } from "../engine/grid.js";
-import { abs, atan2, clamp, cos, dist, floor, max, min, round, sin } from "../engine/math.js";
+import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { clear } from "../engine/visibility.js";
 import { RISE } from "./architecture.js";
@@ -31,9 +32,14 @@ function burst(o, color, n = 12) {
       color,
     });
 }
+export function checkDeath() {
+  if (playState.player.hp > 0) return false;
+  playState.player.hp = 0;
+  menu("dead");
+  return true;
+}
 function hurt(n, origin) {
-  if (playState.player.inv > 0 || menuState.mode !== "play" || !worldState.zone[cell(playState.player)])
-    return;
+  if (menuState.mode !== "play" || !worldState.zone[cell(playState.player)]) return;
   playState.run.combatEnd = playState.gameTime + 7;
   sceneState.hitDirs.push({
     angle: atan2(origin.y - playState.player.y, origin.x - playState.player.x),
@@ -42,17 +48,14 @@ function hurt(n, origin) {
   let a = min(playState.player.armor, n * 0.65);
   playState.player.armor -= a;
   playState.player.hp -= n - a;
-  playState.player.inv = 0.88;
+
   sceneState.hitFX = 0.48;
   sceneState.shake = 0.14;
   playState.player.stability = max(0, playState.player.stability - (playState.brace ? 3 : 12));
   damageCargo(playState.brace ? 1 : 3);
   sound(105, 0.23, "sawtooth", 0.15, 30);
   rumble(120, 0.55);
-  if (playState.player.hp <= 0) {
-    playState.player.hp = 0;
-    menu("dead");
-  }
+  checkDeath();
 }
 function damageCargo(v, crash = v >= 6) {
   let carried = bagState.items.filter((q) => !q.right && q.hp > 0);
@@ -68,6 +71,7 @@ function damageCargo(v, crash = v >= 6) {
             ? 4
             : 11
         : Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
+      if (!q.equip && bagState.perks.relics.has(0)) loss = Math.ceil(loss * 0.5);
       const before = q.hp;
       q.hp = max(0, q.hp - loss);
       const notices = (playState.run.damageNotices ??= []);
@@ -78,7 +82,7 @@ function damageCargo(v, crash = v >= 6) {
       } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
     }
   breakGear();
-  bagState.perks = evaluatePack(bagState.items);
+  bagState.perks = evaluatePack(bagState.items, playState.player.ammo);
 }
 
 function makePatrol(e) {
@@ -133,24 +137,31 @@ function fight(dt) {
     worldState.navAge = 0.36;
   }
   for (let e of worldState.enemies) {
-    e.cd -= dt;
+    if (playState.run.omen === "hush") continue;
+    const dark = playState.run.omen === "eclipse";
+    e.cd -= dt * (dark ? 1.35 : 1);
     e.hurt -= dt;
     e.active -= dt;
     e.attack = (e.attack || 0) - dt;
     let d = dist(playState.player, e),
-      type = species[e.id];
+      type = e.boss || species[e.id];
     if (!worldState.zone[cell(playState.player)]) {
       e.active = 0;
       e.saw = false;
       e.attack = 0;
-      patrol(e, dt);
+      if (d < 24) patrol(e, dt);
       continue;
     }
+    const action = e.boss && behaviour(e, d, dt, d < 16 && clear(playState.player, e));
+    if (action === "wait") continue;
     if (d > 16) {
       e.saw = false;
       continue;
     }
-    let seen = d < (e.tier === 1 ? 7.2 : 10.8) && clear(playState.player, e);
+    let seen =
+      action !== "blind" &&
+      d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) &&
+      clear(playState.player, e);
     if (seen) {
       if (!e.saw) e.cd = max(e.cd, 0.6 + 0.08 * e.id);
       e.active = 6;
@@ -170,7 +181,7 @@ function fight(dt) {
     if (seen && e.cd < 0 && d < type.reach) {
       e.attack = 0.32;
       playState.run.combatEnd = playState.gameTime + 7;
-      if (!ranged || d < 1) hurt(round(type.damage * (e.tier === 3 ? 1.32 : 1)), e);
+      if (!ranged || d < 1) hurt(enemyDamage(type, e.tier, false), e);
       else {
         worldState.shots.push({
           x: e.x,
@@ -178,7 +189,7 @@ function fight(dt) {
           z: e.z || 0,
           dz: (((playState.player.z || 0) - (e.z || 0)) * type.shot) / max(0.1, d),
           origin: { x: e.x, y: e.y },
-          damage: round(type.damage * (e.tier === 3 ? 1.18 : 1)),
+          damage: enemyDamage(type, e.tier, true),
           vx: cos(a) * type.shot,
           vy: sin(a) * type.shot,
           art: orb,
@@ -187,6 +198,15 @@ function fight(dt) {
           life: 3,
         });
         sound(420, 0.19, "sine", 0.06, 95);
+      }
+      if (e.boss?.z === 2 && ranged && d >= 1 && playState.run.shadow > playState.gameTime) {
+        const shot = worldState.shots.at(-1);
+        for (const offset of [-0.21, 0.21])
+          worldState.shots.push({
+            ...shot,
+            vx: cos(a + offset) * type.shot,
+            vy: sin(a + offset) * type.shot,
+          });
       }
       e.cd = type.period;
     }

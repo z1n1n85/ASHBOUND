@@ -1,20 +1,22 @@
+// Full value when delivered alone, then the share when two crates travel to one address.
 const rates = {
-  Плазма: 24,
-  Фильтры: 12,
-  Сердечник: 34,
-  Батарея: 25,
-  Оптика: 20,
-  Сплав: 30,
-  Семена: 10,
-  Изотопы: 28,
-  Провизия: 16,
-  Сыворотка: 22,
-  Антенна: 18,
-  Рации: 15,
+  Плазма: [115, 68],
+  Фильтры: [60, 52],
+  Сердечник: [150, 75],
+  Батарея: [120, 69],
+  Оптика: [95, 62],
+  Сплав: [140, 75],
+  Семена: [50, 50],
+  Изотопы: [135, 73],
+  Провизия: [80, 57],
+  Сыворотка: [105, 65],
+  Антенна: [90, 60],
+  Рации: [70, 55],
 };
 export function fee(q) {
-  const value = rates[q.name];
-  return q.hp < 50 ? -Math.ceil((value * (100 - q.hp)) / 100) : Math.round((value * q.hp) / 100);
+  const value = rates[q.name][q.shared ? 1 : 0];
+  if (q.hp < 50) return -Math.ceil((value * (100 - q.hp)) / 100);
+  return Math.max(q.shared ? 25 : 50, Math.round((value * q.hp) / 100));
 }
 export function payment(items, balance) {
   return Math.max(

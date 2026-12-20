@@ -31,6 +31,10 @@ function tower(x, y, w, shade, lit) {
   for (let h of [0, 6, 25]) box(x - w - 2, y + h, w * 2 + 4, 2, shade);
   if (lit) for (let k = -1; k <= 1; k++) box(x + k * 3, y + 10, 1, 7 - (k ? 2 : 0), lit);
 }
+export function eclipseStill() {
+  eclipse(3);
+  return film;
+}
 function eclipse(t) {
   const r = rng(14);
   box(0, 0, 320, 132, grad(ctx, 0, 125, ["#12151d", "#492727", "#a34832", "#eacf9b"]));

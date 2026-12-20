@@ -25,6 +25,7 @@ const bindings = {
   Tab: "bag",
   KeyI: "bag",
   KeyM: "map",
+  KeyX: "map",
   KeyQ: "swap",
   KeyR: "swap",
   KeyF: "extra",
@@ -36,7 +37,15 @@ window.addEventListener("keydown", (e) => {
   if (bindings[e.code] || e.code.startsWith("Shift")) e.preventDefault();
   deviceState.usingPad = false;
   deviceState.keys.add(e.code);
-  if (e.repeat) return;
+  if (
+    e.repeat &&
+    !(
+      menuState.mode === "settings" &&
+      menuState.settingsTab &&
+      ["left", "right"].includes(bindings[e.code])
+    )
+  )
+    return;
   initSound();
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();
@@ -44,7 +53,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     fullscreen();
   }
-  if (menuState.mode === "play" && /^Digit[1-5]$/.test(e.code)) {
+  if (menuState.mode === "play" && /^Digit[1-4]$/.test(e.code)) {
     swapGun(0, +e.code.slice(-1) - 1);
     return;
   }
@@ -73,6 +82,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => deviceState.keys.delete(e.code));
 window.addEventListener("blur", () => {
+  menuState.sliderDrag = null;
   deviceState.keys.clear();
   deviceState.mouseFire = deviceState.mouseAim = false;
   pause();
@@ -86,15 +96,11 @@ function coords(e) {
   deviceState.mouseY = ((e.clientY - r.y) * 720) / r.height;
 }
 function under() {
+  const x = deviceState.mouseX - menuState.slideX;
+  const y = deviceState.mouseY - menuState.slideY;
   return [...menuState.clicks]
     .reverse()
-    .find(
-      (o) =>
-        deviceState.mouseX >= o.x &&
-        deviceState.mouseX < o.x + o.w &&
-        deviceState.mouseY >= o.y &&
-        deviceState.mouseY < o.y + o.h,
-    );
+    .find((o) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
 }
 el.onmousemove = (e) => {
   if (menuState.mode === "play") {
@@ -106,6 +112,10 @@ el.onmousemove = (e) => {
     return;
   }
   coords(e);
+  if (menuState.sliderDrag && e.buttons & 1) {
+    menuState.sliderDrag(deviceState.mouseX);
+    return;
+  }
   if (menuState.mode === "bag" && bagState.hand) {
     if (
       !bagState.drag ||
@@ -154,6 +164,7 @@ el.onmousedown = (e) => {
 };
 window.addEventListener("mouseup", (e) => {
   if (e.button === 0) {
+    menuState.sliderDrag = null;
     deviceState.mouseFire = false;
     if (menuState.mode === "bag" && bagState.hand && bagState.drag) {
       coords(e);
@@ -199,7 +210,7 @@ function controller() {
     "gunNext",
     null,
     null,
-    "map",
+    null,
     "pause",
     null,
     null,

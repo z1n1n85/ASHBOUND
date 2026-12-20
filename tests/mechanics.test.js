@@ -5,21 +5,29 @@ import { geometry } from "../src/engine/geometry.js";
 import { palette, packedPalette, quantize, preparePalette } from "../src/engine/palette.js";
 import { makeRelay, traceRelay, relayRoutes, turnPort } from "../src/game/relay.js";
 
-test("Packing bonuses require intact cargo in the backpack", () => {
-  const a = { x: 0, y: 3, w: 3, h: 2, kg: 15, to: 1, hp: 100 };
-  const b = { x: 3, y: 2, w: 2, h: 3, kg: 14, to: 2, hp: 100 };
-  for (let y of [2, 1, 0]) {
-    const f = evaluatePack([a, { ...b, y }]);
-    assert.equal(f.link, y > 0);
-    assert.equal(f.base, true);
-    assert.equal(f.safe.size, y === 2 ? 2 : 0);
-  }
-  assert.equal(evaluatePack([a, { ...b, hp: 0 }]).link, false);
-  assert.equal(evaluatePack([a, { ...b, right: true }]).safe.size, 0);
-
-  assert.equal(evaluatePack([a, { ...b, equip: "gun" }]).link, false);
-  assert.equal(evaluatePack([a, { ...b, equip: "ammo" }]).safe.size, 0);
-  assert.equal(evaluatePack([{ ...a, y: 2 }]).base, false);
+test("Only aligned sockets conduct across an edge, including after square rotation", () => {
+  const a = { x: 0, y: 0, w: 2, h: 2, hp: 100, kg: 11 },
+    b = { ...a, x: 2 };
+  assert.equal(evaluatePack([a, b]).safe.size, 2);
+  assert.ok(evaluatePack([a, b]).base);
+  for (const change of [{ y: 1 }, { turn: 1 }, { hp: 0 }, { right: true }, { turn: 2 }])
+    assert.equal(evaluatePack([a, { ...b, ...change }]).safe.size, 0);
+});
+test("A vertical circuit needs a loaded pouch of the same calibre", () => {
+  const pouch = { x: 0, y: 0, w: 1, h: 1, hp: 100, equip: "ammo", slot: 0 },
+    gun = { ...pouch, equip: "gun", y: 1, w: 2 },
+    box = { ...gun, y: 2, equip: null };
+  assert.equal(evaluatePack([pouch, gun, box], [1]).seams.length, 2);
+  assert.equal(evaluatePack([pouch, gun], [0]).guns.size, 0);
+  assert.equal(evaluatePack([pouch, { ...gun, slot: 1 }], [2]).guns.size, 0);
+  assert.ok(evaluatePack([pouch, gun], [2]).guns.has(0));
+  assert.equal(
+    evaluatePack([
+      { ...gun, slot: 3 },
+      { ...box, name: "Плазма", slot: null },
+    ]).seams.length,
+    0,
+  );
 });
 test("Ray distance and flood-fill predecessor", () => {
   const walls = Uint8Array.from([1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1]);

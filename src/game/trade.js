@@ -1,7 +1,7 @@
 import { ammoNames, costs, stock } from "../data/merchants.js";
 import { ammoCaps, ammoPack, weapons } from "../data/weapons.js";
 import { chime, sound } from "../engine/audio.js";
-import { cell } from "../engine/grid.js";
+import { withinReach } from "./shelter.js";
 import { floor, max, min } from "../engine/math.js";
 import { message, play } from "./run.js";
 import { selectItem, weigh } from "./transfer.js";
@@ -16,14 +16,14 @@ import { menu } from "../ui/navigation.js";
 const weaponItem = (k) => bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
 const ammoItem = (k) => bagState.items.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
 function equipment(row) {
-  let ammo = row >= 5,
-    k = ammo ? row - 5 : row;
+  let ammo = row >= weapons.length,
+    k = ammo ? row - weapons.length : row;
   return {
     equip: ammo ? "ammo" : "gun",
     slot: k,
     name: ammo ? ammoNames[k] : weapons[k],
-    kg: ammo ? 1 : [3, 2, 2, 3, 1][k],
-    w: ammo ? 1 : [3, 2, 3, 2, 2][k],
+    kg: ammo ? 1 : [3, 2, 2, 1][k],
+    w: ammo ? 1 : [3, 2, 3, 2][k],
     h: 1,
     x: 0,
     y: 0,
@@ -33,7 +33,7 @@ function equipment(row) {
 }
 function normalizeGun() {
   if (weaponItem(playState.player.gun)) return;
-  playState.player.gun = [0, 1, 2, 3, 4].find((k) => weaponItem(k)) ?? 5;
+  playState.player.gun = [0, 1, 2, 3].find((k) => weaponItem(k)) ?? weapons.length;
 }
 function breakGear() {
   let gone = bagState.items.filter((q) => q.equip && q.hp <= 0);
@@ -48,11 +48,7 @@ function breakGear() {
   sound(145, 0.42, "sawtooth", 0.09, 33);
 }
 function atWarden() {
-  return (
-    menuState.mode === "play" &&
-    worldState.arch.room[cell(playState.player)] === 1 &&
-    !worldState.zone[cell(playState.player)]
-  );
+  return withinReach("warden");
 }
 function shopOpen(row = 0) {
   tradeState.discussion = false;
@@ -75,7 +71,7 @@ function offer(index) {
     : ammo
       ? Math.ceil((costs[row] * amount) / ammoPack[k])
       : costs[row];
-  if (!repair && [2, 1, 3][worldState.level] === row) price = floor(price * 0.8);
+  if (!repair && [2, 1, 0][worldState.level] === row) price = floor(price * 0.8);
   return { q, ammo, k, existing, amount, repair, unavailable, price };
 }
 function transact(row) {
@@ -86,7 +82,10 @@ function transact(row) {
   if (existing) {
     playState.run.coins -= price;
     if (repair) existing.hp = 100;
-    else playState.player.ammo[k] += amount;
+    else {
+      playState.player.ammo[k] += amount;
+      weigh();
+    }
     message(repair ? "ЗАКЛЁПКИ СНОВА ДЕРЖАТ" : "В СТОПКУ   +" + amount);
     chime();
     return;
@@ -110,7 +109,7 @@ function settle(cancel) {
   else {
     playState.run.coins -= price;
     if (q.equip === "ammo") playState.player.ammo[q.slot] += amount;
-    else playState.player.gun = q.slot;
+    else if (q.equip === "gun") playState.player.gun = q.slot;
     if (loot) {
       let j = worldState.objects.indexOf(loot);
       if (j >= 0) worldState.objects.splice(j, 1);
@@ -122,7 +121,7 @@ function settle(cancel) {
   normalizeGun();
   if (loot) {
     play();
-    if (!cancel) message(q.name + "   +" + amount);
+    if (!cancel) message(q.name + (q.effect ? "   /   " + q.effect : amount ? "   +" + amount : ""));
   } else {
     shopOpen(tradeState.returnRow);
     if (!cancel) message(q.name + "   /   В РЮКЗАКЕ");

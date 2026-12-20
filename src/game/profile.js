@@ -2,10 +2,16 @@ import { max, round } from "../engine/math.js";
 import { playState } from "../state/play.js";
 import { profileState } from "../state/profile.js";
 import { soundState } from "../state/sound.js";
+import { viewState, normalFov, maxFov } from "../state/view.js";
 
 try {
   profileState.best = Number(localStorage.getItem("mgBestUntimed")) || 0;
   soundState.enabled = localStorage.getItem("mgSound") !== "0";
+  soundState.musicEnabled = localStorage.getItem("ashMusic") !== "0";
+  const volume = Number(localStorage.getItem("ashVolume"));
+  if (Number.isInteger(volume) && volume > 0 && volume <= 100) soundState.volume = volume;
+  const fov = Number(localStorage.getItem("ashFov"));
+  if (Number.isInteger(fov) && fov >= normalFov && fov <= maxFov) viewState.fov = fov;
 } catch {}
 function score() {
   return max(

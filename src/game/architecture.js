@@ -1,4 +1,9 @@
+import { appoint } from "./sovereigns.js";
+import { courts } from "./courts.js";
+import { cable } from "../art/cable.js";
+import { connectRoads, markTrail } from "./crossings.js";
 import { blooms } from "../art/objects.js";
+import { enemyPools } from "../data/enemies.js";
 import { D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, max } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
@@ -25,8 +30,17 @@ function buildArchitecture(z, nodes, sites, roads) {
     };
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
+  connectRoads(B, nodes, sites);
+  for (const o of B.cables) o.art = cable;
+  worldState.objects.push(...B.cables);
+  const reserved = [...sites, ...B.cables];
   let safe = shuffle(
-    nodes.filter((o) => worldState.zone[cell(o)] === 1 && sites.every((s) => dist(s, o) > 16)),
+    nodes.filter(
+      (o) =>
+        worldState.zone[cell(o)] === 1 &&
+        sites.every((s) => dist(s, o) > 16) &&
+        B.cables.every((s) => dist(s, o) > 4),
+    ),
   ).slice(0, z === 1 ? 0 : 1);
   function room(o, type) {
     let m = cell(o),
@@ -85,10 +99,10 @@ function buildArchitecture(z, nodes, sites, roads) {
       nodes.filter(
         (n) =>
           worldState.zone[cell(n)] === 1 &&
-          ![...sites, ...safe].some((s) => dist(n, s) < 6) &&
+          ![...reserved, ...safe].some((s) => dist(n, s) < 6) &&
           hasSide(n),
       ),
-    ).slice(0, 2),
+    ).slice(0, 4),
   );
   for (let o of candidates) {
     let m = cell(o),
@@ -114,11 +128,14 @@ function buildArchitecture(z, nodes, sites, roads) {
         if (worldState.walls[n] && !B.room[n]) B.high[n] = 2.4;
       }
   }
+  courts(B, nodes);
+  markTrail(B);
+  reserved.push(...B.courts);
   let allowed = (o) =>
     !worldState.walls[cell(o)] &&
     !B.room[cell(o)] &&
     !B.ramp[cell(o)] &&
-    sites.every((s) => dist(s, o) > 2);
+    reserved.every((s) => dist(s, o) > 2);
   // Ten clear tiles from the outside of each shelter, including lift doors.
   B.spawnClear = new Uint8Array(len);
   for (let i = 0; i < len; i++)
@@ -131,36 +148,37 @@ function buildArchitecture(z, nodes, sites, roads) {
   let spots = shuffle(
     Array.from({ length: len }, (_, i) => i).filter((i) => !worldState.walls[i] && allowed(center(i))),
   );
-  let spawns = spots.filter((i) => B.spawnClear[i] && !B.deck[i]);
-  let target = 46 + (z === 1 ? 0 : 8);
+  let spawns = spots.filter(
+    (i) => B.spawnClear[i] && !B.deck[i] && !B.trail[i] && !D.some((d) => B.trail[i + d]),
+  );
+  let target = z === 1 ? 98 : 110;
+  const population = enemyPools[z];
   // Establish the local populations before filling the wilderness.
   for (let tier of [3, 2, 1]) {
     let pool = spawns.filter((i) => worldState.zone[i] === tier);
-    let classes =
-      tier === 3
-        ? [3, 7, 6, 2, 5, 4, 0, 1]
-        : tier === 2
-          ? [2, 4, 5, 6, 0, 1, 7]
-          : [0, 4, 1, 5, 0, 1, 4, 6];
-    let quota = tier === 3 ? 13 : tier === 2 ? 10 : target - worldState.enemies.length,
+    const classes = population.tiers[tier];
+    // The titan leads the dark zone once and is excluded from subsequent draws.
+    const repeats = tier === 3 ? classes.filter((id) => id !== 3) : classes;
+    let quota = tier === 3 ? 16 : tier === 2 ? 23 : target - worldState.enemies.length,
       start = worldState.enemies.length;
     for (let i of pool) {
       let n = worldState.enemies.length - start;
       if (n >= quota) break;
       let q = center(i);
       if (worldState.enemies.some((e) => dist(e, q) < 2.05)) continue;
-      addEnemy(q, n < classes.length ? classes[n] : pick(classes.slice(tier === 3 ? 1 : 0)));
+      addEnemy(q, classes[n] ?? pick(repeats));
     }
   }
   for (let h of B.halls) {
     let q = center(cell(h) + h.U * 2 - h.V * 2);
-    if (B.spawnClear[cell(q)]) addEnemy({ ...q, z: RISE, sentry: true }, pick([1, 5]));
+    if (B.spawnClear[cell(q)]) addEnemy({ ...q, z: RISE, sentry: true }, pick(population.sentries));
   }
   for (let n of spawns) {
     if (worldState.enemies.length >= target) break;
-    addEnemy(center(n), pick([0, 1, 4, 5, 6]));
+    addEnemy(center(n), pick(population.reserve));
   }
-  let count = [8, 4, 3],
+  appoint(z, B);
+  let count = [15, 7, 5],
     used = [];
   for (let j = 0; j < 3; j++)
     for (let i = 0; i < count[j]; i++) {
@@ -176,7 +194,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       if (i === count[j] - 1 && h) q = { ...center(cell(h) - 2 * h.V), z: RISE };
       used.push(q);
       supply(q, j);
-      if (!j) ammoType(worldState.objects.at(-1), (i + z) % 4);
+      if (!j) ammoType(worldState.objects.at(-1), i + z);
     }
   for (let n of spots)
     if (rand() < 0.115 && worldState.zone[n] === 1 && !B.deck[n]) {

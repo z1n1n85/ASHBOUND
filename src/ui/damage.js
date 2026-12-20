@@ -1,7 +1,8 @@
 import { playState } from "../state/play.js";
 import { g } from "../engine/canvas.js";
 import { label } from "../engine/font.js";
-import { red, gold, milk, rect } from "../engine/draw.js";
+import { red, gold, milk } from "../engine/draw.js";
+import { projection } from "./hologram.js";
 export function damageNotices() {
   const list = playState.run.damageNotices;
   if (!list?.length) return;
@@ -13,9 +14,8 @@ export function damageNotices() {
       life = until - now,
       x = 24 - Math.round(Math.max(0, life - 2.8) * 90);
     g.globalAlpha = Math.min(1, life * 3);
-    rect(x, y, 312, 27, "#0a0b10ee");
-    rect(x, y, 3, 27, item.hp > 40 ? gold : red);
-    label(item.name.toUpperCase(), x + 12, y + 14, 16, milk);
+    projection(x, y, 312, 27, item.hp > 40 ? gold : red);
+    label(item.name.toUpperCase(), x + 12, y + 14, 16, milk, "left", "", g, 168);
     label(
       item.hp ? "−" + loss + "   /   " + item.hp + "%" : item.equip ? "УТРАЧЕНО" : "РАЗБИТО",
       x + 300,

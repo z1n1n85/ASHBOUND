@@ -1,3 +1,4 @@
+import { playState } from "../state/play.js";
 import { TAU, abs, floor, min, round, sin } from "./math.js";
 import { rng } from "./random.js";
 import { deviceState } from "../state/device.js";
@@ -6,10 +7,24 @@ import { soundState } from "../state/sound.js";
 
 import { ambience, musicId, stepSeconds } from "./ambience.js";
 
-// Four ambient scores and one combat track. Eight-bit wavetables, fixed-rate chip drums and circular echoes.
+import { battleScore } from "./battle.js";
 
+// Render in small batches during asset loading, before the first shot.
+export async function warmBattleMusic() {
+  if (!window.AudioContext) return;
+  const score = battleScore();
+  let segment = score.next();
+  while (!segment.done) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    segment = score.next();
+  }
+  const { rate, channels } = segment.value;
+  const buffer = new AudioBuffer({ numberOfChannels: 2, length: channels[0].length, sampleRate: rate });
+  channels.forEach((samples, i) => buffer.copyToChannel(samples, i));
+  soundState.scores[1] = buffer;
+}
+// The four ambient scores share the same eight-bit instrument bank.
 function compose(id) {
-  const battle = id === 1;
   const rate = 16000,
     step = stepSeconds[id],
     n = rate * step * 128,
@@ -78,7 +93,7 @@ function compose(id) {
       root = [38, 39, 34, 33, 38, 34, 36, 33][j];
     if (id >= 2) {
       ambience(id, j, t, note, drum);
-    } else if (!battle) {
+    } else {
       note(t, root, 21, 0.109, 0, 0.53);
       note(t, root + 7, 19, 0.055, 1, 0.7);
       note(t + 2, root + 12, 15, 0.034, 0, 0.72);
@@ -88,26 +103,13 @@ function compose(id) {
         note(a + 0.13, k + 12, 5, 0.016, 1, 0.056);
       });
       if (j % 2 === 0) note(t + 8, 50, 23, 0.031, 2, 1.2);
-    } else {
-      for (let i of [0, 2, 3, 6, 8, 10, 11, 14])
-        note(t + i, root + (i === 3 ? 12 : i === 11 ? 13 : 0), i % 2 ? 1 : 1.94, 0.122, 2, 0.005);
-      for (let i of [0, 3, 8, 10, ...(j % 2 ? [14] : [])]) drum(t + i, 0);
-      for (let i of [4, 12]) drum(t + i, 1);
-      for (let i = 0; i < 16; i += 2) drum(t + i + 1, 2);
-      let lead = melody[j];
-      for (let i = 0; i < 4; i++) {
-        note(t + [0, 5, 8, 14][i], lead[i], 4, 0.062, 2);
-        note(t + [0, 5, 8, 14][i], lead[i] - 12, 4, 0.043, 1);
-      }
-      note(t + 6, root + 19, 9, 0.042, 3);
-      if (j % 2) note(t + 12, root + 25, 4, 0.049, 3);
     }
   }
   let buf = soundState.audioCtx.createBuffer(2, n, rate);
   for (let ch = 0; ch < 2; ch++) {
     let out = buf.getChannelData(ch),
       lag = round(rate * step * (ch ? 2.25 : 1.5)),
-      mix = battle ? 0.14 : 0.29;
+      mix = 0.29;
     for (let i = 0; i < n; i++)
       out[i] = track[i] + mix * track[(i + n - lag) % n] + mix * 0.48 * track[(i + n - 3 * lag) % n];
   }
@@ -116,7 +118,13 @@ function compose(id) {
 function scoreMusic() {
   if (!soundState.audioCtx) return;
   let now = soundState.audioCtx.currentTime,
-    id = musicId(soundState.enabled, menuState.mode === "play" && now < soundState.combatUntil, now);
+    id = musicId(
+      soundState.enabled &&
+        soundState.musicEnabled &&
+        !(menuState.mode === "play" && playState.run?.omen === "hush"),
+      menuState.mode === "play" && playState.gameTime < playState.run?.combatEnd,
+      now,
+    );
   if ((soundState.musicVoice?.id ?? -1) === id) return;
   let fade =
     id === 1 || id < 0 ? 0.09 : !soundState.musicVoice || soundState.musicVoice.id === 1 ? 0.85 : 3;
@@ -147,7 +155,7 @@ function scoreMusic() {
   src.buffer = soundState.scores[id] ??= compose(id);
   src.loop = true;
   src.connect(amp);
-  amp.connect(soundState.audioCtx.destination);
+  amp.connect(soundState.master);
   amp.gain.value = 0;
   now = soundState.audioCtx.currentTime;
   amp.gain.setValueAtTime(0, now);
@@ -157,7 +165,12 @@ function scoreMusic() {
 }
 function initSound() {
   try {
-    soundState.audioCtx ??= new AudioContext();
+    if (!soundState.audioCtx) {
+      const ctx = (soundState.audioCtx = new AudioContext());
+      soundState.master = ctx.createGain();
+      soundState.master.gain.value = soundState.enabled ? soundState.volume / 100 : 0;
+      soundState.master.connect(ctx.destination);
+    }
     if (soundState.audioCtx.state === "suspended") soundState.audioCtx.resume().catch(() => {});
   } catch {}
 }
@@ -173,7 +186,7 @@ function sound(freq, d, type = "sine", vol = 0.09, end = freq) {
   a.gain.setValueAtTime(vol, tm);
   a.gain.exponentialRampToValueAtTime(0.0001, tm + d);
   o.connect(a);
-  a.connect(c.destination);
+  a.connect(soundState.master);
   o.start();
   o.stop(tm + d);
 }
@@ -185,7 +198,7 @@ function hiss(d, vol) {
     o = c.createBufferSource();
   for (let i = 0; i < s.length; i++) s[i] = (Math.random() * 2 - 1) * vol * (1 - i / s.length) ** 3;
   o.buffer = b;
-  o.connect(c.destination);
+  o.connect(soundState.master);
   o.start();
 }
 function chime() {
@@ -199,12 +212,28 @@ function rumble(duration, power) {
         .catch(() => {});
   } catch {}
 }
-function toggleSound() {
-  soundState.enabled = !soundState.enabled;
+export function setVolume(value) {
+  if (!Number.isFinite(value)) return;
+  const volume = Math.max(0, min(100, round(value)));
+  soundState.enabled = volume > 0;
+  if (volume) soundState.volume = volume;
+  if (soundState.master)
+    soundState.master.gain.setTargetAtTime(volume / 100, soundState.audioCtx.currentTime, 0.012);
   scoreMusic();
   try {
     localStorage.setItem("mgSound", soundState.enabled ? "1" : "0");
+    localStorage.setItem("ashVolume", soundState.volume);
   } catch {}
+}
+export function toggleMusic() {
+  soundState.musicEnabled = !soundState.musicEnabled;
+  scoreMusic();
+  try {
+    localStorage.setItem("ashMusic", soundState.musicEnabled ? "1" : "0");
+  } catch {}
+}
+function toggleSound() {
+  setVolume(soundState.enabled ? 0 : soundState.volume);
   sound(560, 0.13);
 }
 

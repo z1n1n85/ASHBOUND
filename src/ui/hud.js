@@ -1,3 +1,4 @@
+import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
 import { wardens } from "../data/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../data/weapons.js";
@@ -6,8 +7,9 @@ import { g } from "../engine/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
 import { head, label } from "../engine/font.js";
 import { cell } from "../engine/grid.js";
-import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
 import { clear } from "../engine/visibility.js";
+import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
+
 import { RISE } from "../game/architecture.js";
 import { atWarden, weaponItem } from "../game/trade.js";
 import { nearSite, portalName } from "../game/travel.js";
@@ -18,33 +20,44 @@ import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
-import { casing, inscription, relief } from "./frames.js";
-import { mapView } from "./map.js";
+import { casing, inscription } from "./frames.js";
+import { holo } from "./hologram.js";
+
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
+import { withinReach } from "../game/shelter.js";
+import { nearbyStation } from "../game/contact.js";
+import { keepers } from "../data/keepers.js";
+import { visor } from "./visor.js";
 
 function hud() {
-  let dest = bagState.items
-      .map((q) => worldState.stops[q.to])
-      .find(
-        (s) =>
-          s &&
-          s.level === worldState.level &&
-          dist(s, playState.player) <= 1.7 &&
-          clear(playState.player, s),
-      ),
-    near = !!dest;
+  if (worldState.level === 2 && playState.run.shadow > playState.gameTime)
+    rect(0, 0, 1280, 720, "#150c24a5");
+  const omen = playState.run.omen;
+  if (omen) {
+    if (omen === "eclipse") rect(0, 0, 1280, 720, "#150c24a0");
+    if (omen === "ash") rect(0, 0, 1280, 720, "#ac8e754a");
+    if (omen === "hush") rect(0, 0, 1280, 720, "#56749433");
+    holo(omens[omen][0], 640, 31, 332, 30, 17, omen === "eclipse" ? red : ice);
+  }
+  visor();
+  const dest = nearbyStation();
   casing(24, 24, 345, 84);
   rect(28, 42, 3, 48, gold);
   label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
   rect(24, 111, 234, 34, "#100e11ed");
-  label("ДОСТАВКА   " + (playState.leg + 1) + " / 4", 39, 127, 17, white);
-  casing(1047, 15, 217, 246);
-  mapView(1056, 24, 11.5, true);
-  label(keyName("M", "VIEW") + "  КАРТА", 1155, 238, 17, milk, "center");
+  label(
+    bagState.items.some((q) => !q.equip)
+      ? "ЗАКАЗОВ В ПУТИ  " + new Set(bagState.items.filter((q) => !q.equip).map((q) => q.orderId)).size
+      : "ЗАКАЗ У ТЕРМИНАЛА",
+    39,
+    127,
+    17,
+    white,
+  );
   if (playState.run.coinTime > playState.time)
-    label("+" + playState.run.lastCoin + " КР", 302, 128, 19, gold, "center");
+    holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
   let y = sceneState.crossY,
     d = playState.brace ? 7 : 13 + sceneState.kick * 7;
@@ -61,7 +74,7 @@ function hud() {
 
   let loc = nearSite(),
     loot = nearbyLoot(),
-    canDeliver = near;
+    canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);
   let localStation = worldState.stops.find(
     (s) =>
       s.level === worldState.level &&
@@ -70,18 +83,19 @@ function hud() {
       clear(playState.player, s),
   );
   if (atWarden()) {
-    relief(406, 391, 468, 47, "button");
-    label(
+    holo(
       "[" + keyName("G", "X") + "]  " + wardens[worldState.level].name.toUpperCase() + "   /   ТОРГ",
       640,
       415,
+      468,
+      38,
       18,
-      white,
-      "center",
     );
   }
-  let prompt = canDeliver
-    ? "ТЕРМИНАЛ  /  " + dest.name.toUpperCase()
+  if (withinReach("cartograph"))
+    holo("[" + keyName("M", "X") + "]  КАРТА ВЫСОТ", 640, 486, 370, 42, 20, ice);
+  let prompt = dest
+    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
     : loc
       ? portalName(loc)
       : loot
@@ -93,8 +107,7 @@ function hud() {
             : lootNames[loot.id])
         : "";
   if (prompt && !sceneState.hitDirs.length && playState.fall <= 0) {
-    relief(370, 458, 540, 54, "lit");
-    head("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 20, "#eacf9b", "center");
+    holo("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 560, 42, 20);
   }
   let z = worldState.zone[cell(playState.player)];
   rect(24, 149, 234, 37, "#100e11ed");
@@ -125,14 +138,12 @@ function hud() {
     let name = ["СПЕРЕДИ", "СПРАВА", "СЗАДИ", "СЛЕВА"][(round(a / (PI / 2)) + 4) % 4],
       X = sin(a) * 234,
       Y = -cos(a) * 218;
-    rect(X - 60, Y - 14, 120, 28, "#690f1a");
-    label(name, X, Y + 1, 19, white, "center");
+    holo(name, X, Y, 128, 30, 18, red);
     g.restore();
   }
 
   if (menuState.alertTime > 0 && !sceneState.hitDirs.length) {
-    rect(390, 115, 500, 36, "#081117dd");
-    label(menuState.alert, 640, 134, 17, milk, "center", "", g, 492);
+    holo(menuState.alert, 640, 134, 510, 36, 17);
   }
 
   casing(24, 600, 323, 96);
@@ -154,9 +165,9 @@ function hud() {
     gunCol[playState.player.gun] || grey,
   );
   head(
-    playState.player.gun === 5
+    playState.player.gun === weapons.length
       ? "—"
-      : playState.player.gun === 4
+      : playState.player.gun === 3
         ? "∞"
         : playState.player.ammo[playState.player.gun],
     1231,
@@ -166,11 +177,11 @@ function hud() {
     "right",
   );
   label(keyName("Q", "LB/RB"), 951, 672, 15, milk);
-  for (let i = 0; i < 5; i++) {
-    let x = 1009 + i * 45;
+  for (let i = 0; i < weapons.length; i++) {
+    let x = 1021 + i * 54;
     rect(x, 658, 40, 28, i === playState.player.gun ? gunCol[i] : "#252227");
     label(
-      !weaponItem(i) ? "—" : i === 4 ? "∞" : playState.player.ammo[i],
+      !weaponItem(i) ? "—" : i === 3 ? "∞" : playState.player.ammo[i],
       x + 20,
       673,
       16,
@@ -195,14 +206,14 @@ function hud() {
     playState.fall <= 0 &&
     !sceneState.hitDirs.length
   ) {
-    rect(398, 546, 484, 38, ink);
-    label(
+    holo(
       (worldState.windHere ? "БОКОВОЙ ВЕТЕР   /   " : "") + keyName("C / ПКМ", "LT") + "  БАЛАНС",
       640,
       566,
+      500,
+      38,
       19,
       playState.brace ? ice : gold,
-      "center",
     );
   }
   let capture = !deviceState.usingPad && !document.pointerLockElement;

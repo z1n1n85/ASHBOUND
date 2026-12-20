@@ -7,20 +7,16 @@ import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { profileState } from "../state/profile.js";
 import { worldState } from "../state/world.js";
-import { inscription, relief } from "./frames.js";
-import { fullscreen, menu } from "./navigation.js";
-import { backdrop, keyName, logo, options, screenHeading, simpleBtn } from "./widgets.js";
+import { inscription } from "./frames.js";
+import { backdrop, logo, options } from "./widgets.js";
 
-function helpScreen() {
-  backdrop(0.91);
-  relief(22, 13, 1236, 692, "vault");
-  screenHeading("УПРАВЛЕНИЕ", "ПАМЯТКА КУРЬЕРА");
+function controlsTable() {
   let rows = [
     ["Движение и обзор", "WASD + мышь / стрелки", "Левый и правый стики"],
-    ["Стрелять / сменить оружие", "ЛКМ / Q или 1–5", "RT / LB и RB"],
+    ["Стрелять / сменить оружие", "ЛКМ / Q или 1–4", "RT / LB и RB"],
     ["Бег / держать баланс", "Shift / C или ПКМ", "LS или B / LT"],
     ["Терминал, трос, лифт / подбор", "E / F", "A / X"],
-    ["Рюкзак / карта / пауза", "Tab / M / Esc", "Y / View / Menu"],
+    ["Рюкзак / карта в углу / пауза", "Tab / M / Esc", "Y / X / Menu"],
     ["Ящик или ячейка / поворот", "Стрелки / R", "Крестовина / Y"],
     ["Взять, положить / сменить сторону", "Пробел / F", "A / X"],
     ["Закончить передачу / отменить", "Enter / Esc", "Menu / B"],
@@ -43,42 +39,51 @@ function helpScreen() {
     white,
   );
   label(
-    "Рюкзак. От 10 кг на дне — устойчивость. Общий край от 2 клеток — защита. Разные адреса рядом — темп огня.",
+    "Рюкзак. Вращайте вещи и совмещайте одинаковые печати на краях. Связи видны до укладки.",
     56,
     605,
     16,
     white,
   );
-  simpleBtn(56, 642, 370, keyName("ESC", "B") + "  НАЗАД", () => menu(menuState.previous), true);
-  simpleBtn(850, 642, 374, "F10  ВО ВЕСЬ ЭКРАН", fullscreen);
 }
 function result() {
   backdrop(0.71);
   let dead = menuState.mode === "dead" || menuState.mode === "confirmDead",
     pause = menuState.mode === "pause",
-    ask = menuState.mode.startsWith("confirm") || menuState.mode === "cancelLoad",
+    cancel = menuState.mode === "cancelLoad",
+    ask = menuState.mode.startsWith("confirm"),
     end = menuState.mode === "done";
   logo(73, 72);
   inscription(
-    ask ? "ЗАВЕРШИТЬ РЕЙС?" : dead ? "СВЯЗЬ ПОТЕРЯНА" : pause ? "МЕНЮ" : "ПЕЧАТЬ СНЯТА",
+    cancel
+      ? "ОТКАЗАТЬСЯ ОТ ЗАКАЗА?"
+      : ask
+        ? "ЗАВЕРШИТЬ РЕЙС?"
+        : dead
+          ? "СВЯЗЬ ПОТЕРЯНА"
+          : pause
+            ? "МЕНЮ"
+            : "ПЕЧАТЬ СНЯТА",
     70,
     166,
     46,
     dead ? red : milk,
   );
   label(
-    ask
-      ? "Прогресс рейса будет потерян."
-      : dead
-        ? "Вернитесь к последнему терминалу."
-        : end
-          ? "ИТОГ   " +
-            score() +
-            " ОЧКОВ     /     РЕКОРД   " +
-            profileState.best +
-            "    /    " +
-            playState.run.receipt
-          : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
+    cancel
+      ? "Вернётся прежняя укладка. Остальные заказы сохранятся."
+      : ask
+        ? "Прогресс рейса будет потерян."
+        : dead
+          ? "Возврат к терминалу. Ищите потерянное у знака ×."
+          : end
+            ? "ИТОГ   " +
+              score() +
+              " ОЧКОВ     /     РЕКОРД   " +
+              profileState.best +
+              "    /    " +
+              playState.run.receipt
+            : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
     74,
     226,
     21,
@@ -98,7 +103,7 @@ function result() {
     head(value, x, 343, 32, milk);
   });
   if (end) label("Пустой рюкзак весит ровно столько, сколько ты.", 73, 384, 18, grey);
-  options(73, pause ? 371 : 411, 414, 48);
+  options(73, pause ? 398 : 425, 414, 48);
 }
 
-export { helpScreen, result };
+export { controlsTable, result };

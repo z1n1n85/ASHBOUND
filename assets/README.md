@@ -8,6 +8,7 @@
 | --- | --- |
 | [textures/tiles-v2.png](textures/tiles-v2.png) | Исходный атлас 4 × 4 из второй версии |
 | [characters/actors.png](characters/actors.png) | Первые четыре типа врагов |
+| [characters/sovereigns.png](characters/sovereigns.png) | Настоятель, Всадник и Серафим. Верхний ряд — покой, нижний — атака |
 | [characters/horde.png](characters/horde.png) | Четыре дополнительных типа врагов |
 | [characters/knights.png](characters/knights.png) | Три портрета торговцев |
 | [characters/sentinels.png](characters/sentinels.png) | Рыцарь без ключа и Сборщик пепла (средняя и правая фигуры) |

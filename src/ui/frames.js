@@ -4,6 +4,7 @@ import { box, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { PI, TAU, cos, min, round, sin } from "../engine/math.js";
 import { rng } from "../engine/random.js";
+import { crest, rib, sensor } from "./carapace.js";
 
 // Cached low-resolution cast iron reliefs. All ornament is drawn at half scale.
 const metalCache = new Map();
@@ -76,7 +77,23 @@ function relief(x, y, w, h, kind = "panel") {
     }
     let copper = kind === "lit" || kind === "chosen",
       m = copper ? brass : steel;
-    if (kind === "spine") {
+    if (kind === "rack") {
+      mirrors(() => {
+        wire(24, H / 2, 24, 7, 24, 9, W / 2, 9, 10);
+        wire(15, H / 2, 15, -8, 44, 5, W / 2, 4, 3, brass);
+        for (let i = 0; i < 12; i++) {
+          const y = H / 2 - (i * (H / 2 - 13)) / 12;
+          rib(ctx, 25, y, 6 + i * 0.8, y + 7, 2 + i * 1.6, y - 15, 4, i % 3 === 0);
+        }
+        for (let i = 0; i < 11; i++) {
+          const x = W / 2 - i * 6;
+          rib(ctx, x, 10, x - 3, 3, x - 16, 1, 3, i % 3 === 1);
+        }
+        wire(10, H / 2, 4, 2, 32, 1, 88, 10, 3);
+        sensor(ctx, 15, H / 2, 10, "#78c2d1");
+        sensor(ctx, W / 2, 9, 7, "#f8ae42");
+      });
+    } else if (kind === "spine") {
       mirrors(() => {
         wire(W / 2, 0, W / 2, 40, 2, 61, W / 2, H / 2, 6);
         wire(W / 2, 0, 3, 38, W / 2 - 4, 66, W / 2, H / 2, 3, brass);
@@ -145,7 +162,22 @@ function relief(x, y, w, h, kind = "panel") {
             bolt(W / 2, 6, 5);
             bolt(6, H / 2, 4);
           }
-          bolt(vault ? 8 : 5, vault ? 8 : 5, vault ? 5 : 3, copper ? steel : brass);
+          crest(ctx, min(W * 0.39, vault ? 100 : button ? 36 : 48), vault ? 14 : button ? 4 : 6);
+          if (vault) {
+            ctx.save();
+            ctx.transform(0, 1, 1, 0, 0, 0);
+            crest(ctx, min(84, H * 0.42), 13);
+            ctx.restore();
+            for (let j = 0; j < 7; j++) {
+              const x = W / 2 - 9 - j * 5;
+              rib(ctx, x, 0, x + 1, 10, W / 2, 10, 3, j % 2 === 0);
+            }
+            sensor(ctx, 9, 9, 8, "#78c2d1");
+            sensor(ctx, W / 2, 6, 6, "#c9aa78");
+          } else {
+            bolt(5, 5, 3, copper ? steel : brass);
+            if (H >= 24) sensor(ctx, 5, H / 2, 4, copper ? "#f8ae42" : "#586b80");
+          }
         });
       }
     }

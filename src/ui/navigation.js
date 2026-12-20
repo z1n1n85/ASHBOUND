@@ -1,18 +1,20 @@
-import { sound, toggleSound } from "../engine/audio.js";
+import { sound } from "../engine/audio.js";
+import { contactKey } from "../game/contact.js";
+import { settingsKey } from "./settings.js";
 import { el } from "../engine/canvas.js";
 import { clamp } from "../engine/math.js";
 import { climbTap } from "../game/climbing.js";
 import { relayKey } from "../game/lift.js";
-import { play, respawn, start } from "../game/run.js";
+import { message, play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
-import { closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
+import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
 import { nearSite, visit } from "../game/travel.js";
 import { swapGun, takeLoot } from "../game/weapons.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
-import { soundState } from "../state/sound.js";
+
 import { worldState } from "../state/world.js";
 
 function fullscreen() {
@@ -34,7 +36,7 @@ function release() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 function menu(m) {
-  soundState.combatUntil = 0;
+  menuState.sliderDrag = null;
   menuState.mode = m;
   menuState.selection = 0;
   deviceState.keys.clear();
@@ -44,15 +46,17 @@ function menu(m) {
 function pause() {
   if (menuState.mode === "play") menu("pause");
 }
-function help() {
+function settings() {
   menuState.previous = menuState.mode;
-  menu("help");
+  menuState.returnSelection = opts().findIndex(([, action]) => action === settings);
+  menuState.settingsTab = 0;
+  menu("settings");
 }
 function opts() {
   if (menuState.mode === "cancelLoad")
     return [
       ["К ПОГРУЗКЕ", () => menu("bag")],
-      ["ВЫЙТИ В МЕНЮ", () => menu("menu")],
+      ["ОТКАЗАТЬСЯ ОТ ЗАКАЗА", declineOrder],
     ];
   if (menuState.mode === "menu")
     return [
@@ -64,22 +68,12 @@ function opts() {
           menu("intro");
         },
       ],
-      ["УПРАВЛЕНИЕ", help],
-      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+      ["НАСТРОЙКИ", settings],
     ];
   if (menuState.mode === "pause")
     return [
       ["ПРОДОЛЖИТЬ", play],
-      [
-        "РЮКЗАК",
-        () => {
-          play();
-          act("bag");
-        },
-      ],
-      ["КАРТА", openMap],
-      ["УПРАВЛЕНИЕ", help],
-      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+      ["НАСТРОЙКИ", settings],
       ["ЗАВЕРШИТЬ РЕЙС", () => menu("confirm")],
     ];
   if (menuState.mode === "confirm")
@@ -115,6 +109,7 @@ function act(k) {
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
   let dx = +(k === "right") - (k === "left"),
     dy = +(k === "down") - (k === "up");
+  if (menuState.mode === "contact") return contactKey(k, dx || dy);
   if (menuState.mode === "shop") {
     shopKey(k, dx, dy);
     return;
@@ -136,7 +131,7 @@ function act(k) {
       bagState.hand = null;
       menu("bag");
     }
-    if (k === "map") openMap();
+    if (k === "map" && !openMap()) message("КАРТА У СИНЕГО ЭКРАНА В УГЛУ УБЕЖИЩА");
     if (k === "pause" || (k === "back" && !deviceState.usingPad)) pause();
     if (k === "swap" || k === "gunNext" || k === "gunPrev") swapGun(k === "gunPrev" ? -1 : 1);
     if (k === "yes" || k === "use") {
@@ -144,6 +139,7 @@ function act(k) {
     }
     if (k === "trade" && atWarden()) shopOpen();
     if (k === "extra") {
+      if (deviceState.usingPad && openMap()) return;
       if (atWarden() && deviceState.usingPad) shopOpen();
       else if (nearSite() === worldState.gear) visit();
       else takeLoot();
@@ -153,10 +149,6 @@ function act(k) {
   if (menuState.mode === "bag") {
     if (k === "back") {
       endBag(true);
-      return;
-    }
-    if (k === "map") {
-      openMap();
       return;
     }
     if (k === "yes" || k === "use" || (bagState.hand && k === "go")) {
@@ -180,17 +172,16 @@ function act(k) {
         }
         bagState.hand.x = clamp(x, 0, 7 - bagState.hand.w);
         bagState.hand.y = clamp(bagState.hand.y + dy, 0, 5 - bagState.hand.h);
-      } else bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
+      } else if (bagState.items.length)
+        bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
     }
     if (!bagState.hand && (k === "bag" || k === "pause" || k === "go")) endBag();
     return;
   }
-  if (menuState.mode === "help") {
-    if (["yes", "back", "pause", "go"].includes(k)) menu(menuState.previous);
-    return;
-  }
+  if (menuState.mode === "settings") return settingsKey(k, dx, dy);
   if (menuState.mode === "map") {
-    if (["yes", "map", "back", "pause", "go"].includes(k)) closeMap();
+    if (["yes", "map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
+      closeMap();
     if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
     return;
   }

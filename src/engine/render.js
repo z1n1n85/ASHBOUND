@@ -1,7 +1,9 @@
 import { wardenFrame } from "../art/warden.js";
+import { terminalFrame } from "../art/terminals.js";
 import { beings } from "../art/load.js";
 import { guns } from "../art/weapons.js";
-import { F, H, W, buf, frame, v, view, zBuf } from "../art/world.js";
+import { H, W, buf, frame, v, view, zBuf } from "../art/world.js";
+import { focalLength } from "../state/view.js";
 import { species } from "../data/enemies.js";
 import { gunCol } from "../data/weapons.js";
 import { g } from "./canvas.js";
@@ -18,7 +20,7 @@ import { sceneState } from "../state/scene.js";
 import { transitState } from "../state/transit.js";
 import { worldState } from "../state/world.js";
 
-function surfaces(dx, dy, eye, hor) {
+function surfaces(dx, dy, eye, hor, F) {
   function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
     let poly = [],
       a;
@@ -211,7 +213,33 @@ function surfaces(dx, dy, eye, hor) {
   }
 }
 
+// Wind pushes along world X. Viewed head-on, the ash fans out from the horizon.
+function windStreaks(dx, dy, hor) {
+  const t = playState.gameTime,
+    drift = worldState.windHere;
+  const gust = 0.8 + 0.2 * sin(t * 4);
+  const distance = drift * (t * 270 - 17 * cos(t * 4));
+  for (let i = 0; i < 96; i++) {
+    const near = i % 3 === 0,
+      speed = 0.73 + (i % 13) * 0.064;
+    const phase = ((((i * 97 + distance * speed) % (W + 160)) + (W + 160)) % (W + 160)) - 80;
+    const across = phase - W / 2,
+      depth = 1 + (dx * across) / W;
+    const x = W / 2 + (dx * (((i * 151) % W) - W / 2) - dy * across) / depth;
+    const y = hor + (((i * 71) % H) - hor + sin(i * 17 + t * 4) * 6) / depth;
+    if (y < 0 || y >= H || x < -64 || x > W + 64 || (abs(y - hor) < 28 && abs(x - W / 2) < 82)) continue;
+    const length = ((near ? 48 : 25) * speed * gust * min(1, (W / 2 + 80 - abs(across)) / 55)) / depth;
+    const vx = drift * (-dy - (dx * (x - W / 2)) / W),
+      vy = (-drift * dx * (y - hor)) / W;
+    const tail = i % 4 ? "#b6d6ef60" : "#f2cd9266";
+    path([x - vx * length, y - vy * length, x, y], tail, v, near ? 2 : 1);
+    path([x - vx * length * 0.4, y - vy * length * 0.4, x, y], near ? "#e1f4ffae" : "#d4ebff7a", v, 1);
+    if (near) rect(x, y, 2, 2, i % 4 ? "#eee6d2" : "#f8ae42", v);
+  }
+}
+
 function renderWorld() {
+  const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
     eye = 0.51 + (playState.player.z || 0) - 0.32 * down,
     ride = menuState.mode === "transit" && min(transitState.transitTo, transitState.transitFrom) === 0;
@@ -320,7 +348,7 @@ function renderWorld() {
       buf[x + y * W] = tint(f, lit ? 1.17 : light * (l > 59 ? 0.79 : 1), hz);
     }
   }
-  surfaces(dx, dy, eye, hor);
+  surfaces(dx, dy, eye, hor, F);
   v.putImageData(frame, 0, 0);
   v.imageSmoothingEnabled = false;
   let all = [];
@@ -341,7 +369,8 @@ function renderWorld() {
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
       (o.kind === "flora" && d < 0.48) ||
-      (["terminal", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
+      (o.kind === "monument" && d < 0.55) ||
+      (["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
       continue;
     let scale = F / d,
@@ -356,23 +385,30 @@ function renderWorld() {
     }
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
-      terminal = ["terminal", "gear", "cliff", "lift"].includes(o.kind),
-      a = enemy
-        ? beings[
-            o.id * 2 +
-              (o.attack > 0 || o.hurt > 0
-                ? 1
-                : (o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2))) && o.id < 3
-                  ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
-                  : 0)
-          ]
-        : o.art;
+      terminal = ["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind),
+      a = o.boss
+        ? o.frames[o.attack > 0 ? 1 : 0]
+        : enemy && o.frames
+          ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]
+          : enemy
+            ? beings[
+                o.id * 2 +
+                  (o.attack > 0 || o.hurt > 0
+                    ? 1
+                    : (o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2))) && o.id < 3
+                      ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
+                      : 0)
+              ]
+            : o.frames
+              ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
+              : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
+    const hover = o.boss?.z === 2 ? 0.1 + 0.055 * sin(playState.gameTime * 2.4) : 0;
     let h = max(1, round(scale * o.size)),
       w = round((h * a.width) / a.height),
       left = x - (w >> 1),
-      y = round(base - h - (ball ? 0.39 : 0) * scale);
+      y = round(base - h - (ball ? 0.39 : hover) * scale);
     if (left >= W || left + w < 0) continue;
     let l = max(0, left),
       r = min(W, left + w);
@@ -423,8 +459,13 @@ function renderWorld() {
       rect(x - h * 0.75, y - h * 0.25, 1.5 * h, 1.5 * h, glow, v);
     }
     if (o.hurt > 0.09) v.filter = "brightness(1.58) sepia(0.28)";
-    v.globalAlpha = max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
-    const image = o.kind === "warden" ? wardenFrame(o, playState.player, playState.gameTime) : a;
+    v.globalAlpha = o.boss ? 1 : max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
+    const image =
+      o.kind === "warden"
+        ? wardenFrame(o, playState.player, playState.gameTime)
+        : o.kind === "terminal" && d < 5
+          ? terminalFrame(o, playState.gameTime)
+          : a;
     v.drawImage(image, left, y, w, h);
     v.globalAlpha = 1;
     v.filter = "none";
@@ -467,7 +508,7 @@ function renderWorld() {
         }
       }
     }
-    if (enemy && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
+    if (enemy && !o.boss && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
       let top = max(18, y - 5),
         width = min(w * 0.76, 64);
       rect(x - width / 2, top, width, 4, ink, v);
@@ -493,19 +534,7 @@ function renderWorld() {
         v,
       );
     }
-  if (worldState.windHere) {
-    for (let i = 0; i < 44; i++) {
-      let x = ((i * 37 + playState.gameTime * (225 + i * 3)) % (W + 48)) - 24;
-      rect(
-        worldState.windHere > 0 ? x : W - x,
-        (i * 73 + 6 * sin(playState.gameTime * 6 + i)) % H,
-        9 + (i % 20),
-        1,
-        i % 2 ? "#fff4c64d" : "#fff4c62f",
-        v,
-      );
-    }
-  }
+  if (worldState.windHere) windStreaks(dx, dy, hor);
   let x = round(W / 2 + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
     y = round(
       H -
@@ -528,19 +557,15 @@ function renderWorld() {
           h = r * (1 - 0.27 * j) * (k % 2 ? 0.42 : 0.7 + Math.random() * 0.6);
         pts.push(round(x + cos(a) * h), round(yy + sin(a) * h));
       }
-      path(
-        pts,
-        [gunCol[playState.player.gun], playState.player.gun === 3 ? "#eba9ff" : milk, "#ffffd4"][j],
-        v,
-      );
+      path(pts, [gunCol[playState.player.gun], milk, "#ffffd4"][j], v);
     }
   }
-  if (playState.player.gun === 4) {
+  if (playState.player.gun === 3) {
     x -= round(112 * sin(sceneState.kick * PI));
     y -= round(21 * sin(sceneState.kick * PI));
   }
   if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, hor], gunCol[2], v, 3);
-  if (playState.player.gun < 5)
+  if (playState.player.gun < 4)
     v.drawImage(
       guns[playState.player.gun],
       round(x - (guns[playState.player.gun].width / 2) * zoom),

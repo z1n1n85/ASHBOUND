@@ -1,3 +1,4 @@
+import { leaveRemains } from "./remains.js";
 import { payment, credits } from "./payment.js";
 import { stationArt } from "../art/metal.js";
 import { heavens, worldArt } from "../art/world.js";
@@ -6,11 +7,11 @@ import { chime } from "../engine/audio.js";
 import { cell } from "../engine/grid.js";
 import { max, min, round } from "../engine/math.js";
 import { reseed } from "../engine/random.js";
-import { order } from "./inventory.js";
+import { contact } from "./contact.js";
 import { makeLayers, setLevel } from "./layers.js";
 import { saveBest } from "./profile.js";
 import { makeRelay } from "./relay.js";
-import { ammoItem, normalizeGun } from "./trade.js";
+import { ammoItem, equipment, normalizeGun } from "./trade.js";
 import { weigh } from "./transfer.js";
 import { facingExit } from "./travel.js";
 import { bagState } from "../state/bag.js";
@@ -20,13 +21,17 @@ import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
-import { menu, release } from "../ui/navigation.js";
+import { menu } from "../ui/navigation.js";
 
 function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
   playState.run = {
     seed,
     delivered: 0,
+    accepted: 0,
+    declined: 0,
+    checkpoint: 0,
+    served: new Set([0]),
     quality: 0,
     kills: 0,
     deaths: 0,
@@ -34,8 +39,12 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     heard: [false, false, false],
     relay: makeRelay(seed),
   };
-  playState.leg = 0;
-  bagState.items = [];
+  bagState.beforeOrder = bagState.receiver = null;
+  bagState.items = [
+    { ...equipment(0), x: 2, y: 4, right: false },
+    { ...equipment(3), x: 0, y: 4, right: false },
+    { ...equipment(4), x: 6, y: 4, right: false },
+  ];
   tradeState.purchase = null;
   reseed(seed);
   for (let z = 0; z < 3; z++) {
@@ -44,21 +53,23 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   }
   stationArt();
   makeLayers();
-  let o = worldState.stops[0];
+  const o = worldState.stops[0],
+    angle = facingExit(o);
+  // Start across the room, facing the order terminal and the exit.
+  const dx = Math.cos(angle),
+    dy = Math.sin(angle);
   playState.player = {
-    x: o.x,
-    y: o.y,
-    angle: 0,
+    x: o.x - 2 * dx - 0.85 * dy,
+    y: o.y - 2 * dy + 0.85 * dx,
+    angle,
     hp: 100,
     armor: 25,
     stamina: 100,
     stability: 100,
-    ammo: [18, 0, 0, 0],
+    ammo: [18, 0, 0],
     gun: 0,
     cd: 0,
-    inv: 0,
   };
-  playState.player.angle = facingExit(playState.player);
   sceneState.kick =
     playState.aim =
     playState.walk =
@@ -68,7 +79,11 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     sceneState.shake =
       0;
   playState.exhausted = false;
-  order();
+  bagState.focus = 0;
+  bagState.hand = bagState.drag = null;
+  bagState.dropping = bagState.loadout = false;
+  weigh();
+  play();
 }
 function message(s, time = 2) {
   menuState.alert = s;
@@ -93,7 +108,8 @@ function condition(a) {
 function finishDelivery() {
   bagState.dropping = false;
   play();
-  let a = bagState.items.filter((i) => i.to === playState.leg + 1);
+  const station = worldState.stops[bagState.receiver];
+  const a = bagState.items.filter((i) => i.to === station.id);
   const delta = payment(a, playState.run.coins);
   playState.run.coins += delta;
   playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
@@ -102,33 +118,27 @@ function finishDelivery() {
     playState.run.quality += q.hp;
   }
   bagState.items = bagState.items.filter((i) => !a.includes(i));
-  weigh();
-  playState.leg++;
+  playState.run.served.add(station.id);
+  playState.run.checkpoint = station.id;
+  bagState.receiver = null;
   chime();
   bagState.focus = 0;
   playState.player.stability = 100;
   let ratio = condition(a);
-  playState.player.hp = min(100, playState.player.hp + round(22 * ratio));
-  playState.player.armor = min(75, playState.player.armor + round(12 * ratio));
   playState.player.ammo = playState.player.ammo.map((n, j) =>
-    ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3, 2][j] * ratio)) : 0,
+    ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3][j] * ratio)) : 0,
   );
-  if (playState.leg === 4) {
-    menu("done");
-    saveBest();
-    return;
-  }
-  if (playState.leg === 2) {
-    order();
-    message(playState.run.receipt, 5);
-    release();
-    return;
-  }
-  message("ДОСТАВКА   " + playState.run.receipt, 4);
+  weigh();
+  contact(station, a);
+  if (playState.run.contact.completed) saveBest();
 }
 function respawn() {
   playState.run.deaths++;
-  let s = worldState.stops[playState.leg];
+  const cache = leaveRemains();
+  bagState.focus = 0;
+  playState.run.omen = null;
+  playState.run.shadow = playState.run.combatEnd = playState.run.noiseUntil = 0;
+  let s = worldState.stops[playState.run.checkpoint];
   setLevel(s.level);
   playState.player.x = s.x;
   playState.player.y = s.y;
@@ -136,14 +146,17 @@ function respawn() {
   playState.player.hp = 100;
   playState.player.stability = 100;
   playState.player.armor = 15;
-  playState.player.inv = 4;
   if (ammoItem(0)) playState.player.ammo[0] = max(6, playState.player.ammo[0]);
+  weigh();
   normalizeGun();
   sceneState.hitDirs = [];
   worldState.shots = [];
   sceneState.hitFX = 0;
   play();
-  message("СВЯЗЬ ВОССТАНОВЛЕНА");
+  message(
+    cache ? "УТРАЧЕНО   /   " + cache.name.toUpperCase() + "   /   × НА КАРТЕ" : "СВЯЗЬ ВОССТАНОВЛЕНА",
+    3.4,
+  );
 }
 
 export { condition, finishDelivery, message, play, respawn, start };

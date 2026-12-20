@@ -5,33 +5,6 @@ import { rng } from "../engine/random.js";
 import { seal } from "../ui/frames.js";
 
 const lootArt = [];
-const beacons = [gold, ice, "#738189"].map((t, i) =>
-  art(64, 82, (b, p, k, m, c) => {
-    k(2, 72, 60, 10, steel);
-    k(8, 12, 48, 64, "#403e3b");
-    k(11, 20, 42, 34, black);
-    k(16, 25, 32, 24, t);
-    b(18, 27, 27, 18, "#132023");
-    b(20, 43, 22, 1, t);
-    k(12, 50, 40, 8, steel);
-    for (let j = 0; j < 7; j++) b(15 + j * 5, 52, 3, 2, t);
-    for (let j = 0; j < 3; j++) b(18, 60 + j * 4, 28, 2, black);
-    m(() => {
-      k(5, 15, 7, 56, dust);
-      b(7, 22, 2, 36, t);
-      k(11, 6, 7, 16, steel);
-      b(13, 5, 3, 8, t);
-      b(15, 16, 17, 2, t);
-    });
-    if (i === 0) {
-      b(27, 30, 10, 10, t);
-      b(31, 30, 2, 5, black);
-    } else if (i === 1) {
-      b(30, 29, 4, 7, t);
-      p([24, 34, 40, 34, 32, 41], t);
-    } else b(26, 34, 12, 2, t);
-  }),
-);
 const orb = art(32, 32, (b, p, k, m, c) => {
   for (let i = 15; i > 0; i--) {
     c.fillStyle = i > 10 ? "#dc2d0f" : i > 6 ? "#ff921f" : "#fffdb0";
@@ -122,4 +95,4 @@ const gateArt = ["gear", "cliff", "lift"].map((type, id) =>
   ),
 );
 
-export { beacons, blooms, gateArt, lootArt, orb };
+export { blooms, gateArt, lootArt, orb };

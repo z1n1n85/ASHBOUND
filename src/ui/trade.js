@@ -1,3 +1,4 @@
+import { tokens } from "../art/sovereigns.js";
 import { portraits } from "../art/knights.js";
 import { arms, cartridges } from "../art/weapons.js";
 import { wardens } from "../data/merchants.js";
@@ -10,6 +11,7 @@ import { play } from "../game/run.js";
 import { offer, shopKey, transact } from "../game/trade.js";
 import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
+import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
@@ -17,6 +19,7 @@ import { inscription } from "./frames.js";
 import { hot, keyName, simpleBtn } from "./widgets.js";
 
 function iconFor(q) {
+  if (q.equip === "relic") return tokens[q.relic];
   return q.equip === "ammo" ? cartridges[q.slot] : arms[q.slot];
 }
 function equipBox(i, x, y, w, h) {
@@ -30,7 +33,10 @@ function equipBox(i, x, y, w, h) {
   let narrow = w < 100;
   g.save();
   g.imageSmoothingEnabled = false;
-  if (narrow && !ammo) {
+  if (i.equip === "relic") {
+    g.drawImage(img, x + 10, y + 9, 52, 52);
+    g.restore();
+  } else if (narrow && !ammo) {
     g.translate(x + w / 2, y + h / 2);
     g.rotate(-PI / 2);
     g.drawImage(img, -49, -20, 98, 40);
@@ -95,8 +101,8 @@ function shopScreen() {
     simpleBtn(520, 615, 712, keyName("ENTER", "A") + "   К ТОВАРАМ", () => shopKey("yes"), true);
     return;
   }
-  let title = menuState.alertTime > 0 ? menuState.alert : "СНАРЯЖЕНИЕ";
-  label(title, 521, 193, 17, menuState.alertTime > 0 ? gold : grey);
+  if (menuState.alertTime > 0) holo(menuState.alert, 827, 193, 610, 30, 17, gold);
+  else label("СНАРЯЖЕНИЕ", 521, 193, 17, grey);
   label("ЦЕНА", 1210, 193, 16, grey, "right");
   for (let j = 0; j < 3; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);
