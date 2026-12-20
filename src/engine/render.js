@@ -1,6 +1,5 @@
 import { wardenFrame } from "../art/warden.js";
-import { portrait } from "../art/keepers.js";
-import { keepers } from "../data/keepers.js";
+import { terminalFrame } from "../art/terminals.js";
 import { beings } from "../art/load.js";
 import { guns } from "../art/weapons.js";
 import { H, W, buf, frame, v, view, zBuf } from "../art/world.js";
@@ -453,19 +452,13 @@ function renderWorld() {
     }
     if (o.hurt > 0.09) v.filter = "brightness(1.58) sepia(0.28)";
     v.globalAlpha = max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
-    const image = o.kind === "warden" ? wardenFrame(o, playState.player, playState.gameTime) : a;
+    const image =
+      o.kind === "warden"
+        ? wardenFrame(o, playState.player, playState.gameTime)
+        : o.kind === "terminal" && d < 5
+          ? terminalFrame(o, playState.gameTime)
+          : a;
     v.drawImage(image, left, y, w, h);
-    if (o.kind === "terminal" && d < 5) {
-      const face = keepers[o.name].face;
-      const size = round(h * 0.34);
-      v.drawImage(
-        portrait(face, Math.floor(playState.gameTime * 8) / 8 + 4),
-        x - (size >> 1),
-        y + round(h * 0.25),
-        size,
-        size,
-      );
-    }
     v.globalAlpha = 1;
     v.filter = "none";
     if (enemy && o.id === 1) {

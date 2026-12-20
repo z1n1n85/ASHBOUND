@@ -1,5 +1,6 @@
 import { knightIcons } from "../art/knights.js";
-import { beacons, gateArt } from "../art/objects.js";
+import { housing } from "../art/terminals.js";
+import { gateArt } from "../art/objects.js";
 import { consoleArt } from "../art/travel.js";
 import { heavens, themes } from "../art/world.js";
 import { clients } from "../data/freight.js";
@@ -50,8 +51,8 @@ function makeLayers() {
     name: names[i],
     level: [1, 1, 2, 1, 0][i],
     kind: "terminal",
-    size: 0.96,
-    art: beacons[1],
+    size: 1.09,
+    art: housing(),
     mapId: ids[i],
   }));
   let distant = (blocked, end) =>

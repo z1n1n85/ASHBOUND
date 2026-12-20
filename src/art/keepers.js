@@ -25,6 +25,8 @@ const profiles = [
 ];
 const screen = canvas(96, 112),
   c = screen.getContext("2d", { willReadFrequently: true });
+const small = canvas(42, 50),
+  signal = small.getContext("2d", { willReadFrequently: true });
 const dither = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let frameKey;
 function tone(value) {
@@ -59,7 +61,7 @@ function lens(x, y, r) {
     oval(x, y, r * scale, r * scale, color);
   oval(x - 2, y - 2, 1, 1, 250);
 }
-function face(id, blink, gaze, speech, emotion) {
+function face(id, blink, gaze, speech, emotion, miniature) {
   const [jaw, space, tilt, long, curve, hood, mod] = profiles[id];
   c.fillStyle = "black";
   c.fillRect(0, 0, 96, 112);
@@ -135,10 +137,10 @@ function face(id, blink, gaze, speech, emotion) {
   shape("M-3 4 L0 6 L3 4 L2 11 L-2 11Z", 0);
   c.restore();
   const lip = curve + emotion * 3,
-    width = 14 + (id % 5) * 2;
+    lipWidth = 14 + (id % 5) * 2;
   c.save();
   c.translate(48, 75 + long * 0.55);
-  c.scale(width / 19, 1);
+  c.scale(lipWidth / 19, 1);
   oval(0, 9 + speech, 14, 3, 32);
   shape("M-20 1 Q-7 -8 0 -4 Q8 -7 20 1 L0 5Z", 114);
   shape("M-19 " + -lip + " Q0 -3 19 " + -lip + " Q0 " + (7 + speech * 2) + " -19 " + -lip, 0);
@@ -218,27 +220,31 @@ function face(id, blink, gaze, speech, emotion) {
   if (id === 12 || id === 6) shape("M12 31 L29 33 L48 57 L18 44Z", 0);
   if (id === 11 || id === 17)
     for (let i = -2; i <= 2; i++) shape("M" + (48 + i * 4) + " 88 l-1 14", 0, 2);
-  const image = c.getImageData(0, 0, 96, 112),
+  // Reduce the grayscale image first. Resizing an already dithered face erases the shadows.
+  const target = miniature ? signal : c;
+  const { width, height } = target.canvas;
+  if (miniature) signal.drawImage(screen, 0, 0, width, height);
+  const image = target.getImageData(0, 0, width, height),
     data = image.data;
   for (let i = 0; i < data.length; i += 4) {
-    const x = (i / 4) % 96,
-      y = Math.floor(i / 384);
+    const x = (i / 4) % width,
+      y = Math.floor(i / (4 * width));
     const v = data[i] > 9 + 15 * dither[(y % 4) * 4 + (x % 4)];
     data[i] = v ? 238 : 10;
     data[i + 1] = v ? 230 : 11;
     data[i + 2] = v ? 210 : 16;
   }
-  c.putImageData(image, 0, 0);
+  target.putImageData(image, 0, 0);
 }
-export function portrait(id, time, emotion = 0) {
+export function portrait(id, time, emotion = 0, miniature = false) {
   const cycle = (time + id * 0.43) % (3.6 + (id % 4) * 0.25);
   const blink = cycle < 0.23 ? Math.sin((cycle * Math.PI) / 0.23) : 0;
   const gaze = [0, 0, 2, 2, 0, -2, 0][Math.floor(time * 1.6 + id) % 7];
   const speech = time < 3.6 ? [0, 2, 4, 1, 0, 3, 0, 1, 3, 2, 0][Math.floor(time * 9) % 11] : 0;
-  const key = [id, blink, gaze, speech, emotion].join("/");
+  const key = [id, blink, gaze, speech, emotion, miniature].join("/");
   if (frameKey !== key) {
-    face(id, blink, gaze, speech, emotion);
+    face(id, blink, gaze, speech, emotion, miniature);
     frameKey = key;
   }
-  return screen;
+  return miniature ? small : screen;
 }
