@@ -2,14 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enemyDamage, species, weaponDamage } from "../src/data/enemies.js";
 
-test("Melee and projectile damage double after rounding, including bosses", () => {
+test("All enemy and boss hits deal 75% of their previous damage in every zone", () => {
   for (const type of [...species, { damage: 29 }, { damage: 25 }, { damage: 17 }]) {
     for (const tier of [1, 2, 3]) {
-      assert.equal(
-        enemyDamage(type, tier, false),
-        2 * Math.round(type.damage * (tier === 3 ? 1.32 : 1)),
-      );
-      assert.equal(enemyDamage(type, tier, true), 2 * Math.round(type.damage * (tier === 3 ? 1.18 : 1)));
+      const previousMelee = 2 * Math.round(type.damage * (tier === 3 ? 1.32 : 1));
+      const previousShot = 2 * Math.round(type.damage * (tier === 3 ? 1.18 : 1));
+      assert.equal(enemyDamage(type, tier, false), previousMelee * 0.75);
+      assert.equal(enemyDamage(type, tier, true), previousShot * 0.75);
     }
   }
 });
