@@ -3,15 +3,15 @@ import { grad, rect, path, white, gold, red, ink, ice, milk, grey } from "../eng
 import { label } from "../engine/font.js";
 import { rng } from "../engine/random.js";
 import { sound, hiss } from "../engine/audio.js";
-import { beings, cargoArt } from "../art/load.js";
+import { beings } from "../art/load.js";
 import { menuState } from "../state/menu.js";
 import { act } from "./navigation.js";
 import { hot, keyName } from "./widgets.js";
 
 const captions = [
-  "Над заставой погасла последняя звезда.",
-  "Под чёрным солнцем появились монстры.",
-  "На печати отправителя стояло твоё имя.",
+  ["Над заставой погасла последняя звезда."],
+  ["Под чёрным солнцем появились монстры."],
+  ["Связанный пеплом сможет поддерживать", "старый уклад для жителей королевства."],
 ];
 const film = canvas(320, 132),
   ctx = film.getContext("2d");
@@ -133,41 +133,153 @@ function blackSun(t) {
   }
   for (let x = 0; x < 320; x += 3) box(x, 130 - r() * 5, 4, 8, ink);
 }
-function imprint(t) {
-  box(0, 0, 320, 132, grad(ctx, 0, 132, ["#0a0b10", "#28414a", "#0a0b10"]));
-  for (let i = 0; i < 320; i += 8) box(i, 0, 1, 132, "#12151d88");
-  for (let i = 0; i < 132; i += 8) box(0, i, 320, 1, "#12151d88");
-  for (let x of [18, 297])
-    for (let i = 0; i < 21; i++) box(x, 6 + i * 6, 5, 3, i < t * 5 ? ice : "#364257");
-  for (let x of [39, 244])
-    for (let j = 0; j < 7; j++)
-      box(x, 53 + j * 4, 12 + round(sin(j * 2 + t * 3) * 7) + 11, 1, j === 3 ? ice : "#3f7584");
-  disc(160, 66, 62, ink);
+function courier(t) {
+  // A rear three-quarter view. The seal on the load catches the light from the keep.
+  ctx.save();
+  ctx.translate(round(12 - t * 1.7), round(sin(t * 1.55)));
+  const dark = "#1e1f29",
+    steel = "#354256",
+    edge = "#586b80",
+    rust = "#742f29";
+  // Helmet, breathing tube and amber slit.
+  shape([51, 58, 50, 37, 56, 25, 66, 21, 80, 22, 89, 27, 93, 37, 93, 47, 89, 57, 79, 63], ink);
+  shape([53, 38, 57, 27, 66, 23, 80, 24, 88, 28, 92, 37, 76, 33, 66, 37], steel);
+  shape([55, 35, 58, 28, 68, 24, 75, 24, 65, 28, 62, 34], edge);
+  shape([58, 30, 66, 23, 80, 23, 88, 27, 92, 36, 87, 29, 80, 25, 65, 25], milk);
+  shape([53, 37, 65, 35, 71, 31, 86, 33, 93, 37, 74, 37, 68, 41, 53, 43], dark);
+  box(82, 39, 11, 1, gold);
+  box(88, 39, 4, 1, milk);
+  shape([76, 42, 93, 42, 92, 49, 87, 56, 81, 54], steel);
+  shape([93, 42, 96, 44, 91, 55, 86, 57, 90, 51], edge);
+  for (let i = 0; i < 3; i++) box(83 + i * 3, 45 + i, 1, 4, ink);
+  disc(68, 44, 7, ink);
+  disc(68, 44, 5, steel);
+  disc(68, 44, 3, dark);
+  box(66, 43, 4, 1, ice);
+  for (let i = 0; i < 13; i++) {
+    let x = round(65 - i * 1.35),
+      y = round(46 + i * 0.8);
+    disc(x, y, 3, ink);
+    disc(x, y, 2, i % 2 ? edge : dark);
+  }
+  // Trailing scarf.
+  for (let x = -15; x < 64; x++) {
+    const y = round(59 + sin(x * 0.09 + t * 3) * 4 + (63 - x) * 0.12);
+    box(x, y, 1, 8 + round(2 * sin(x * 0.13 + t * 3)), rust);
+    box(x, y + 1, 1, 1, red);
+  }
+  shape([0, 139, 20, 86, 41, 69, 55, 55, 91, 57, 113, 74, 122, 102, 128, 139], ink);
+  shape([24, 129, 65, 87, 88, 70, 111, 76, 119, 94, 105, 98, 97, 128], dark);
+  shape([44, 57, 66, 54, 83, 56, 94, 53, 91, 65, 103, 71, 92, 82, 72, 72, 46, 74], rust);
+  shape([48, 57, 70, 57, 82, 59, 94, 54, 84, 62, 68, 61], red);
+  shape([71, 65, 85, 69, 94, 64, 88, 72, 99, 71, 92, 76], ink);
   for (let i = 0; i < 3; i++) {
-    const r = 57 - i * 8,
-      a = t * (i === 1 ? -0.61 : 0.28);
-    for (let k = 0; k < 160; k++) {
-      let u = (k * PI) / 80 + a;
-      box(160 + cos(u) * r, 66 + sin(u) * r, 2, k % 10 ? 1 : 3, i === 1 ? gold : ice);
-    }
-    for (let j = 0; j < 3; j++) {
-      let v = a + (j * PI * 2) / 3,
-        w = v + (PI * 2) / 3;
-      path(
-        [160 + r * cos(v), 66 + r * sin(v), 160 + r * cos(w), 66 + r * sin(w)],
-        i === 0 ? "#3f7584" : "#604f44",
-        ctx,
-        1,
-      );
+    const x = 88 + i * 3,
+      y = 79 + i * 14;
+    shape([x, y, x + 14, y - 6, x + 22, y - 1, x + 32, y + 13, x + 16, y + 11, x + 4, y + 17], ink);
+    shape([x + 3, y, x + 14, y - 5, x + 22, y, x + 29, y + 11, x + 17, y + 8, x + 4, y + 14], steel);
+    shape([x + 4, y, x + 15, y - 4, x + 21, y + 1, x + 13, y + 1, x + 6, y + 8], edge);
+    shape([x + 16, y - 5, x + 23, y, x + 30, y + 11, x + 21, y + 1], milk);
+    box(x + 15, y + 4, 2, 2, ink);
+  }
+  // Reinforced cargo stack and paired locking straps.
+  box(19, 54, 48, 15, ink);
+  box(22, 56, 42, 8, steel);
+  box(28, 57, 20, 5, dark);
+  box(51, 58, 7, 1, ice);
+  box(8, 66, 78, 69, ink);
+  box(11, 69, 59, 64, steel);
+  box(14, 72, 53, 54, dark);
+  box(16, 74, 49, 50, ink);
+  box(72, 69, 10, 57, dark);
+  for (let i = 0; i < 8; i++) box(73, 72 + i * 6, 7, 2, steel);
+  for (const x of [19, 56]) {
+    box(x, 68, 6, 64, "#584941");
+    box(x, 68, 1, 61, "#8d7158");
+    box(x - 1, 104, 8, 6, edge);
+    box(x + 1, 105, 4, 3, ink);
+  }
+  disc(40, 95, 13, rust);
+  disc(40, 95, 11, ink);
+  shape([40, 85, 47, 95, 40, 105, 33, 95], gold);
+  shape([40, 88, 45, 95, 40, 102, 35, 95], rust);
+  box(39, 92, 2, 6, gold);
+  ctx.restore();
+}
+
+function kingdom(t) {
+  const r = rng(43);
+  box(0, 0, 320, 132, grad(ctx, 0, 97, [ink, "#354256", "#8a969f", "#c9aa78"]));
+  for (let j = 0; j < 90; j++) box(r() * 320, r() * 55, 1, 1, r() < 0.25 ? milk : "#586b80");
+  for (let j = 0; j < 40; j++)
+    box(
+      ((r() * 400 + 400 - t * (2 + r() * 3)) % 400) - 80,
+      38 + r() * 41,
+      10 + r() * 49,
+      1,
+      "#35425655",
+    );
+  for (let z = 0; z < 2; z++) {
+    for (let x = 0; x < 320; x++) {
+      const a = x - z * t;
+      const y = 81 + z * 13 - Math.abs(sin(a / 18)) * 14 - Math.abs(sin((a + 83) / 7)) * 6 - r() * 3;
+      box(x, y, 1, 100, z ? "#354256" : "#586b80");
     }
   }
-  disc(160, 66, 31, ink);
-  ctx.drawImage(cargoArt[2], 135, 40, 50, 53);
-  const y = round((t * 42) % 132);
-  box(28, y, 264, 1, ice);
-  box(28, y - 4, 264, 4, "#78c2d124");
+  // The signal travels over the bridge, lighting the houses and finally the beacon.
+  ctx.save();
+  ctx.translate(round(4 - t), 0);
+  for (let i = 0; i < 17; i++) tower(142 + i * 12, round(88 + r() * 12), 5 + floor(r() * 3), "#354256");
+  for (const [x, y, w] of [
+    [210, 70, 7],
+    [227, 58, 9],
+    [264, 68, 7],
+    [246, 50, 9],
+    [234, 74, 7],
+    [256, 72, 7],
+  ])
+    tower(x, y, w, "#1e1f29", t > 3.1 ? gold : null);
+  for (let i = 0; i < 27; i++) {
+    const x = 156 + i * 6,
+      y = round(99 - 16 * sin(i * 0.12) + r() * 11);
+    const wall = i % 3 ? "#1e1f29" : "#382e30";
+    box(x, y, 9, 38, wall);
+    shape([x - 1, y, x + 4, y - 8, x + 10, y], wall);
+    const lit = t > 0.8 + i * 0.115;
+    for (let j = 0; j < 3; j++)
+      if (r() > 0.3 && lit) box(x + 2 + j * 2, y + 2, 1, 3, j % 2 ? gold : milk);
+  }
+  if (t > 3.15) {
+    const f = min(1, (t - 3.15) * 3);
+    box(246, 0, 1, 15, ice);
+    box(246 - 20 * f, 14, 40 * f, 1, ice);
+    disc(246, 14, 2, white);
+  }
+  box(0, 108, 320, 24, "#354256");
+  for (let j = 0; j < 95; j++) box(r() * 316, 109 + r() * 22, 2 + r() * 8, 1, "#586b80");
+  for (let i = 0; i < 6; i++) {
+    const x = 122 + i * 21;
+    box(x, 100, 21, 36, ink);
+    disc(x + 10, 118, 8, "#354256");
+    box(x + 2, 118, 17, 18, "#354256");
+    box(x, 95, 1, 5, ink);
+    box(x - 1, 94, 3, 2, t > i * 0.25 ? gold : ink);
+  }
+  ctx.restore();
+  shape([0, 108, 71, 89, 118, 106, 178, 132, 0, 132], ink);
+  shape([215, 132, 269, 107, 279, 97, 320, 93, 320, 132], ink);
+  tower(309, 68, 10, ink, t > 3.7 ? gold : null);
+  courier(t);
+  for (let i = 0; i < 62; i++)
+    box(
+      ((r() * 400 + 400 - t * (4 + r() * 8)) % 400) - 80,
+      132 - ((r() * 132 + t * 5) % 132),
+      1,
+      1,
+      i % 4 ? "#8a969f" : gold,
+    );
 }
-const scenes = [eclipse, blackSun, imprint];
+const scenes = [eclipse, blackSun, kingdom];
 export function intro() {
   const elapsed = menuState.introTime,
     shot = min(2, floor(elapsed / 5)),
@@ -194,7 +306,10 @@ export function intro() {
   g.globalAlpha = max(0, min(1, t * 3, (5 - t) * 3));
   g.drawImage(film, 0, 48, 1280, 528);
   for (let i = 48; i < 576; i += 4) rect(0, i, 1280, 1, "#0a0b1033");
-  label(captions[shot], 640, 624, 26, white, "center");
+  const lines = captions[shot];
+  lines.forEach((line, i) =>
+    label(line, 640, 624 + 36 * i - 18 * (lines.length - 1), 26, white, "center"),
+  );
   g.restore();
   label(keyName("ENTER", "A") + "   ПРОПУСТИТЬ", 1220, 680, 16, grey, "right");
   hot(0, 0, 1280, 720, () => act("yes"));
