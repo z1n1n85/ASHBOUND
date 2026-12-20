@@ -182,7 +182,7 @@ function mapScreen() {
   );
   if (lost.length)
     label("×  УТРАЧЕНО   " + lost.join("   /   "), 730, 604, 15, amber, "left", "", g, 485);
-  simpleBtn(723, 622, 500, keyName("M / ESC", "VIEW / B") + "  ВЕРНУТЬСЯ", closeMap, true);
+  simpleBtn(723, 622, 500, keyName("M / ESC", "X / B") + "  ВЕРНУТЬСЯ", closeMap, true);
 }
 
 export { mapScreen, sealOf };

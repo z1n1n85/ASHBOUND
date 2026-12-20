@@ -1,3 +1,4 @@
+import { withinReach } from "./shelter.js";
 import { contact, nearbyStation } from "./contact.js";
 import { sound } from "../engine/audio.js";
 import { clamp, floor, max, min } from "../engine/math.js";
@@ -164,21 +165,13 @@ function openTerminal() {
   return true;
 }
 function openMap() {
-  if (!["play", "contact"].includes(menuState.mode) || !nearbyStation()) {
-    if (menuState.mode === "play") message("КАРТА ДОСТУПНА У ТЕРМИНАЛА");
-    return;
-  }
-  menuState.fromMap = menuState.mode;
-  menuState.mapSelection = menuState.selection;
+  if (!withinReach("cartograph")) return false;
   menuState.mapLevel = worldState.level;
-  bagState.drag = null;
   menu("map");
+  return true;
 }
 function closeMap() {
-  if (menuState.fromMap === "contact") {
-    menu("contact");
-    menuState.selection = menuState.mapSelection;
-  } else play();
+  play();
 }
 
 export { closeMap, endBag, openMap, openTerminal, pickFromGrid, pointGrid, rotate, selectItem, weigh };

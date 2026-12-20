@@ -1,4 +1,3 @@
-import { openMap } from "../game/transfer.js";
 import { portrait } from "../art/keepers.js";
 import { floors } from "../data/zones.js";
 import { g } from "../engine/canvas.js";
@@ -37,8 +36,7 @@ export function contactScreen() {
   inscription(person.name.toUpperCase(), 294, 631, 24, white, "center");
   sealOf(station, 607, 81, 3);
   inscription(station.name.toUpperCase(), 647, 81, 31, white);
-  label(floors[station.level], 1035, 81, 16, amber, "right");
-  simpleBtn(1048, 57, 164, keyName("M", "VIEW") + "  КАРТА", openMap);
+  label(floors[station.level], 1207, 81, 18, amber, "right");
   rect(587, 119, 626, 2, "#8d7158");
   label("«" + line + "»", 586, 163, 22, milk, "left", "", g, 625);
   if (received.length) {

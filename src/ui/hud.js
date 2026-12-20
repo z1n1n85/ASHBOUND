@@ -25,6 +25,7 @@ import { holo } from "./hologram.js";
 
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
+import { withinReach } from "../game/shelter.js";
 import { nearbyStation } from "../game/contact.js";
 import { keepers } from "../data/keepers.js";
 import { visor } from "./visor.js";
@@ -91,7 +92,8 @@ function hud() {
       18,
     );
   }
-  if (dest) holo("[" + keyName("M", "VIEW") + "]  КАРТА", 640, 451, 256, 30, 16, ice);
+  if (withinReach("cartograph"))
+    holo("[" + keyName("M", "X") + "]  КАРТА ВЫСОТ", 640, 486, 370, 42, 20, ice);
   let prompt = dest
     ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
     : loc

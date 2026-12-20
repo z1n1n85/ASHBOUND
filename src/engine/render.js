@@ -370,7 +370,7 @@ function renderWorld() {
       (o.kind === "loot" && d < 0.57) ||
       (o.kind === "flora" && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
-      (["terminal", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
+      (["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
       continue;
     let scale = F / d,
@@ -385,7 +385,7 @@ function renderWorld() {
     }
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
-      terminal = ["terminal", "gear", "cliff", "lift"].includes(o.kind),
+      terminal = ["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind),
       a = o.boss
         ? o.frames[o.attack > 0 ? 1 : 0]
         : enemy && o.frames

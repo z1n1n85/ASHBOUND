@@ -5,7 +5,7 @@ import { el } from "../engine/canvas.js";
 import { clamp } from "../engine/math.js";
 import { climbTap } from "../game/climbing.js";
 import { relayKey } from "../game/lift.js";
-import { play, respawn, start } from "../game/run.js";
+import { message, play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
 import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
 import { nearSite, visit } from "../game/travel.js";
@@ -109,7 +109,7 @@ function act(k) {
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
   let dx = +(k === "right") - (k === "left"),
     dy = +(k === "down") - (k === "up");
-  if (menuState.mode === "contact") return k === "map" ? openMap() : contactKey(k, dx || dy);
+  if (menuState.mode === "contact") return contactKey(k, dx || dy);
   if (menuState.mode === "shop") {
     shopKey(k, dx, dy);
     return;
@@ -131,7 +131,7 @@ function act(k) {
       bagState.hand = null;
       menu("bag");
     }
-    if (k === "map") openMap();
+    if (k === "map" && !openMap()) message("КАРТА У СИНЕГО ЭКРАНА В УГЛУ УБЕЖИЩА");
     if (k === "pause" || (k === "back" && !deviceState.usingPad)) pause();
     if (k === "swap" || k === "gunNext" || k === "gunPrev") swapGun(k === "gunPrev" ? -1 : 1);
     if (k === "yes" || k === "use") {
@@ -139,6 +139,7 @@ function act(k) {
     }
     if (k === "trade" && atWarden()) shopOpen();
     if (k === "extra") {
+      if (deviceState.usingPad && openMap()) return;
       if (atWarden() && deviceState.usingPad) shopOpen();
       else if (nearSite() === worldState.gear) visit();
       else takeLoot();
@@ -179,7 +180,8 @@ function act(k) {
   }
   if (menuState.mode === "settings") return settingsKey(k, dx, dy);
   if (menuState.mode === "map") {
-    if (["yes", "map", "back", "pause", "go"].includes(k)) closeMap();
+    if (["yes", "map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
+      closeMap();
     if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
     return;
   }

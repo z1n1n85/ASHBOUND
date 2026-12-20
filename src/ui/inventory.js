@@ -217,7 +217,7 @@ function bag() {
   if (!todo.length && !bagState.hand)
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
-      : "Карта и новые заказы доступны у терминала.";
+      : "Карта — у синего экрана в углу убежища. Заказы — у центрального терминала.";
   let prevPack = bagState.perks;
   if (bagState.hand) {
     const preview = bagState.items.slice();

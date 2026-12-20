@@ -1,3 +1,4 @@
+import { cartograph } from "../art/cartograph.js";
 import { knightIcons } from "../art/knights.js";
 import { housing } from "../art/terminals.js";
 import { gateArt } from "../art/objects.js";
@@ -91,6 +92,14 @@ function makeLayers() {
         let dir = room.doors[0]?.d || 1;
         let dx = dir % N,
           dy = Math.trunc(dir / N);
+        // Opposite the warden, clear of the centre station and all four doors.
+        worldState.objects.push({
+          kind: "cartograph",
+          x: room.x - 2 * dx + 2 * dy,
+          y: room.y - 2 * dy - 2 * dx,
+          frames: cartograph,
+          size: 0.8,
+        });
         worldState.objects.push({
           kind: "warden",
           figure: z,
