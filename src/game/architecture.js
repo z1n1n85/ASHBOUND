@@ -1,3 +1,4 @@
+import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
 import { connectRoads } from "./crossings.js";
 import { blooms } from "../art/objects.js";
@@ -172,6 +173,7 @@ function buildArchitecture(z, nodes, sites, roads) {
     if (worldState.enemies.length >= target) break;
     addEnemy(center(n), pick(population.reserve));
   }
+  appoint(z, B);
   let count = [8, 4, 3],
     used = [];
   for (let j = 0; j < 3; j++)

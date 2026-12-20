@@ -22,7 +22,7 @@ const targetName = (q) =>
         (tradeState.purchase?.q.equip === "ammo" && tradeState.purchase.q.slot === q.slot
           ? tradeState.purchase.amount
           : playState.player.ammo[q.slot])
-      : "ОРУЖИЕ";
+      : q.effect || "ОРУЖИЕ";
 function order(offer) {
   const id = playState.run.accepted + 1;
   bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));

@@ -386,18 +386,21 @@ function renderWorld() {
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
       terminal = ["terminal", "gear", "cliff", "lift"].includes(o.kind),
-      a = enemy
-        ? beings[
-            o.id * 2 +
-              (o.attack > 0 || o.hurt > 0
-                ? 1
-                : (o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2))) && o.id < 3
-                  ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
-                  : 0)
-          ]
-        : o.frames
-          ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
-          : o.art;
+      a =
+        enemy && o.frames
+          ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]
+          : enemy
+            ? beings[
+                o.id * 2 +
+                  (o.attack > 0 || o.hurt > 0
+                    ? 1
+                    : (o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2))) && o.id < 3
+                      ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
+                      : 0)
+              ]
+            : o.frames
+              ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
+              : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
     let h = max(1, round(scale * o.size)),
@@ -503,7 +506,7 @@ function renderWorld() {
         }
       }
     }
-    if (enemy && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
+    if (enemy && !o.boss && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
       let top = max(18, y - 5),
         width = min(w * 0.76, 64);
       rect(x - width / 2, top, width, 4, ink, v);

@@ -30,6 +30,8 @@ import { keepers } from "../data/keepers.js";
 import { visor } from "./visor.js";
 
 function hud() {
+  if (worldState.level === 2 && playState.run.shadow > playState.gameTime)
+    rect(0, 0, 1280, 720, "#150c24a5");
   const omen = playState.run.omen;
   if (omen) {
     if (omen === "eclipse") rect(0, 0, 1280, 720, "#150c24a0");

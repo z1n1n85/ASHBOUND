@@ -113,7 +113,7 @@ function settle(cancel) {
   else {
     playState.run.coins -= price;
     if (q.equip === "ammo") playState.player.ammo[q.slot] += amount;
-    else playState.player.gun = q.slot;
+    else if (q.equip === "gun") playState.player.gun = q.slot;
     if (loot) {
       let j = worldState.objects.indexOf(loot);
       if (j >= 0) worldState.objects.splice(j, 1);
@@ -125,7 +125,7 @@ function settle(cancel) {
   normalizeGun();
   if (loot) {
     play();
-    if (!cancel) message(q.name + "   +" + amount);
+    if (!cancel) message(q.name + (q.effect ? "   /   " + q.effect : amount ? "   +" + amount : ""));
   } else {
     shopOpen(tradeState.returnRow);
     if (!cancel) message(q.name + "   /   В РЮКЗАКЕ");

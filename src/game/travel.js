@@ -1,3 +1,5 @@
+import { distract } from "./sovereigns.js";
+import { beginPlacement } from "./trade.js";
 import { ri } from "../engine/random.js";
 import { supply } from "./weapons.js";
 import { floors } from "../data/zones.js";
@@ -28,7 +30,9 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["gear", "cliff", "lift", "cable"].includes(o.kind) || (o.kind === "monument" && !o.used)) &&
+        (["gear", "cliff", "lift", "cable", "relic"].includes(o.kind) ||
+          (o.kind === "monument" && !o.used)) &&
+        Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
         clear(playState.player, o) &&
         (o !== worldState.lift || worldState.arch.room[cell(playState.player)] === 2),
@@ -36,6 +40,7 @@ function nearSite() {
     .sort((a, b) => dist(playState.player, a) - dist(playState.player, b))[0];
 }
 function portalName(o) {
+  if (o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
   if (o.kind === "cable")
     return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
@@ -62,9 +67,11 @@ function visit() {
     else takeLoot();
     return;
   }
+  if (o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
   if (o.kind === "monument") {
     if (o.id === 1 && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
     o.used = true;
+    distract(o);
     if (o.id === 0) {
       message("НА КЛИНКЕ ВАШЕ ИМЯ. ПОД НИМ ЕЩЁ ОДНО.", 3.8);
       sound(72, 2, "triangle", 0.13, 110);
@@ -84,6 +91,7 @@ function visit() {
     return;
   }
   if (o.kind === "cable") {
+    if (distract(o) && !worldState.hasGear) return message("ЗВОН ТРОСА   /   ОН ИДЁТ НА ЗВУК");
     if (!worldState.hasGear) return message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
     Object.assign(playState.player, o.end, {
       z: 0,

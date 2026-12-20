@@ -1,3 +1,4 @@
+import { legacy } from "./sovereigns.js";
 import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
 import { lootArt } from "../art/objects.js";
@@ -122,7 +123,7 @@ function inSight() {
       d >= 0.12 &&
       d <= 22 &&
       (!best || d < best.depth) &&
-      abs(e.proj) < (e.id === 3 ? 0.61 : 0.37) + d * 0.034 &&
+      abs(e.proj) < (e.boss || e.id === 3 ? 0.61 : 0.37) + d * 0.034 &&
       clear(playState.player, e)
     )
       best = e;
@@ -153,6 +154,7 @@ function fireWeapon() {
   playState.player.cd = [0.68, 0.112, 0.82, 1.03, 0.43][a];
   if (!melee) {
     if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
+    playState.run.noiseUntil = playState.gameTime + 2.5;
     if (playState.player.ammo[a] === 0) weigh();
     if (soundState.audioCtx) {
       soundState.combatUntil = soundState.audioCtx.currentTime + 7;
@@ -185,7 +187,7 @@ function fireWeapon() {
     if (d < 5.5 && clear(playState.player, e)) e.active = 4;
     if (
       d < [10, 21, 32, 17, 1.85][a] &&
-      diff < atan2(e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.085, 0.73][a] &&
+      diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.085, 0.73][a] &&
       clear(playState.player, e)
     )
       candidates.push({ e, d, diff });
@@ -214,7 +216,7 @@ function fireWeapon() {
       continue;
     }
     let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 182 - d * 28, 76][a];
-    e.hp -= damage;
+    e.hp -= damage * (bagState.perks.relics.has(2) ? 1.25 : 1);
     e.hurt = 0.16;
     e.active = 9;
     sceneState.killMark = 0.17;
@@ -226,7 +228,10 @@ function fireWeapon() {
       playState.run.coinTime = playState.time + 1.4;
       sceneState.killMark = 0.28;
       if (melee) playState.player.hp = min(100, playState.player.hp + (bagState.perks.blood ? 14 : 6));
-      if (e.id === 3 || rand() < 0.08) supply(e, e.id === 3 ? 2 : ri(4) ? 0 : 1);
+      if (e.boss) {
+        legacy(e);
+        message(e.boss.name + "   /   " + e.boss.relic.toUpperCase(), 3);
+      } else if (e.id === 3 || rand() < 0.08) supply(e, e.id === 3 ? 2 : ri(4) ? 0 : 1);
       hiss(0.3, 0.08);
     }
   }

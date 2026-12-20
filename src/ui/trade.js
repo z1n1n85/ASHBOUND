@@ -1,3 +1,4 @@
+import { tokens } from "../art/sovereigns.js";
 import { portraits } from "../art/knights.js";
 import { arms, cartridges } from "../art/weapons.js";
 import { wardens } from "../data/merchants.js";
@@ -18,6 +19,7 @@ import { inscription } from "./frames.js";
 import { hot, keyName, simpleBtn } from "./widgets.js";
 
 function iconFor(q) {
+  if (q.equip === "relic") return tokens[q.relic];
   return q.equip === "ammo" ? cartridges[q.slot] : arms[q.slot];
 }
 function equipBox(i, x, y, w, h) {
@@ -31,7 +33,10 @@ function equipBox(i, x, y, w, h) {
   let narrow = w < 100;
   g.save();
   g.imageSmoothingEnabled = false;
-  if (narrow && !ammo) {
+  if (i.equip === "relic") {
+    g.drawImage(img, x + 10, y + 9, 52, 52);
+    g.restore();
+  } else if (narrow && !ammo) {
     g.translate(x + w / 2, y + h / 2);
     g.rotate(-PI / 2);
     g.drawImage(img, -49, -20, 98, 40);

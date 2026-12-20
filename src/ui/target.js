@@ -11,6 +11,25 @@ import { keyName } from "./widgets.js";
 function showWeakness() {
   let e = inSight();
   if (!e) return;
+  if (e.boss) {
+    projection(438, 66, 404, 76);
+    label(e.boss.name, 640, 86, 19, milk, "center");
+    rect(459, 101, 362, 7, ink);
+    rect(460, 102, 360 * clamp(e.hp / e.maxHp, 0, 1), 5, red);
+    label(
+      [
+        "ИДЁТ НА ЗВУК  /  ТРОС ОТВЛЕКАЕТ",
+        e.charge > playState.gameTime ? "РЫВОК   /   В СТОРОНУ" : "СЛУШАЙ ТОПОТ",
+        playState.run.shadow > playState.gameTime ? "ЗАЛП   /   В УКРЫТИЕ" : "ЗАСЛОНЯЕТ СОЛНЦЕ",
+      ][e.boss.z],
+      640,
+      125,
+      14,
+      gold,
+      "center",
+    );
+    return;
+  }
   let gun = requiredGun(e);
   if (gun < 0) return;
   let count = playState.player.ammo[gun],

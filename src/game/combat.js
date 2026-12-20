@@ -1,3 +1,4 @@
+import { behaviour } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
 import { species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
@@ -78,6 +79,7 @@ function damageCargo(v, crash = v >= 6) {
             ? 4
             : 11
         : Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
+      if (!q.equip && bagState.perks.relics.has(0)) loss = Math.ceil(loss * 0.5);
       const before = q.hp;
       q.hp = max(0, q.hp - loss);
       const notices = (playState.run.damageNotices ??= []);
@@ -150,7 +152,7 @@ function fight(dt) {
     e.active -= dt;
     e.attack = (e.attack || 0) - dt;
     let d = dist(playState.player, e),
-      type = species[e.id];
+      type = e.boss || species[e.id];
     if (!worldState.zone[cell(playState.player)]) {
       e.active = 0;
       e.saw = false;
@@ -158,11 +160,16 @@ function fight(dt) {
       patrol(e, dt);
       continue;
     }
+    const action = e.boss && behaviour(e, d, dt, d < 16 && clear(playState.player, e));
+    if (action === "wait") continue;
     if (d > 16) {
       e.saw = false;
       continue;
     }
-    let seen = d < (dark ? 14 : e.tier === 1 ? 7.2 : 10.8) && clear(playState.player, e);
+    let seen =
+      action !== "blind" &&
+      d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) &&
+      clear(playState.player, e);
     if (seen) {
       if (!e.saw) e.cd = max(e.cd, 0.6 + 0.08 * e.id);
       e.active = 6;
@@ -199,6 +206,15 @@ function fight(dt) {
           life: 3,
         });
         sound(420, 0.19, "sine", 0.06, 95);
+      }
+      if (e.boss?.z === 2 && ranged && d >= 1 && playState.run.shadow > playState.gameTime) {
+        const shot = worldState.shots.at(-1);
+        for (const offset of [-0.21, 0.21])
+          worldState.shots.push({
+            ...shot,
+            vx: cos(a + offset) * type.shot,
+            vy: sin(a + offset) * type.shot,
+          });
       }
       e.cd = type.period;
     }

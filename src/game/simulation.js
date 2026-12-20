@@ -93,7 +93,10 @@ function update(dt) {
     !playState.exhausted;
   playState.player.stamina = clamp(
     playState.player.stamina +
-      dt * (playState.sprint && playState.run.omen !== "grace" ? -12 - bagState.bagMass * 0.22 : 13),
+      dt *
+        (playState.sprint && !bagState.perks.relics.has(1) && playState.run.omen !== "grace"
+          ? -12 - bagState.bagMass * 0.22
+          : 13),
     0,
     100,
   );

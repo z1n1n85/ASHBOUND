@@ -20,7 +20,8 @@ export function sockets(q) {
   });
 }
 export function evaluatePack(pack, ammo = []) {
-  const safe = new Set(),
+  const relics = new Set(),
+    safe = new Set(),
     guns = new Set(),
     seams = [],
     open = new Map(),
@@ -30,6 +31,7 @@ export function evaluatePack(pack, ammo = []) {
     trinity = false;
   for (const q of pack) {
     if (q.right || !(q.hp > 0) || (q.equip === "ammo" && !ammo[q.slot])) continue;
+    if (q.equip === "relic") relics.add(q.relic);
     for (const port of sockets(q)) {
       const key = port.x + "," + port.y,
         other = open.get(key);
@@ -58,5 +60,5 @@ export function evaluatePack(pack, ammo = []) {
         }
     }
   }
-  return { safe, guns, seams, base, blood, trinity };
+  return { relics, safe, guns, seams, base, blood, trinity };
 }
