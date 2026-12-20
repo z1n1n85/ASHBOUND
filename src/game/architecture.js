@@ -1,4 +1,5 @@
 import { blooms } from "../art/objects.js";
+import { enemyPools } from "../data/enemies.js";
 import { D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, max } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
@@ -133,15 +134,13 @@ function buildArchitecture(z, nodes, sites, roads) {
   );
   let spawns = spots.filter((i) => B.spawnClear[i] && !B.deck[i]);
   let target = 46 + (z === 1 ? 0 : 8);
+  const population = enemyPools[z];
   // Establish the local populations before filling the wilderness.
   for (let tier of [3, 2, 1]) {
     let pool = spawns.filter((i) => worldState.zone[i] === tier);
-    let classes =
-      tier === 3
-        ? [3, 7, 6, 2, 5, 4, 0, 1]
-        : tier === 2
-          ? [2, 4, 5, 6, 0, 1, 7]
-          : [0, 4, 1, 5, 0, 1, 4, 6];
+    const classes = population.tiers[tier];
+    // The titan leads the dark zone once and is excluded from subsequent draws.
+    const repeats = tier === 3 ? classes.filter((id) => id !== 3) : classes;
     let quota = tier === 3 ? 13 : tier === 2 ? 10 : target - worldState.enemies.length,
       start = worldState.enemies.length;
     for (let i of pool) {
@@ -149,16 +148,16 @@ function buildArchitecture(z, nodes, sites, roads) {
       if (n >= quota) break;
       let q = center(i);
       if (worldState.enemies.some((e) => dist(e, q) < 2.05)) continue;
-      addEnemy(q, n < classes.length ? classes[n] : pick(classes.slice(tier === 3 ? 1 : 0)));
+      addEnemy(q, classes[n] ?? pick(repeats));
     }
   }
   for (let h of B.halls) {
     let q = center(cell(h) + h.U * 2 - h.V * 2);
-    if (B.spawnClear[cell(q)]) addEnemy({ ...q, z: RISE, sentry: true }, pick([1, 5]));
+    if (B.spawnClear[cell(q)]) addEnemy({ ...q, z: RISE, sentry: true }, pick(population.sentries));
   }
   for (let n of spawns) {
     if (worldState.enemies.length >= target) break;
-    addEnemy(center(n), pick([0, 1, 4, 5, 6]));
+    addEnemy(center(n), pick(population.reserve));
   }
   let count = [8, 4, 3],
     used = [];
