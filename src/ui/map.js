@@ -41,7 +41,6 @@ function floorImage(L) {
       let u = (i % N) * scale,
         v = floor(i / N) * scale;
       rect(u, v, scale, scale, tiles[L.zone[i]], c);
-      if (L.arch.trail[i] && !L.arch.room[i]) rect(u + 4, v + 4, 3, 3, "#aa967c", c);
       if (L.arch.deck[i]) rect(u + 1, v + 2, 9, 7, "#637287", c);
       if (L.arch.ramp[i]) {
         let h = L.arch.ramp[i];
@@ -83,19 +82,7 @@ function mapView(x, y, cellSize, small) {
   g.drawImage((L.plan ??= floorImage(L)), -ox * scale, -oy * scale, N * scale, N * scale);
   g.restore();
   // Only marker positions rotate. Seals, letters and the courier stay upright.
-  const cable = L.arch.cables;
-  if (cable.length && !small) {
-    g.save();
-    g.strokeStyle = ice;
-    g.lineWidth = 2;
-    g.setLineDash([6, 7]);
-    g.beginPath();
-    g.moveTo(screenX(cable[0]), screenY(cable[0]));
-    g.lineTo(screenX(cable[1]), screenY(cable[1]));
-    g.stroke();
-    g.restore();
-  }
-  for (const o of cable) {
+  for (const o of L.arch.cables) {
     const u = screenX(o),
       v = screenY(o);
     rect(u - 10, v - 10, 20, 20, ink);
@@ -141,7 +128,7 @@ function mapScreen() {
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
   mapView(48, 46, 627 / N, false);
-  label("Точки — обход. Т — трос с комплектом. Стрелки — пандус.", 48, 699, 16, grey);
+  label("Т — трос с альпкомплектом. Стрелки — пандус.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
   for (let i = 0; i < 3; i++) {
