@@ -3,6 +3,7 @@ import { damageNotices } from "./ui/damage.js";
 import { atlases, cover } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
 import { el, g } from "./engine/canvas.js";
+import { followHeading } from "./engine/compass.js";
 import { under } from "./engine/input.js";
 import { clamp, floor } from "./engine/math.js";
 import { indexed } from "./engine/palette.js";
@@ -12,6 +13,7 @@ import { bagState } from "./state/bag.js";
 import { deviceState } from "./state/device.js";
 import { menuState } from "./state/menu.js";
 import { playState } from "./state/play.js";
+import { sceneState } from "./state/scene.js";
 import { soundState } from "./state/sound.js";
 import { viewState } from "./state/view.js";
 import { tradeState } from "./state/trade.js";
@@ -33,6 +35,8 @@ function loop(now) {
   let dt = clamp((now - lastFrame) / 1000, 0, 0.065);
   lastFrame = now;
   update(dt);
+  if (menuState.mode === "play" || menuState.mode === "map")
+    sceneState.mapHeading = followHeading(sceneState.mapHeading, playState.player.angle, dt);
   let key =
     menuState.mode === "menu"
       ? [menuState.mode, menuState.selection, soundState.enabled, floor(playState.time * 16)].join("|")
@@ -48,6 +52,7 @@ function loop(now) {
               tradeState.discussion,
               playState.run?.coins,
               menuState.mapLevel,
+              menuState.mode === "map" ? sceneState.mapHeading : "",
               menuState.mode === "relay" ? playState.run.relay.turns : 0,
               deviceState.usingPad,
               soundState.enabled,

@@ -1,6 +1,7 @@
 import { themes } from "../art/world.js";
 import { floors, tiles, zoneCol, zones } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
+import { mapProjection } from "../engine/compass.js";
 import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
@@ -9,6 +10,7 @@ import { closeMap } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
+import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
 import { inscription, relief } from "./frames.js";
 import { backdrop, hot, keyName, simpleBtn } from "./widgets.js";
@@ -53,23 +55,38 @@ function floorImage(L) {
     }
   return a;
 }
-function mapView(x, y, scale, small) {
+function mapView(x, y, cellSize, small) {
   let z = small ? worldState.level : menuState.mapLevel,
     L = worldState.layers[z],
     w = small ? 198 : 627;
-  let a = x + w / 2 - (small ? playState.player.x : N / 2) * scale,
-    b = y + w / 2 - (small ? playState.player.y : N / 2) * scale;
+  const { rotation, c, s, scale } = mapProjection(
+    sceneState.mapHeading ?? playState.player.angle,
+    cellSize,
+    small,
+  );
+  const midX = x + w / 2,
+    midY = y + w / 2;
+  const ox = small ? playState.player.x : N / 2,
+    oy = small ? playState.player.y : N / 2;
+  const screenX = (o) => midX + ((o.x - ox) * c - (o.y - oy) * s) * scale;
+  const screenY = (o) => midY + ((o.x - ox) * s + (o.y - oy) * c) * scale;
   g.save();
   g.imageSmoothingEnabled = false;
   g.beginPath();
   g.rect(x, y, w, w);
   g.clip();
   rect(x, y, w, w, ink);
-  g.drawImage((L.plan ??= floorImage(L)), round(a), round(b), N * scale, N * scale);
+  g.save();
+  g.translate(midX, midY);
+  g.rotate(rotation);
+  g.drawImage((L.plan ??= floorImage(L)), -ox * scale, -oy * scale, N * scale, N * scale);
+  g.restore();
+  // Only marker positions rotate. Seals, letters and the courier stay upright.
   for (let o of L.arch.sites) {
     if (o === worldState.gear && worldState.hasGear) continue;
-    let X = a + o.x * scale,
-      Y = b + o.y * scale;
+    let X = screenX(o),
+      Y = screenY(o);
+    if (X < x - 20 || Y < y - 20 || X > x + w + 20 || Y > y + w + 20) continue;
     if (o.kind === "terminal") {
       sealOf(o, X, Y, small ? 2 : 3);
       continue;
@@ -79,10 +96,9 @@ function mapView(x, y, scale, small) {
     label(o === worldState.gear ? "К" : o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
   }
   if (z === worldState.level) {
-    g.translate(a + playState.player.x * scale, b + playState.player.y * scale);
-    g.rotate(playState.player.angle);
-    path([13, 0, -10, -10, -6, 0, -10, 10], ink);
-    path([11, 0, -8, -8, -5, 0, -8, 8], ice);
+    g.translate(screenX(playState.player), screenY(playState.player));
+    path([0, -14, -11, 11, 0, 7, 11, 11], ink);
+    path([0, -10, -8, 8, 0, 5, 8, 8], ice);
   }
   g.restore();
   box(x - 1, y - 1, w + 2, w + 2, "#80664d", 2);

@@ -112,6 +112,7 @@ function makeLayers() {
   setLevel(1);
 }
 function setLevel(z) {
+  sceneState.mapHeading = null;
   worldState.level = z;
   sceneState.skyData = heavens[z];
   sceneState.fog = themes[z].fog;

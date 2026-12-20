@@ -10,6 +10,7 @@ const sceneState = {
   killMark: 0,
   hitDirs: [],
   crossY: 360,
+  mapHeading: null,
 };
 
 export { sceneState };
