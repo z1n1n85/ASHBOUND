@@ -1,4 +1,11 @@
 export const bounty = [4, 5, 7, 10, 3, 6, 6, 9];
+// Часовой, Исполин, Краб и механический скакун Всадника.
+export function mechanical(e) {
+  return e.boss ? e.boss.z === 1 : !e.echo && [1, 3, 6].includes(e.id);
+}
+export function weaponDamage(base, slot, enemy) {
+  return slot === 2 && mechanical(enemy) ? base * 1.5 : base;
+}
 const species = [
   // The optional last field restricts the species to a layer (0 crypt, 1 outpost, 2 heights).
   ["ЛОВЕЦ", 52, 0.9, 1.15, 1.18, 0, 11, 1.06],

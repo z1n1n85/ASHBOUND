@@ -1,4 +1,4 @@
-import { species } from "../data/enemies.js";
+import { species, mechanical } from "../data/enemies.js";
 import { gold, ink, milk, rect, red } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { clamp } from "../engine/math.js";
@@ -13,6 +13,10 @@ function showWeakness() {
   if (e.echo) {
     label("ВАШЕ ЭХО", 640, 87, 20, red, "center");
     return;
+  }
+  if (mechanical(e)) {
+    projection(506, 42, 268, 27);
+    label("ИГЛОМЁТ  +50% УРОНА", 640, 55, 16, gold, "center");
   }
   if (e.boss) {
     projection(438, 66, 404, 76);

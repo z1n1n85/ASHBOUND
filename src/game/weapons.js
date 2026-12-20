@@ -3,7 +3,7 @@ import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
 import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
-import { bounty } from "../data/enemies.js";
+import { bounty, weaponDamage } from "../data/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../data/weapons.js";
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 
@@ -201,7 +201,7 @@ function fireWeapon() {
 
   for (let { e, d, diff } of hits) {
     let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 182 - d * 28, 76][a];
-    e.hp -= damage * (bagState.perks.relics.has(2) ? 1.25 : 1);
+    e.hp -= weaponDamage(damage,a,e) * (bagState.perks.relics.has(2) ? 1.25 : 1);
     e.hurt = 0.16;
     e.active = 9;
     sceneState.killMark = 0.17;
