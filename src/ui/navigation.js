@@ -110,7 +110,7 @@ function act(k) {
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
   let dx = +(k === "right") - (k === "left"),
     dy = +(k === "down") - (k === "up");
-  if (menuState.mode === "contact") return contactKey(k, dx || dy);
+  if (menuState.mode === "contact") return k === "map" ? openMap() : contactKey(k, dx || dy);
   if (menuState.mode === "shop") {
     shopKey(k, dx, dy);
     return;
@@ -149,10 +149,6 @@ function act(k) {
   if (menuState.mode === "bag") {
     if (k === "back") {
       endBag(true);
-      return;
-    }
-    if (k === "map") {
-      openMap();
       return;
     }
     if (k === "yes" || k === "use" || (bagState.hand && k === "go")) {

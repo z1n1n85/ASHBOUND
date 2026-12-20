@@ -8,7 +8,7 @@ import { clamp, floor, max, min, round } from "../engine/math.js";
 import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
 import { fee, payment, credits } from "../game/payment.js";
 import { condition } from "../game/run.js";
-import { endBag, openMap, packBonuses, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
+import { endBag, packBonuses, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
@@ -127,8 +127,6 @@ function bag() {
     white,
   );
 
-  label(keyName("M", "VIEW") + "   КАРТА", 1207, 64, 18, amber, "right");
-  hot(987, 34, 246, 42, openMap);
   rect(45, 98, 1190, 2, "#80664d");
   relief(513, 82, 254, 34, "wing");
   inscription("РЮКЗАК", GX + 6, 128, 22, white);
@@ -230,7 +228,7 @@ function bag() {
   if (!todo.length && !bagState.hand)
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
-      : "Карта показывает все адреса. У терминала можно взять ещё заказ.";
+      : "Карта и новые заказы доступны у терминала.";
   let prevPack = bagState.perks;
   if (bagState.hand) {
     const preview = bagState.items.slice();

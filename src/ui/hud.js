@@ -22,7 +22,7 @@ import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
 import { casing, inscription } from "./frames.js";
 import { holo } from "./hologram.js";
-import { mapView } from "./map.js";
+
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
 import { nearbyStation } from "../game/contact.js";
@@ -55,9 +55,6 @@ function hud() {
     17,
     white,
   );
-  casing(1047, 15, 217, 246);
-  mapView(1056, 24, 11.5, true);
-  label(keyName("M", "VIEW") + "  КАРТА", 1155, 238, 17, milk, "center");
   if (playState.run.coinTime > playState.time)
     holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
@@ -94,6 +91,7 @@ function hud() {
       18,
     );
   }
+  if (dest) holo("[" + keyName("M", "VIEW") + "]  КАРТА", 640, 451, 256, 30, 16, ice);
   let prompt = dest
     ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
     : loc

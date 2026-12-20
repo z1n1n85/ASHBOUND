@@ -9,6 +9,7 @@ const menuState = {
   selection: 0,
   fromMap: "play",
   mapLevel: 1,
+  mapSelection: 0,
   clicks: [],
   slideX: 0,
   slideY: 0,

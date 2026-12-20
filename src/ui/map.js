@@ -55,19 +55,19 @@ function floorImage(L) {
     }
   return a;
 }
-function mapView(x, y, cellSize, small) {
-  let z = small ? worldState.level : menuState.mapLevel,
+function mapView(x, y, cellSize) {
+  let z = menuState.mapLevel,
     L = worldState.layers[z],
-    w = small ? 198 : 627;
+    w = 627;
   const { rotation, c, s, scale } = mapProjection(
     sceneState.mapHeading ?? playState.player.angle,
     cellSize,
-    small,
+    false,
   );
   const midX = x + w / 2,
     midY = y + w / 2;
-  const ox = small ? playState.player.x : N / 2,
-    oy = small ? playState.player.y : N / 2;
+  const ox = N / 2,
+    oy = N / 2;
   const screenX = (o) => midX + ((o.x - ox) * c - (o.y - oy) * s) * scale;
   const screenY = (o) => midY + ((o.x - ox) * s + (o.y - oy) * c) * scale;
   g.save();
@@ -94,7 +94,7 @@ function mapView(x, y, cellSize, small) {
       Y = screenY(o);
     if (X < x - 20 || Y < y - 20 || X > x + w + 20 || Y > y + w + 20) continue;
     if (o.kind === "terminal") {
-      sealOf(o, X, Y, small ? 2 : 3);
+      sealOf(o, X, Y, 3);
       continue;
     }
     rect(X - 12, Y - 12, 24, 24, ink);
@@ -127,7 +127,7 @@ function mapScreen() {
   let L = worldState.layers[menuState.mapLevel];
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
-  mapView(48, 46, 627 / N, false);
+  mapView(48, 46, 627 / N);
   label("Т — трос с альпкомплектом. Стрелки — пандус.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
@@ -185,4 +185,4 @@ function mapScreen() {
   simpleBtn(723, 622, 500, keyName("M / ESC", "VIEW / B") + "  ВЕРНУТЬСЯ", closeMap, true);
 }
 
-export { mapScreen, mapView, sealOf };
+export { mapScreen, sealOf };

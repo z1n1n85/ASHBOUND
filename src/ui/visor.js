@@ -34,7 +34,7 @@ function mount(right, bottom, w, h, light) {
     c.setLineDash([]);
     c.lineWidth = 1;
   }
-  const lip = right && !bottom ? 36 : 20;
+  const lip = 20;
   plate([-2, -2, w + 18, -2, w, 17, w, h - 12, 31, h - 6, -2, h + lip], 0, 0);
   plate([-1, -1, w + 11, -1, w - 5, 14, w - 13, h - 8, 28, h - 9, -1, h + lip - 6], 2, 5);
   plate([-1, 1, w - 19, 1, w - 28, 12, 11, 12, 11, h - 15, -1, h + 5], 1, 4);
@@ -47,7 +47,7 @@ function mount(right, bottom, w, h, light) {
   hose(w - 45, 17, w - 25, 5, w + 24, -6);
   hose(12, h - 24, 4, h - 16, -9, h + 8);
   hose(48, h - 13, 13, h - 3, -8, h + lip + 5);
-  if (right && !bottom) hose(69, h - 5, 14, h + 4, -7, h + 49);
+
   for (let y = 18; y < h - 28; y += 13) {
     c.fillStyle = palette[0];
     c.fillRect(1, y, 10, 12);
@@ -92,7 +92,7 @@ let mounts;
 export function visor() {
   mounts ??= [
     mount(false, false, 185, 54, 12),
-    mount(true, false, 116, 131, 13),
+
     mount(false, true, 174, 60, 11),
     mount(true, true, 175, 96, 12),
   ];

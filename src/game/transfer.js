@@ -164,14 +164,21 @@ function openTerminal() {
   return true;
 }
 function openMap() {
+  if (!["play", "contact"].includes(menuState.mode) || !nearbyStation()) {
+    if (menuState.mode === "play") message("КАРТА ДОСТУПНА У ТЕРМИНАЛА");
+    return;
+  }
   menuState.fromMap = menuState.mode;
+  menuState.mapSelection = menuState.selection;
   menuState.mapLevel = worldState.level;
   bagState.drag = null;
   menu("map");
 }
 function closeMap() {
-  if (menuState.fromMap === "bag" || menuState.fromMap === "pause") menu(menuState.fromMap);
-  else play();
+  if (menuState.fromMap === "contact") {
+    menu("contact");
+    menuState.selection = menuState.mapSelection;
+  } else play();
 }
 
 export { closeMap, endBag, openMap, openTerminal, pickFromGrid, pointGrid, rotate, selectItem, weigh };
