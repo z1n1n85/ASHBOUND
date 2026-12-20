@@ -35,8 +35,11 @@ export function contracts(seed, leg, from, stops) {
         to: leg + 1 + (parcels.length % count),
       });
     }
-    if (parcels.length === count + 1)
+    if (parcels.length === count + 1) {
+      // Remember the agreed rate even when the player delivers the other stop first.
+      for (const q of parcels) q.shared = parcels.some((other) => other !== q && other.to === q.to);
       options.push({ targets: destinations.slice(0, count), parcels, mass });
+    }
   }
   return options;
 }

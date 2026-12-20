@@ -35,8 +35,7 @@ export const stock = [
   [1, 6, 4],
   [3, 8, 5],
 ];
-const bounty = [6, 8, 15, 44, 5, 12, 14, 23],
-  costs = [24, 38, 52, 68, 0, 7, 9, 10, 13];
+const costs = [24, 38, 52, 68, 0, 7, 9, 10, 13];
 const ammoNames = ["КАРТЕЧЬ", "МАГАЗИН", "ИГЛЫ", "ЯЧЕЙКА"];
 
-export { ammoNames, bounty, costs, wardens };
+export { ammoNames, costs, wardens };

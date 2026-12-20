@@ -2,7 +2,7 @@ import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
 import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
-import { bounty } from "../data/merchants.js";
+import { bounty } from "../data/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../data/weapons.js";
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 import { ice } from "../engine/draw.js";

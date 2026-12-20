@@ -1,3 +1,4 @@
+export const bounty = [4, 5, 7, 10, 3, 6, 6, 9];
 const species = [
   // The optional last field restricts the species to a layer (0 crypt, 1 outpost, 2 heights).
   ["ЛОВЕЦ", 52, 0.9, 1.15, 1.18, 0, 11, 1.06],

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { goods } from "../src/data/freight.js";
+import { bounty, species } from "../src/data/enemies.js";
+import { contracts } from "../src/game/contracts.js";
 import { fee, payment } from "../src/game/payment.js";
 test("Every freight type pays at half integrity and incurs a penalty below it", () => {
   for (let [name] of goods) {
@@ -9,5 +11,41 @@ test("Every freight type pays at half integrity and incurs a penalty below it", 
   }
   const wreck = { name: "Сплав", hp: 0 };
   assert.equal(payment([wreck], 7), -7);
-  assert.equal(payment([wreck, { name: "Семена", hp: 100 }], 99), -20);
+  assert.equal(
+    payment(
+      [
+        { ...wreck, shared: true },
+        { name: "Семена", hp: 100, shared: true },
+      ],
+      99,
+    ),
+    -25,
+  );
+});
+
+test("Monster bounties stay below the lowest successful delivery", () => {
+  assert.equal(bounty.length, species.length);
+  assert.equal(Math.min(...bounty), 3);
+  assert.equal(Math.max(...bounty), 10);
+  assert.equal(bounty[3], 10);
+});
+test("Each address pays 50–150, with item previews matching settlement in either order", () => {
+  const stops = [0, 1, 2, 3, 4].map((id) => ({ id }));
+  for (let seed = 0; seed < 500; seed++) {
+    for (const { parcels, targets } of contracts(seed, 0, stops[0], stops)) {
+      for (let i = targets.length; i > 0; i--) {
+        const batch = parcels.filter((q) => q.to === i);
+        const full = payment(batch, 0);
+        assert.equal(
+          full,
+          batch.reduce((sum, q) => sum + fee(q), 0),
+        );
+        assert.ok(full >= 50 && full <= 150);
+        for (const q of batch) q.hp = 50;
+        assert.ok(payment(batch, 0) >= 50 && payment(batch, 0) <= full);
+        for (const q of batch) q.hp = 49;
+        assert.ok(payment(batch, 100) < 0);
+      }
+    }
+  }
 });
