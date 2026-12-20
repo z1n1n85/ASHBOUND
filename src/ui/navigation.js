@@ -73,14 +73,6 @@ function opts() {
   if (menuState.mode === "pause")
     return [
       ["ПРОДОЛЖИТЬ", play],
-      [
-        "РЮКЗАК",
-        () => {
-          play();
-          act("bag");
-        },
-      ],
-      ["КАРТА", openMap],
       ["НАСТРОЙКИ", settings],
       ["ЗАВЕРШИТЬ РЕЙС", () => menu("confirm")],
     ];
