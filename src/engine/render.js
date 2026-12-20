@@ -1,3 +1,4 @@
+import { wardenFrame } from "../art/warden.js";
 import { beings } from "../art/load.js";
 import { guns } from "../art/weapons.js";
 import { F, H, W, buf, frame, v, view, zBuf } from "../art/world.js";
@@ -423,7 +424,8 @@ function renderWorld() {
     }
     if (o.hurt > 0.09) v.filter = "brightness(1.58) sepia(0.28)";
     v.globalAlpha = max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
-    v.drawImage(a, left, y, w, h);
+    const image = o.kind === "warden" ? wardenFrame(o, playState.player, playState.gameTime) : a;
+    v.drawImage(image, left, y, w, h);
     v.globalAlpha = 1;
     v.filter = "none";
     if (enemy && o.id === 1) {

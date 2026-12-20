@@ -90,6 +90,9 @@ function makeLayers() {
           dy = Math.trunc(dir / N);
         worldState.objects.push({
           kind: "warden",
+          figure: z,
+          rightX: -dy,
+          rightY: dx,
           x: room.x + 2.01 * dx - 0.92 * dy,
           y: room.y + 2.01 * dy + 0.92 * dx,
           art: knightIcons[z],
