@@ -386,8 +386,9 @@ function renderWorld() {
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
       terminal = ["terminal", "gear", "cliff", "lift"].includes(o.kind),
-      a =
-        enemy && o.frames
+      a = o.boss
+        ? o.frames[o.attack > 0 ? 1 : 0]
+        : enemy && o.frames
           ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]
           : enemy
             ? beings[
@@ -403,10 +404,11 @@ function renderWorld() {
               : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
+    const hover = o.boss?.z === 2 ? 0.1 + 0.055 * sin(playState.gameTime * 2.4) : 0;
     let h = max(1, round(scale * o.size)),
       w = round((h * a.width) / a.height),
       left = x - (w >> 1),
-      y = round(base - h - (ball ? 0.39 : 0) * scale);
+      y = round(base - h - (ball ? 0.39 : hover) * scale);
     if (left >= W || left + w < 0) continue;
     let l = max(0, left),
       r = min(W, left + w);
