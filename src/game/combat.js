@@ -143,7 +143,9 @@ function fight(dt) {
     worldState.navAge = 0.36;
   }
   for (let e of worldState.enemies) {
-    e.cd -= dt;
+    if (playState.run.omen === "hush") continue;
+    const dark = playState.run.omen === "eclipse";
+    e.cd -= dt * (dark ? 1.35 : 1);
     e.hurt -= dt;
     e.active -= dt;
     e.attack = (e.attack || 0) - dt;
@@ -160,7 +162,7 @@ function fight(dt) {
       e.saw = false;
       continue;
     }
-    let seen = d < (e.tier === 1 ? 7.2 : 10.8) && clear(playState.player, e);
+    let seen = d < (dark ? 14 : e.tier === 1 ? 7.2 : 10.8) && clear(playState.player, e);
     if (seen) {
       if (!e.saw) e.cd = max(e.cd, 0.6 + 0.08 * e.id);
       e.active = 6;

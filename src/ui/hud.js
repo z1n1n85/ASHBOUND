@@ -1,3 +1,4 @@
+import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
 import { wardens } from "../data/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../data/weapons.js";
@@ -29,6 +30,13 @@ import { keepers } from "../data/keepers.js";
 import { visor } from "./visor.js";
 
 function hud() {
+  const omen = playState.run.omen;
+  if (omen) {
+    if (omen === "eclipse") rect(0, 0, 1280, 720, "#150c24a0");
+    if (omen === "ash") rect(0, 0, 1280, 720, "#ac8e754a");
+    if (omen === "hush") rect(0, 0, 1280, 720, "#56749433");
+    holo(omens[omen][0], 640, 31, 332, 30, 17, omen === "eclipse" ? red : ice);
+  }
   visor();
   const dest = nearbyStation();
   casing(24, 24, 345, 84);

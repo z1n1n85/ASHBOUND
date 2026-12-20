@@ -1,3 +1,5 @@
+import { stepOmen } from "./omens.js";
+import { rand } from "../engine/random.js";
 import { fatalHit } from "./combat.js";
 import { hiss, rumble, scoreMusic, sound } from "../engine/audio.js";
 import { doorStep, move } from "../engine/collision.js";
@@ -47,6 +49,12 @@ function update(dt) {
   }
   if (menuState.mode !== "play") return;
   playState.gameTime += dt;
+  const warning = stepOmen(playState.run, dt, worldState.zone[cell(playState.player)], rand);
+  if (warning) {
+    sound(92, 0.9, "triangle", 0.13, 42);
+    message(warning.toUpperCase(), 3);
+  }
+
   doorStep(dt);
   playState.fall = max(0, playState.fall - dt);
 
@@ -84,13 +92,14 @@ function update(dt) {
     playState.moving > 0.2 &&
     !playState.exhausted;
   playState.player.stamina = clamp(
-    playState.player.stamina + dt * (playState.sprint ? -12 - bagState.bagMass * 0.22 : 13),
+    playState.player.stamina +
+      dt * (playState.sprint && playState.run.omen !== "grace" ? -12 - bagState.bagMass * 0.22 : 13),
     0,
     100,
   );
   if (playState.player.stamina === 0) playState.exhausted = true;
   let lastWind = worldState.windHere;
-  worldState.windHere = worldState.wind[cell(playState.player)];
+  worldState.windHere = playState.run.omen === "ash" ? 1 : worldState.wind[cell(playState.player)];
   if (worldState.windHere && !lastWind) {
     hiss(0.7, 0.044);
     rumble(100, 0.15);

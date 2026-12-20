@@ -1,3 +1,4 @@
+import { playState } from "../state/play.js";
 import { TAU, abs, floor, min, round, sin } from "./math.js";
 import { rng } from "./random.js";
 import { deviceState } from "../state/device.js";
@@ -117,7 +118,9 @@ function scoreMusic() {
   if (!soundState.audioCtx) return;
   let now = soundState.audioCtx.currentTime,
     id = musicId(
-      soundState.enabled && soundState.musicEnabled,
+      soundState.enabled &&
+        soundState.musicEnabled &&
+        !(menuState.mode === "play" && playState.run?.omen === "hush"),
       menuState.mode === "play" && now < soundState.combatUntil,
       now,
     );
