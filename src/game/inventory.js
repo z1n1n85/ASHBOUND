@@ -12,7 +12,7 @@ const GX = 48,
   GS = 76,
   RX = 700;
 const pending = () =>
-  bagState.items.filter((q) => (bagState.dropping ? q.to === playState.leg + 1 && !q.right : q.right));
+  bagState.items.filter((q) => (bagState.dropping ? q.to === bagState.receiver && !q.right : q.right));
 const targetName = (q) =>
   !q.equip
     ? worldState.stops[q.to].name
@@ -24,14 +24,10 @@ const targetName = (q) =>
           : playState.player.ammo[q.slot])
       : "ОРУЖИЕ";
 function order(offer) {
-  const carried = playState.leg
-    ? bagState.items.filter((i) => i.equip)
-    : [equipment(0), equipment(4), equipment(5)];
-  const next = playState.leg + 1;
-  // Only reorder undelivered stops, preserving the respawn point and station identity.
-  const remaining = worldState.stops.slice(next).filter((s) => !offer.targets.includes(s));
-  worldState.stops.splice(next, worldState.stops.length, ...offer.targets, ...remaining);
-  bagState.items = offer.parcels.map((q) => ({ ...q }));
+  const id = playState.run.accepted + 1;
+  bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));
+  const carried = id === 1 ? [equipment(0), equipment(4), equipment(5)] : bagState.items;
+  bagState.items = offer.parcels.map((q) => ({ ...q, orderId: id }));
   bagState.items.push(...carried);
   bagState.loadout = true;
   bagState.dropping = false;
@@ -43,7 +39,7 @@ function order(offer) {
 function valid(o, b) {
   if (b.right && !bagState.dropping) return o.right || pending().length < 6;
   return (
-    (!b.right || o.to === playState.leg + 1) &&
+    (!b.right || o.to === bagState.receiver) &&
     b.x >= 0 &&
     b.y >= 0 &&
     b.x + b.w <= 7 &&

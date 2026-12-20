@@ -133,10 +133,11 @@ function mapScreen() {
     .sort((a, b) => a.mapId - b.mapId);
   if (!targets.length) label("Заказ можно взять у терминала станции.", 730, 282, 17, milk);
   targets.forEach((s, j) => {
-    let y = 282 + j * 42;
-    sealOf(s, 745, y);
-    label(s.name.toUpperCase(), 774, y, 18, milk);
-    label(floors[s.level], 1210, y, 16, grey, "right");
+    const x = 745 + (j % 2) * 249,
+      y = 276 + Math.floor(j / 2) * 34;
+    sealOf(s, x, y);
+    label(s.name, x + 24, y, 16, milk);
+    label(["−1", "0", "+1"][s.level], x + 206, y, 16, ice, "right");
   });
   label("СТАНЦИИ СЛОЯ", 730, 372, 16, amber);
   L.arch.sites

@@ -38,7 +38,7 @@ function hud() {
   rect(24, 111, 234, 34, "#100e11ed");
   label(
     bagState.items.some((q) => !q.equip)
-      ? "ДОСТАВКА   " + (playState.leg + 1) + " / 4"
+      ? "ЗАКАЗОВ В ПУТИ  " + new Set(bagState.items.filter((q) => !q.equip).map((q) => q.orderId)).size
       : "ЗАКАЗ У ТЕРМИНАЛА",
     39,
     127,

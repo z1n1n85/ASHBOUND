@@ -6,6 +6,8 @@ const bagState = {
   focus: 0,
   hand: null,
   loadout: false,
+  beforeOrder: null,
+  receiver: null,
   perks: {},
   dropping: false,
   drag: null,

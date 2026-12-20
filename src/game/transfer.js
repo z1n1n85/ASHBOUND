@@ -38,7 +38,7 @@ function selectItem() {
     if (q.right && !bagState.dropping) {
       bagState.hand.right = false;
       bagState.hand.x = bagState.hand.y = 0;
-    } else if (bagState.dropping && q.to === playState.leg + 1) bagState.hand.right = !q.right;
+    } else if (bagState.dropping && q.to === bagState.receiver) bagState.hand.right = !q.right;
     menuState.alertTime = 0;
     return;
   }
@@ -49,7 +49,7 @@ function selectItem() {
         ? "НА СТОЛЕ НЕТ МЕСТА"
         : bagState.hand.right && i.equip
           ? "СНАРЯЖЕНИЕ НУЖНО ОСТАВИТЬ В РЮКЗАКЕ"
-          : bagState.hand.right && i.to !== playState.leg + 1
+          : bagState.hand.right && i.to !== bagState.receiver
             ? "ДРУГОЙ ПОЛУЧАТЕЛЬ  /  " + targetName(i).toUpperCase()
             : "МЕСТО ЗАНЯТО",
       1.8,
@@ -108,15 +108,13 @@ function endBag(cancel = false) {
   if (cancel && bagState.dropping) {
     for (let q of bagState.items) Object.assign(q, q.home);
     bagState.dropping = false;
+    bagState.receiver = null;
     weigh();
     play();
     return;
   }
+  if (cancel && bagState.loadout) return menu("cancelLoad");
   if (pending().length) {
-    if (cancel && bagState.loadout) {
-      menu("cancelLoad");
-      return;
-    }
     message(
       bagState.dropping ? "ПЕРЕНЕСИТЕ ВСЕ ПОСЫЛКИ ЭТОГО АДРЕСАТА" : "УЛОЖИТЕ ВСЕ ПРЕДМЕТЫ В РЮКЗАК",
       2,
@@ -128,27 +126,37 @@ function endBag(cancel = false) {
     settle(false);
     return;
   }
+  if (bagState.loadout) {
+    playState.run.accepted++;
+    bagState.beforeOrder = null;
+  }
   if (bagState.dropping) finishDelivery();
   else play();
+}
+export function declineOrder() {
+  if (!bagState.beforeOrder) return;
+  bagState.items = bagState.beforeOrder;
+  bagState.beforeOrder = bagState.hand = bagState.drag = null;
+  bagState.loadout = false;
+  bagState.focus = 0;
+  weigh();
+  playState.run.declined++;
+  contact(playState.run.contact.station);
 }
 function openTerminal() {
   const station = nearbyStation();
   if (!station) return false;
-  const k = worldState.stops.indexOf(station);
+  const k = station.id;
   if (!bagState.items.some((q) => !q.equip && q.to === k)) {
     contact(station);
     return true;
   }
-  let n = playState.leg + 1;
-  if (k !== n) {
-    [worldState.stops[n], worldState.stops[k]] = [worldState.stops[k], worldState.stops[n]];
-    for (let q of bagState.items) q.to = q.to === k ? n : q.to === n ? k : q.to;
-  }
+  bagState.receiver = station.id;
   bagState.dropping = true;
   bagState.loadout = false;
   for (let i of bagState.items) i.home = { x: i.x, y: i.y, w: i.w, h: i.h, right: false };
   bagState.hand = bagState.drag = null;
-  bagState.focus = bagState.items.findIndex((q) => q.to === playState.leg + 1);
+  bagState.focus = bagState.items.findIndex((q) => q.to === bagState.receiver);
   menu("bag");
   return true;
 }

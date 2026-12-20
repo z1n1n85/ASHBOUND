@@ -7,7 +7,7 @@ import { climbTap } from "../game/climbing.js";
 import { relayKey } from "../game/lift.js";
 import { play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
-import { closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
+import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
 import { nearSite, visit } from "../game/travel.js";
 import { swapGun, takeLoot } from "../game/weapons.js";
 import { bagState } from "../state/bag.js";
@@ -57,7 +57,7 @@ function opts() {
   if (menuState.mode === "cancelLoad")
     return [
       ["К ПОГРУЗКЕ", () => menu("bag")],
-      ["ВЫЙТИ В МЕНЮ", () => menu("menu")],
+      ["ОТКАЗАТЬСЯ ОТ ЗАКАЗА", declineOrder],
     ];
   if (menuState.mode === "menu")
     return [

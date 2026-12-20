@@ -27,6 +27,10 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   playState.run = {
     seed,
     delivered: 0,
+    accepted: 0,
+    declined: 0,
+    checkpoint: 0,
+    served: new Set([0]),
     quality: 0,
     kills: 0,
     deaths: 0,
@@ -34,7 +38,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     heard: [false, false, false],
     relay: makeRelay(seed),
   };
-  playState.leg = 0;
+  bagState.beforeOrder = bagState.receiver = null;
   bagState.items = [];
   tradeState.purchase = null;
   reseed(seed);
@@ -97,7 +101,8 @@ function condition(a) {
 function finishDelivery() {
   bagState.dropping = false;
   play();
-  let a = bagState.items.filter((i) => i.to === playState.leg + 1);
+  const station = worldState.stops[bagState.receiver];
+  const a = bagState.items.filter((i) => i.to === station.id);
   const delta = payment(a, playState.run.coins);
   playState.run.coins += delta;
   playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
@@ -106,7 +111,9 @@ function finishDelivery() {
     playState.run.quality += q.hp;
   }
   bagState.items = bagState.items.filter((i) => !a.includes(i));
-  playState.leg++;
+  playState.run.served.add(station.id);
+  playState.run.checkpoint = station.id;
+  bagState.receiver = null;
   chime();
   bagState.focus = 0;
   playState.player.stability = 100;
@@ -117,12 +124,12 @@ function finishDelivery() {
     ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3, 2][j] * ratio)) : 0,
   );
   weigh();
-  if (playState.leg === 4) saveBest();
-  contact(worldState.stops[playState.leg], a);
+  contact(station, a);
+  if (playState.run.contact.completed) saveBest();
 }
 function respawn() {
   playState.run.deaths++;
-  let s = worldState.stops[playState.leg];
+  let s = worldState.stops[playState.run.checkpoint];
   setLevel(s.level);
   playState.player.x = s.x;
   playState.player.y = s.y;

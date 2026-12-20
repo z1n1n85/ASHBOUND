@@ -16,10 +16,10 @@ export function nearbyStation() {
 }
 
 export function contact(station, received = []) {
-  const { leg, run } = playState;
+  const { run } = playState;
   const person = keepers[station.name];
   const pending = bagState.items.filter((q) => !q.equip);
-  const completed = leg === worldState.stops.length - 1;
+  const completed = !pending.length && run.served.size === worldState.stops.length;
   run.contact = {
     station,
     person,
@@ -28,7 +28,14 @@ export function contact(station, received = []) {
     completed,
     line: received.length ? reaction(person, received) : person.greeting,
     since: playState.time,
-    offers: pending.length ? [] : contracts(run.seed, leg, station, worldState.stops),
+    offers: contracts(
+      run.seed,
+      run.accepted + run.declined,
+      station,
+      worldState.stops,
+      run.served,
+      pending,
+    ),
   };
   menu("contact");
 }
@@ -37,10 +44,11 @@ export function contactKey(key, step = 0) {
   const { offers, completed } = playState.run.contact;
   if (step && offers.length)
     menuState.selection = (menuState.selection + step + offers.length) % offers.length;
+  if (completed && key === "swap") return menu("done");
   const back = key === "back" || key === "pause";
   if (!back && key !== "yes" && key !== "go") return;
-  if (completed) return menu("done");
+
   if (!back && offers.length) return order(offers[menuState.selection]);
-  if (!playState.leg && !bagState.items.length) return menu("menu");
+  if (!playState.run.accepted) return menu("menu");
   play();
 }

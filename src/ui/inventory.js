@@ -104,7 +104,7 @@ function bag() {
   ironBoard();
   let todo = pending(),
     i = bagState.hand || bagState.items[bagState.focus],
-    next = worldState.stops[playState.leg + 1];
+    next = worldState.stops[bagState.receiver];
   seal(84, 65, 21, amber);
   inscription(
     bagState.dropping ? "ПЕРЕДАЧА ГРУЗА" : bagState.loadout ? "ПОГРУЗКА" : "СНАРЯЖЕНИЕ",
@@ -217,7 +217,7 @@ function bag() {
   if (!todo.length && !bagState.hand)
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
-      : "Карта показывает все адреса партии. Порядок выбираете вы.";
+      : "Карта показывает все адреса. У терминала можно взять ещё заказ.";
   let prevPack = bagState.perks;
   if (bagState.hand) {
     const preview = bagState.items.slice();
@@ -244,7 +244,7 @@ function bag() {
   label("ЗАЩИТА ×" + prevPack.safe.size, 150, 611, 15, prevPack.safe.size ? ice : grey);
   label("КОНТУР", 302, 611, 15, prevPack.link ? gold : grey);
   if (bagState.dropping) {
-    let a = bagState.items.filter((q) => q.to === playState.leg + 1),
+    let a = bagState.items.filter((q) => q.to === bagState.receiver),
       f = condition(a);
     label(
       credits(payment(a, playState.run.coins)) +
@@ -281,6 +281,13 @@ function bag() {
         " — отменить и вернуть вещи на свои места.";
   else if (bagState.hand?.equip && !bagState.dropping)
     msg = "Оружие и его патроны рядом дают контур. Пустой подсумок не даёт бонусов.";
+  if (bagState.loadout && bagState.items.reduce((cells, q) => cells + q.w * q.h, 0) > 35)
+    msg =
+      "Не хватает ячеек. " +
+      keyName("Esc", "B") +
+      " — " +
+      (bagState.hand ? "отпустить предмет, затем нажать ещё раз и " : "") +
+      "отказаться от нового заказа.";
   if (menuState.alertTime > 0) holo(menuState.alert, 640, 633, 1180, 28, 16, red);
   else label(msg, 48, 634, 16, milk);
   simpleBtn(
@@ -291,7 +298,14 @@ function bag() {
     selectItem,
   );
   simpleBtn(279, 650, 220, keyName("R", "Y") + "  ПОВЕРНУТЬ", rotate);
-  simpleBtn(513, 650, 220, keyName("ESC", "B") + "  НАЗАД", () => endBag(true));
+  simpleBtn(
+    513,
+    650,
+    220,
+    keyName("ESC", "B") +
+      (bagState.hand ? "  ОТПУСТИТЬ" : bagState.loadout ? "  ОТКАЗАТЬСЯ" : "  НАЗАД"),
+    () => endBag(true),
+  );
   simpleBtn(
     747,
     650,
