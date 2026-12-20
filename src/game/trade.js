@@ -1,7 +1,7 @@
 import { ammoNames, costs, stock } from "../data/merchants.js";
 import { ammoCaps, ammoPack, weapons } from "../data/weapons.js";
 import { chime, sound } from "../engine/audio.js";
-import { cell } from "../engine/grid.js";
+import { withinReach } from "./shelter.js";
 import { floor, max, min } from "../engine/math.js";
 import { message, play } from "./run.js";
 import { selectItem, weigh } from "./transfer.js";
@@ -48,11 +48,7 @@ function breakGear() {
   sound(145, 0.42, "sawtooth", 0.09, 33);
 }
 function atWarden() {
-  return (
-    menuState.mode === "play" &&
-    worldState.arch.room[cell(playState.player)] === 1 &&
-    !worldState.zone[cell(playState.player)]
-  );
+  return withinReach("warden");
 }
 function shopOpen(row = 0) {
   tradeState.discussion = false;
