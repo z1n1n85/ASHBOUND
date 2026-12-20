@@ -70,6 +70,7 @@ function rotate() {
   bagState.hand.y = min(5 - bagState.hand.h, bagState.hand.y);
 }
 function pointGrid(x, y) {
+  y -= menuState.slideY;
   if (!bagState.hand || y < GY || y >= GY + 5 * GS) return false;
   let X = x >= RX ? RX : GX;
   if (x < X || x >= X + GS * 7) return false;
@@ -88,7 +89,7 @@ function pickFromGrid(j, x, y) {
     x: deviceState.mouseX,
     y: deviceState.mouseY,
     dx: i.right && !bagState.dropping ? 0 : (deviceState.mouseX - x) / GS,
-    dy: i.right && !bagState.dropping ? 0 : (deviceState.mouseY - y) / GS,
+    dy: i.right && !bagState.dropping ? 0 : (deviceState.mouseY - menuState.slideY - y) / GS,
   };
 }
 function endBag(cancel = false) {

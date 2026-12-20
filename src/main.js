@@ -2,7 +2,7 @@ import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
 import { atlases, cover } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
-import { el, g } from "./engine/canvas.js";
+import { canvas, el, g } from "./engine/canvas.js";
 import { followHeading } from "./engine/compass.js";
 import { under } from "./engine/input.js";
 import { clamp, floor } from "./engine/math.js";
@@ -31,10 +31,31 @@ import { shopScreen } from "./ui/trade.js";
 // The input module installs listeners once. No game state lives on window.
 let lastFrame = 0,
   sceneKey = "";
+let lastMode, slideTime, underlay;
+function slidePanel(dt) {
+  const mode = menuState.mode;
+  const panel = mode === "map" || mode === "bag";
+  if (mode !== lastMode) {
+    lastMode = mode;
+    slideTime = 0;
+    if (panel) {
+      underlay ??= canvas(1280, 720);
+      underlay.getContext("2d").drawImage(el, 0, 0);
+    }
+  } else if (panel) {
+    // Building the first floor plan or inventory frame can take an extra frame.
+    slideTime += Math.min(dt, 0.04);
+  }
+  const t = panel ? clamp(slideTime / 0.24, 0, 1) : 1;
+  const remaining = (1 - t) ** 3 * (1 + 2 * t);
+  menuState.slideX = mode === "map" ? Math.round(remaining * 1280) : 0;
+  menuState.slideY = mode === "bag" ? Math.round(remaining * 720) : 0;
+}
 function loop(now) {
   let dt = clamp((now - lastFrame) / 1000, 0, 0.065);
   lastFrame = now;
   update(dt);
+  slidePanel(dt);
   if (menuState.mode === "play" || menuState.mode === "map")
     sceneState.mapHeading = followHeading(sceneState.mapHeading, playState.player.angle, dt);
   let key =
@@ -46,6 +67,8 @@ function loop(now) {
           ? ""
           : [
               menuState.mode,
+              menuState.slideX,
+              menuState.slideY,
               menuState.selection,
               bagState.focus,
               worldState.level,
@@ -81,9 +104,19 @@ function loop(now) {
     renderWorld();
     hud();
   } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
-  else if (menuState.mode === "bag") bag();
-  else if (menuState.mode === "map") mapScreen();
-  else if (menuState.mode === "settings") settingsScreen();
+  else if (menuState.mode === "bag" || menuState.mode === "map") {
+    g.save();
+    const { slideX, slideY } = menuState;
+    if (slideX || slideY) {
+      g.drawImage(underlay, 0, 0);
+      g.fillStyle = "#0a0b1066";
+      g.fillRect(0, 0, 1280, 720);
+      g.translate(slideX, slideY);
+    }
+    if (menuState.mode === "bag") bag();
+    else mapScreen();
+    g.restore();
+  } else if (menuState.mode === "settings") settingsScreen();
   else if (menuState.mode === "shop") shopScreen();
   else if (menuState.mode === "relay") relayScreen();
   else result();

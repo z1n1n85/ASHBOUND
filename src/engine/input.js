@@ -95,15 +95,11 @@ function coords(e) {
   deviceState.mouseY = ((e.clientY - r.y) * 720) / r.height;
 }
 function under() {
+  const x = deviceState.mouseX - menuState.slideX;
+  const y = deviceState.mouseY - menuState.slideY;
   return [...menuState.clicks]
     .reverse()
-    .find(
-      (o) =>
-        deviceState.mouseX >= o.x &&
-        deviceState.mouseX < o.x + o.w &&
-        deviceState.mouseY >= o.y &&
-        deviceState.mouseY < o.y + o.h,
-    );
+    .find((o) => x >= o.x && x < o.x + o.w && y >= o.y && y < o.y + o.h);
 }
 el.onmousemove = (e) => {
   if (menuState.mode === "play") {

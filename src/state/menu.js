@@ -10,6 +10,8 @@ const menuState = {
   fromMap: "play",
   mapLevel: 1,
   clicks: [],
+  slideX: 0,
+  slideY: 0,
 };
 
 export { menuState };
