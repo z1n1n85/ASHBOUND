@@ -114,6 +114,14 @@ function mapView(x, y, cellSize, small) {
     rect(X - 10, Y - 10, 20, 20, milk);
     label(o === worldState.gear ? "К" : o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
   }
+  for (const o of L.objects)
+    if (o.kind === "cache") {
+      const X = screenX(o),
+        Y = screenY(o);
+      rect(X - 12, Y - 12, 24, 24, ink);
+      box(X - 12, Y - 12, 24, 24, amber, 2);
+      label("×", X, Y, 22, amber, "center");
+    }
   if (z === worldState.level) {
     g.translate(screenX(playState.player), screenY(playState.player));
     path([0, -14, -11, 11, 0, 7, 11, 11], ink);
@@ -182,6 +190,11 @@ function mapScreen() {
     rect(x, y, 19, 19, tiles[j]);
     label(zones[j], x + 30, y + 11, 16, zoneCol[j]);
   }
+  const lost = worldState.layers.flatMap((layer, z) =>
+    layer.objects.filter((q) => q.kind === "cache").map((q) => ["−1", "0", "+1"][z] + " " + q.name),
+  );
+  if (lost.length)
+    label("×  УТРАЧЕНО   " + lost.join("   /   "), 730, 604, 15, amber, "left", "", g, 485);
   simpleBtn(723, 622, 500, keyName("M / ESC", "VIEW / B") + "  ВЕРНУТЬСЯ", closeMap, true);
 }
 

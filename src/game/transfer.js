@@ -148,6 +148,7 @@ function openTerminal() {
   const station = nearbyStation();
   if (!station) return false;
   const k = station.id;
+  playState.run.checkpoint = k;
   if (!bagState.items.some((q) => !q.equip && q.to === k)) {
     contact(station);
     return true;

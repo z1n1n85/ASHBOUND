@@ -1,3 +1,4 @@
+import { leaveRemains } from "./remains.js";
 import { payment, credits } from "./payment.js";
 import { stationArt } from "../art/metal.js";
 import { heavens, worldArt } from "../art/world.js";
@@ -129,6 +130,10 @@ function finishDelivery() {
 }
 function respawn() {
   playState.run.deaths++;
+  const cache = leaveRemains();
+  bagState.focus = 0;
+  playState.run.omen = null;
+  playState.run.shadow = playState.run.combatEnd = playState.run.noiseUntil = 0;
   let s = worldState.stops[playState.run.checkpoint];
   setLevel(s.level);
   playState.player.x = s.x;
@@ -145,7 +150,10 @@ function respawn() {
   worldState.shots = [];
   sceneState.hitFX = 0;
   play();
-  message("СВЯЗЬ ВОССТАНОВЛЕНА");
+  message(
+    cache ? "УТРАЧЕНО   /   " + cache.name.toUpperCase() + "   /   × НА КАРТЕ" : "СВЯЗЬ ВОССТАНОВЛЕНА",
+    3.4,
+  );
 }
 
 export { condition, finishDelivery, message, play, respawn, start };

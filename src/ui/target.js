@@ -11,6 +11,10 @@ import { keyName } from "./widgets.js";
 function showWeakness() {
   let e = inSight();
   if (!e) return;
+  if (e.echo) {
+    label("ВАШЕ ЭХО", 640, 87, 20, red, "center");
+    return;
+  }
   if (e.boss) {
     projection(438, 66, 404, 76);
     label(e.boss.name, 640, 86, 19, milk, "center");
