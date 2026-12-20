@@ -92,7 +92,7 @@ function result() {
     head(value, x, 343, 32, milk);
   });
   if (end) label("Пустой рюкзак весит ровно столько, сколько ты.", 73, 384, 18, grey);
-  options(73, pause ? 371 : 411, 414, 48);
+  options(73, pause ? 398 : 425, 414, 48);
 }
 
 export { controlsTable, result };

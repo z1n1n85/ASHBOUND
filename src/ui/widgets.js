@@ -36,7 +36,9 @@ function actionButton(x, y, w, h, name, f, on, index, icon = false) {
   hot(x, y, w, h, f, index);
 }
 function options(x, y, w = 395, h = 51) {
-  opts().forEach(([name, f], i) =>
+  const rows = opts();
+  relief(x - 48, y - 23, w + 96, rows.length * (h + 9) + 37, "rack");
+  rows.forEach(([name, f], i) =>
     actionButton(x, y + i * (h + 9), w, h, name, f, i === menuState.selection, i, true),
   );
 }

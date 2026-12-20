@@ -1,6 +1,7 @@
 import { atlases, cover } from "../art/assets.js";
 import { canvas, g } from "../engine/canvas.js";
-import { box, ink, milk, path, rect, red, white } from "../engine/draw.js";
+import { ink, milk, path, rect, red, white } from "../engine/draw.js";
+import { relief } from "./frames.js";
 import { label } from "../engine/font.js";
 import { palette } from "../engine/palette.js";
 import { rng } from "../engine/random.js";
@@ -69,9 +70,8 @@ function title() {
     w = 364,
     h = 126;
   rect(X - 5, Y - 5, w + 10, h + 10, "#09090deb");
-  box(X - 2, Y, w, h, "#3f7584", 3);
-  box(X + 2, Y, w, h, "#74342b", 3);
-  box(X, Y, w, h, milk, 3);
+  relief(X - 22, Y - 18, w + 44, h + 36, "vault");
+  rect(X + 8, Y + 12, w - 16, h - 24, ink);
   opts().forEach(([name, f], i) => {
     let y = Y + 38 + i * 49,
       active = menuState.selection === i;

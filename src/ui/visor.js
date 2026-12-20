@@ -1,5 +1,6 @@
 import { canvas, g } from "../engine/canvas.js";
 import { palette } from "../engine/palette.js";
+import { crest, rib, sensor } from "./carapace.js";
 
 // Coordinates run inward from each corner. Rasterize the metalwork once at half resolution.
 function mount(right, bottom, w, h, light) {
@@ -33,22 +34,6 @@ function mount(right, bottom, w, h, light) {
     c.setLineDash([]);
     c.lineWidth = 1;
   }
-  function socket(x, y, r) {
-    for (const [size, col] of [
-      [r + 2, 0],
-      [r, 7],
-      [r - 1, 4],
-      [r - 3, 0],
-      [r - 5, light],
-    ]) {
-      c.beginPath();
-      c.arc(x, y, size, 0, Math.PI * 2);
-      c.fillStyle = palette[col];
-      c.fill();
-    }
-    c.fillStyle = palette[9];
-    c.fillRect(x - 2, y - 2, 2, 1);
-  }
   const lip = right && !bottom ? 36 : 20;
   plate([-2, -2, w + 18, -2, w, 17, w, h - 12, 31, h - 6, -2, h + lip], 0, 0);
   plate([-1, -1, w + 11, -1, w - 5, 14, w - 13, h - 8, 28, h - 9, -1, h + lip - 6], 2, 5);
@@ -71,14 +56,34 @@ function mount(right, bottom, w, h, light) {
     c.fillStyle = palette[4];
     c.fillRect(2, y + 4, 8, 5);
   }
-  socket(9, 8, 8);
-  socket(w - 12, 7, 7);
-  socket(9, h - 7, 8);
+  crest(c, 78, 17);
+  c.save();
+  c.transform(0, 1, 1, 0, 0, 0);
+  crest(c, 62, 15);
+  c.restore();
+  c.save();
+  c.translate(w - 31, 0);
+  crest(c, 65, 21);
+  c.restore();
+  c.save();
+  c.translate(0, h - 6);
+  crest(c, 76, lip);
+  c.restore();
+  for (let i = 0; i < 6; i++) {
+    const y = h + lip + 9 - i * 5;
+    rib(c, -5, y, 10 + i * 2, h - 4, 56 + i * 4, h - 4, 4, i % 2 === 0);
+    rib(c, w + 30 - i * 5, -3, w - 4, 6 + i * 2, w - 5, 32 + i * 2, 4, i % 3 === 0);
+  }
+  sensor(c, 9, 8, 9, palette[light]);
+  sensor(c, w + 1, 7, 8, palette[light]);
+  sensor(c, 9, h + 1, 9, palette[light]);
   if (!right && !bottom) {
     plate([6, 48, 141, 48, 141, 84, 128, 98, 15, 98, -2, 111, -2, 67], 1, 7);
     hose(165, 46, 149, 49, 135, 84);
     hose(47, 93, 13, 97, -7, 112);
-    socket(133, 90, 7);
+    for (let i = 0; i < 7; i++) rib(c, 133, 91 - i * 5, 146, 58 - i, 177 - i * 3, 50, 4, i % 2 === 0);
+    rib(c, 15, 95, 101, 105, 145, 86, 3, true);
+    sensor(c, 137, 87, 9, palette[light]);
   }
   return { image, right, bottom };
 }
