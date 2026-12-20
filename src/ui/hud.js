@@ -22,8 +22,10 @@ import { casing, inscription, relief } from "./frames.js";
 import { mapView } from "./map.js";
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "./widgets.js";
+import { visor } from "./visor.js";
 
 function hud() {
+  visor();
   let dest = bagState.items
       .map((q) => worldState.stops[q.to])
       .find(
