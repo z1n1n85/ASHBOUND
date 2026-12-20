@@ -6,6 +6,11 @@ export function mechanical(e) {
 export function weaponDamage(base, slot, enemy) {
   return slot === 2 && mechanical(enemy) ? base * 1.5 : base;
 }
+// Double the previous integer hit after applying the district bonus.
+export function enemyDamage(type, tier, projectile) {
+  const scale = tier === 3 ? (projectile ? 1.18 : 1.32) : 1;
+  return 2 * Math.round(type.damage * scale);
+}
 const species = [
   // The optional last field restricts the species to a layer (0 crypt, 1 outpost, 2 heights).
   ["ЛОВЕЦ", 52, 0.9, 1.15, 1.18, 0, 11, 1.06],

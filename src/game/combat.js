@@ -1,11 +1,11 @@
 import { behaviour } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
-import { species } from "../data/enemies.js";
+import { enemyDamage, species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
 import { elevation, move, spaceFree } from "../engine/collision.js";
 import { amber } from "../engine/draw.js";
 import { N, cell, center } from "../engine/grid.js";
-import { abs, atan2, clamp, cos, dist, floor, max, min, round, sin } from "../engine/math.js";
+import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { clear } from "../engine/visibility.js";
 import { RISE } from "./architecture.js";
@@ -181,7 +181,7 @@ function fight(dt) {
     if (seen && e.cd < 0 && d < type.reach) {
       e.attack = 0.32;
       playState.run.combatEnd = playState.gameTime + 7;
-      if (!ranged || d < 1) hurt(round(type.damage * (e.tier === 3 ? 1.32 : 1)), e);
+      if (!ranged || d < 1) hurt(enemyDamage(type, e.tier, false), e);
       else {
         worldState.shots.push({
           x: e.x,
@@ -189,7 +189,7 @@ function fight(dt) {
           z: e.z || 0,
           dz: (((playState.player.z || 0) - (e.z || 0)) * type.shot) / max(0.1, d),
           origin: { x: e.x, y: e.y },
-          damage: round(type.damage * (e.tier === 3 ? 1.18 : 1)),
+          damage: enemyDamage(type, e.tier, true),
           vx: cos(a) * type.shot,
           vy: sin(a) * type.shot,
           art: orb,
