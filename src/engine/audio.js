@@ -147,7 +147,7 @@ function scoreMusic() {
   src.buffer = soundState.scores[id] ??= compose(id);
   src.loop = true;
   src.connect(amp);
-  amp.connect(soundState.audioCtx.destination);
+  amp.connect(soundState.master);
   amp.gain.value = 0;
   now = soundState.audioCtx.currentTime;
   amp.gain.setValueAtTime(0, now);
@@ -157,7 +157,12 @@ function scoreMusic() {
 }
 function initSound() {
   try {
-    soundState.audioCtx ??= new AudioContext();
+    if (!soundState.audioCtx) {
+      const ctx = (soundState.audioCtx = new AudioContext());
+      soundState.master = ctx.createGain();
+      soundState.master.gain.value = soundState.enabled ? soundState.volume / 100 : 0;
+      soundState.master.connect(ctx.destination);
+    }
     if (soundState.audioCtx.state === "suspended") soundState.audioCtx.resume().catch(() => {});
   } catch {}
 }
@@ -173,7 +178,7 @@ function sound(freq, d, type = "sine", vol = 0.09, end = freq) {
   a.gain.setValueAtTime(vol, tm);
   a.gain.exponentialRampToValueAtTime(0.0001, tm + d);
   o.connect(a);
-  a.connect(c.destination);
+  a.connect(soundState.master);
   o.start();
   o.stop(tm + d);
 }
@@ -185,7 +190,7 @@ function hiss(d, vol) {
     o = c.createBufferSource();
   for (let i = 0; i < s.length; i++) s[i] = (Math.random() * 2 - 1) * vol * (1 - i / s.length) ** 3;
   o.buffer = b;
-  o.connect(c.destination);
+  o.connect(soundState.master);
   o.start();
 }
 function chime() {
@@ -199,12 +204,21 @@ function rumble(duration, power) {
         .catch(() => {});
   } catch {}
 }
-function toggleSound() {
-  soundState.enabled = !soundState.enabled;
+export function setVolume(value) {
+  if (!Number.isFinite(value)) return;
+  const volume = Math.max(0, min(100, round(value)));
+  soundState.enabled = volume > 0;
+  if (volume) soundState.volume = volume;
+  if (soundState.master)
+    soundState.master.gain.setTargetAtTime(volume / 100, soundState.audioCtx.currentTime, 0.012);
   scoreMusic();
   try {
     localStorage.setItem("mgSound", soundState.enabled ? "1" : "0");
+    localStorage.setItem("ashVolume", soundState.volume);
   } catch {}
+}
+function toggleSound() {
+  setVolume(soundState.enabled ? 0 : soundState.volume);
   sound(560, 0.13);
 }
 

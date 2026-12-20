@@ -1,4 +1,5 @@
-import { sound, toggleSound } from "../engine/audio.js";
+import { sound } from "../engine/audio.js";
+import { settingsKey } from "./settings.js";
 import { el } from "../engine/canvas.js";
 import { clamp } from "../engine/math.js";
 import { climbTap } from "../game/climbing.js";
@@ -34,6 +35,7 @@ function release() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 function menu(m) {
+  menuState.sliderDrag = null;
   soundState.combatUntil = 0;
   menuState.mode = m;
   menuState.selection = 0;
@@ -44,9 +46,11 @@ function menu(m) {
 function pause() {
   if (menuState.mode === "play") menu("pause");
 }
-function help() {
+function settings() {
   menuState.previous = menuState.mode;
-  menu("help");
+  menuState.returnSelection = opts().findIndex(([, action]) => action === settings);
+  menuState.settingsTab = 0;
+  menu("settings");
 }
 function opts() {
   if (menuState.mode === "cancelLoad")
@@ -64,8 +68,7 @@ function opts() {
           menu("intro");
         },
       ],
-      ["УПРАВЛЕНИЕ", help],
-      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+      ["НАСТРОЙКИ", settings],
     ];
   if (menuState.mode === "pause")
     return [
@@ -78,8 +81,7 @@ function opts() {
         },
       ],
       ["КАРТА", openMap],
-      ["УПРАВЛЕНИЕ", help],
-      ["ЗВУК   " + (soundState.enabled ? "ВКЛ" : "ВЫКЛ"), toggleSound],
+      ["НАСТРОЙКИ", settings],
       ["ЗАВЕРШИТЬ РЕЙС", () => menu("confirm")],
     ];
   if (menuState.mode === "confirm")
@@ -185,10 +187,7 @@ function act(k) {
     if (!bagState.hand && (k === "bag" || k === "pause" || k === "go")) endBag();
     return;
   }
-  if (menuState.mode === "help") {
-    if (["yes", "back", "pause", "go"].includes(k)) menu(menuState.previous);
-    return;
-  }
+  if (menuState.mode === "settings") return settingsKey(k, dx, dy);
   if (menuState.mode === "map") {
     if (["yes", "map", "back", "pause", "go"].includes(k)) closeMap();
     if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);

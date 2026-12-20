@@ -7,14 +7,10 @@ import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { profileState } from "../state/profile.js";
 import { worldState } from "../state/world.js";
-import { inscription, relief } from "./frames.js";
-import { fullscreen, menu } from "./navigation.js";
-import { backdrop, keyName, logo, options, screenHeading, simpleBtn } from "./widgets.js";
+import { inscription } from "./frames.js";
+import { backdrop, logo, options } from "./widgets.js";
 
-function helpScreen() {
-  backdrop(0.91);
-  relief(22, 13, 1236, 692, "vault");
-  screenHeading("УПРАВЛЕНИЕ", "ПАМЯТКА КУРЬЕРА");
+function controlsTable() {
   let rows = [
     ["Движение и обзор", "WASD + мышь / стрелки", "Левый и правый стики"],
     ["Стрелять / сменить оружие", "ЛКМ / Q или 1–5", "RT / LB и RB"],
@@ -49,8 +45,6 @@ function helpScreen() {
     16,
     white,
   );
-  simpleBtn(56, 642, 370, keyName("ESC", "B") + "  НАЗАД", () => menu(menuState.previous), true);
-  simpleBtn(850, 642, 374, "F10  ВО ВЕСЬ ЭКРАН", fullscreen);
 }
 function result() {
   backdrop(0.71);
@@ -101,4 +95,4 @@ function result() {
   options(73, pause ? 371 : 411, 414, 48);
 }
 
-export { helpScreen, result };
+export { controlsTable, result };

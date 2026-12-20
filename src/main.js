@@ -13,6 +13,7 @@ import { deviceState } from "./state/device.js";
 import { menuState } from "./state/menu.js";
 import { playState } from "./state/play.js";
 import { soundState } from "./state/sound.js";
+import { viewState } from "./state/view.js";
 import { tradeState } from "./state/trade.js";
 import { worldState } from "./state/world.js";
 import { climbScreen } from "./ui/climb.js";
@@ -21,7 +22,8 @@ import { bag } from "./ui/inventory.js";
 import { mapScreen } from "./ui/map.js";
 import { title } from "./ui/menu.js";
 import { relayScreen } from "./ui/relay.js";
-import { helpScreen, result } from "./ui/screens.js";
+import { result } from "./ui/screens.js";
+import { settingsScreen } from "./ui/settings.js";
 import { shopScreen } from "./ui/trade.js";
 
 // The input module installs listeners once. No game state lives on window.
@@ -49,6 +51,9 @@ function loop(now) {
               menuState.mode === "relay" ? playState.run.relay.turns : 0,
               deviceState.usingPad,
               soundState.enabled,
+              soundState.volume,
+              menuState.settingsTab,
+              viewState.fov,
               deviceState.mouseX,
               deviceState.mouseY,
               menuState.alertTime > 0 ? menuState.alert : "",
@@ -72,7 +77,7 @@ function loop(now) {
   } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
   else if (menuState.mode === "bag") bag();
   else if (menuState.mode === "map") mapScreen();
-  else if (menuState.mode === "help") helpScreen();
+  else if (menuState.mode === "settings") settingsScreen();
   else if (menuState.mode === "shop") shopScreen();
   else if (menuState.mode === "relay") relayScreen();
   else result();

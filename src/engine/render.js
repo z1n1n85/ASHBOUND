@@ -1,7 +1,8 @@
 import { wardenFrame } from "../art/warden.js";
 import { beings } from "../art/load.js";
 import { guns } from "../art/weapons.js";
-import { F, H, W, buf, frame, v, view, zBuf } from "../art/world.js";
+import { H, W, buf, frame, v, view, zBuf } from "../art/world.js";
+import { focalLength } from "../state/view.js";
 import { species } from "../data/enemies.js";
 import { gunCol } from "../data/weapons.js";
 import { g } from "./canvas.js";
@@ -18,7 +19,7 @@ import { sceneState } from "../state/scene.js";
 import { transitState } from "../state/transit.js";
 import { worldState } from "../state/world.js";
 
-function surfaces(dx, dy, eye, hor) {
+function surfaces(dx, dy, eye, hor, F) {
   function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
     let poly = [],
       a;
@@ -212,6 +213,7 @@ function surfaces(dx, dy, eye, hor) {
 }
 
 function renderWorld() {
+  const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
     eye = 0.51 + (playState.player.z || 0) - 0.32 * down,
     ride = menuState.mode === "transit" && min(transitState.transitTo, transitState.transitFrom) === 0;
@@ -320,7 +322,7 @@ function renderWorld() {
       buf[x + y * W] = tint(f, lit ? 1.17 : light * (l > 59 ? 0.79 : 1), hz);
     }
   }
-  surfaces(dx, dy, eye, hor);
+  surfaces(dx, dy, eye, hor, F);
   v.putImageData(frame, 0, 0);
   v.imageSmoothingEnabled = false;
   let all = [];

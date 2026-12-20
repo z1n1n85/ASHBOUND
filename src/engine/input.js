@@ -36,7 +36,15 @@ window.addEventListener("keydown", (e) => {
   if (bindings[e.code] || e.code.startsWith("Shift")) e.preventDefault();
   deviceState.usingPad = false;
   deviceState.keys.add(e.code);
-  if (e.repeat) return;
+  if (
+    e.repeat &&
+    !(
+      menuState.mode === "settings" &&
+      menuState.settingsTab &&
+      ["left", "right"].includes(bindings[e.code])
+    )
+  )
+    return;
   initSound();
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();
@@ -73,6 +81,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => deviceState.keys.delete(e.code));
 window.addEventListener("blur", () => {
+  menuState.sliderDrag = null;
   deviceState.keys.clear();
   deviceState.mouseFire = deviceState.mouseAim = false;
   pause();
@@ -106,6 +115,10 @@ el.onmousemove = (e) => {
     return;
   }
   coords(e);
+  if (menuState.sliderDrag && e.buttons & 1) {
+    menuState.sliderDrag(deviceState.mouseX);
+    return;
+  }
   if (menuState.mode === "bag" && bagState.hand) {
     if (
       !bagState.drag ||
@@ -154,6 +167,7 @@ el.onmousedown = (e) => {
 };
 window.addEventListener("mouseup", (e) => {
   if (e.button === 0) {
+    menuState.sliderDrag = null;
     deviceState.mouseFire = false;
     if (menuState.mode === "bag" && bagState.hand && bagState.drag) {
       coords(e);

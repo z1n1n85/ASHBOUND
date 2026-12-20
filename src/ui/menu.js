@@ -65,9 +65,9 @@ function title() {
   g.drawImage(ashMark, 52, 74, ashMark.width * 2, ashMark.height * 2);
   g.restore();
   let X = 64,
-    Y = 465,
+    Y = 514,
     w = 364,
-    h = 175;
+    h = 126;
   rect(X - 5, Y - 5, w + 10, h + 10, "#09090deb");
   box(X - 2, Y, w, h, "#3f7584", 3);
   box(X + 2, Y, w, h, "#74342b", 3);

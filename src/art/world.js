@@ -33,7 +33,6 @@ const themes = [
 ];
 const W = 512,
   H = 288,
-  F = 277,
   view = canvas(W, H),
   v = view.getContext("2d", { willReadFrequently: true }),
   frame = v.createImageData(W, H),
@@ -111,4 +110,4 @@ function worldArt(stage) {
 
 // Small pixel sprites are drawn in mirrored halves, with separate walking frames.
 
-export { F, H, W, buf, frame, heavens, themes, v, view, worldArt, zBuf };
+export { H, W, buf, frame, heavens, themes, v, view, worldArt, zBuf };
