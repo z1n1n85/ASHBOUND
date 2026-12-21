@@ -2,6 +2,7 @@ import { aimHeight, shotOffset } from "../engine/aim.js";
 import { legacy } from "./sovereigns.js";
 import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
+import { medkit } from "../data/merchants.js";
 import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
 import { bounty, weaponDamage } from "../data/enemies.js";
@@ -93,8 +94,9 @@ function takeLoot(o = nearbyLoot()) {
   }
   if (o.id === 1) {
     if (playState.player.hp >= 100) return message("ЗДОРОВЬЕ ПОЛНОЕ");
-    playState.player.hp = min(100, playState.player.hp + 36);
-    message("АПТЕЧКА   +36", 1.3);
+    const amount = min(medkit.healing, 100 - playState.player.hp);
+    playState.player.hp += amount;
+    message("АПТЕЧКА   +" + amount, 1.3);
   }
   if (o.id === 2) {
     if (playState.player.armor >= 75) return message("БРОНЯ ЦЕЛА");
