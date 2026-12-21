@@ -1,5 +1,6 @@
 import { pitchAfter, updateLean } from "../engine/aim.js";
 import { cursorStep } from "./pins.js";
+import { replenishOnEntry } from "./bestiary.js";
 import { recordStep } from "./scan.js";
 import { freeSprint } from "./pack.js";
 import { stepOmen } from "./omens.js";
@@ -179,6 +180,7 @@ function update(dt) {
     (cos(playState.player.angle) * y - sin(playState.player.angle) * side) * speed + drift,
     (sin(playState.player.angle) * y + cos(playState.player.angle) * side) * speed,
   );
+  replenishOnEntry(worldState, tile, cell(playState.player));
   if (deviceState.mouseFire || key("Space") || btn(7)) fireWeapon();
   fight(dt);
   if (menuState.mode === "play") collectAmmo();

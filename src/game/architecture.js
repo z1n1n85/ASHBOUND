@@ -220,6 +220,7 @@ function buildArchitecture(z, nodes, sites, roads) {
   B.nodes = nodes;
   placeMachinery(B,worldState,z);
   junctions(B, worldState);
+  B.population = worldState.enemies.filter(e => !e.boss).map(e => ({ ...e }));
   return B;
 }
 
