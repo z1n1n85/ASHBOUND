@@ -27,3 +27,13 @@ export function payment(items, balance) {
 export function credits(n) {
   return (n > 0 ? "+" : "") + n + " КР";
 }
+
+// A terminal settles all carried parcels for its address in one transaction.
+export function deliveries(items, stops, balance) {
+  const groups = [];
+  for (const station of stops) {
+    const cargo = items.filter(q => !q.equip && q.to === station.id);
+    if (cargo.length) groups.push({ station, cargo, amount: payment(cargo, balance) });
+  }
+  return groups;
+}

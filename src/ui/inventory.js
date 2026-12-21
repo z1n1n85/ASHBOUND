@@ -8,7 +8,7 @@ import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "
 import { label } from "../engine/font.js";
 import { clamp, floor, max, min, round } from "../engine/math.js";
 import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
-import { payment, credits } from "../game/payment.js";
+import { deliveries, fee, payment, credits } from "../game/payment.js";
 import { condition } from "../game/run.js";
 import { endBag, packBonuses, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
@@ -19,6 +19,7 @@ import { playState } from "../state/play.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
 import { inscription, ironBoard, relief, seal, trim } from "./frames.js";
+import { sealOf } from "./map.js";
 import { act } from "./navigation.js";
 import { equipBox, iconFor } from "./trade.js";
 import { hot, keyName, simpleBtn } from "./widgets.js";
@@ -102,6 +103,46 @@ function packGuide(f) {
     label(bonus, x, 82, 15, color, "left", "", g, 259);
   });
 }
+function activeOrders() {
+  const stops = worldState.stops;
+  const groups = deliveries(bagState.items, stops, playState.run.coins);
+  const pickup = stops.find(s => s.returns?.length);
+  inscription("АКТИВНЫЕ ЗАКАЗЫ", RX + 2, 128, 20, white);
+  if (!groups.length && !pickup) {
+    label("Нет активных заказов", RX + 264, GY + 188, 19, grey, "center");
+    return;
+  }
+  // One header per station and one line per parcel. Reserve space for a return pickup.
+  const lines = groups.reduce((n, group) => n + group.cargo.length + 1, pickup ? 2 : 0);
+  const step = min(40, floor(368 / lines));
+  const size = min(18, step - 4);
+  let y = GY + 4 + floor(step / 2);
+  for (const { station, cargo, amount } of groups) {
+    rect(RX + 5, y - floor(step / 2), 518, step - 2, "#211f26");
+    if (step >= 26) sealOf(station, RX + 25, y, step >= 36 ? 2 : 1);
+    label(station.name.toUpperCase(), RX + 50, y, size, white);
+    label(["−1", "0", "+1"][station.level], RX + 315, y, size, ice, "right");
+    label(credits(amount), RX + 506, y, size, amount < 0 ? red : gold, "right");
+    y += step;
+    for (const q of cargo) {
+      const penalty = q.hp < 50;
+      objectIcon(q, RX + 8, y - step / 2 + 2, 34, step - 4);
+      label(q.name, RX + 50, y, size, milk, "left", "", g, 243);
+      label(q.hp + "%", RX + 365, y, size, penalty ? red : q.hp < 100 ? amber : grey, "right");
+      if (cargo.length > 1)
+        label(credits(fee(q)), RX + 506, y, size, penalty ? red : grey, "right");
+      else if (penalty) label("ШТРАФ", RX + 506, y, size, red, "right");
+      y += step;
+    }
+  }
+  if (pickup) {
+    const q = pickup.returns[0];
+    label("ЗАБРАТЬ   /   " + pickup.name.toUpperCase(), RX + 16, y, size, amber);
+    label(q.name + "   /   " + targetName(q), RX + 16, y + step, size, milk, "left", "", g, 370);
+    label(credits(fee(q)), RX + 506, y + step, size, gold, "right");
+  }
+}
+
 function bag() {
   ironBoard();
   let todo = pending(),
@@ -133,6 +174,7 @@ function bag() {
         rect(u - 2, v - 2, 4, 4, "#604f44");
       }
   }
+  if (!todo.length && !bagState.dropping && !bagState.loadout && !tradeState.purchase) activeOrders();
   let toRight = bagState.hand ? bagState.hand.right : bagState.dropping;
   g.save();
   g.translate(639, 362);
