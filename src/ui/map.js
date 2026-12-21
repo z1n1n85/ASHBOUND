@@ -128,7 +128,7 @@ function mapScreen() {
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
   mapView(48, 46, 627 / N);
-  label("Т — трос с альпкомплектом. Стрелки — пандус.", 48, 699, 16, grey);
+  label("Т — трос. Стрелки — подъём. Серый настил — галерея.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
   for (let i = 0; i < 3; i++) {

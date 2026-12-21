@@ -223,9 +223,9 @@ function fight(dt) {
       move(e, cos(a) * speed, sin(a) * speed, 0.23);
     }
     for (let f of worldState.enemies)
-      if (!f.sentry && f !== e && abs(f.x - e.x) < 0.55 && abs(f.y - e.y) < 0.55 && dist(f, e) < 0.56)
+      if (!f.sentry && f !== e && abs((e.z || 0) - (f.z || 0)) < 0.6 && abs(f.x - e.x) < 0.55 && abs(f.y - e.y) < 0.55 && dist(f, e) < 0.56)
         move(e, (e.x - f.x) * dt * 3, (e.y - f.y) * dt * 3);
-    if (d < 0.58) move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
+    if (d < 0.58 && abs((e.z || 0) - (playState.player.z || 0)) < 0.6) move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
   }
   for (let o of worldState.shots) {
     o.x += dt * o.vx;

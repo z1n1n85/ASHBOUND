@@ -187,12 +187,24 @@ function surfaces(dx, dy, eye, hor, F) {
     quad([pt(a, b, u), pt(b, b, u), pt(b, d, 0), pt(a, d, 0)], 19, 1, 3, 0, 1.33);
     for (let x of [a, b]) quad([pt(x, b, u), pt(x, d, 0), pt(x, d, -0.01), pt(x, b, 0)], 13, 4, 1);
     quad([pt(a, b, u), pt(b, b, u), pt(b, b, 0), pt(a, b, 0)], 13, 2, 1);
+    if (h.gallery) continue;
     for (let z of [u, u - 0.115])
       quad([pt(a, a, z), pt(-a, a, z), pt(-a, b, z), pt(a, b, z)], 20, 7, 2, 0, z === u ? 1.3 : 0.65);
     for (let y of [a, b])
       quad([pt(a, y, u), pt(-a, y, u), pt(-a, y, u - 0.115), pt(a, y, u - 0.115)], 21, 7, 1);
     for (let x of [a, -a])
       quad([pt(x, a, u), pt(x, b, u), pt(x, b, u - 0.115), pt(x, a, u - 0.115)], 21, 2, 1);
+  }
+  for (const { x, y, w, h } of worldState.arch.slabs) {
+    const rx = x + w / 2 - playState.player.x, ry = y + h / 2 - playState.player.y;
+    if (dx * rx + dy * ry < -(abs(dx) * w + abs(dy) * h) / 2) continue;
+    const top = RISE, low = top - 0.115;
+    const z = eye >= top ? top : low;
+    quad([[x,y,z], [x+w,y,z], [x+w,y+h,z], [x,y+h,z]], 20, w, h, 0, z === top ? 1.24 : 0.63);
+    for (const j of [y, y+h])
+      quad([[x,j,top], [x+w,j,top], [x+w,j,low], [x,j,low]], 21, w, 1);
+    for (const i of [x, x+w])
+      quad([[i,y,top], [i,y+h,top], [i,y+h,low], [i,y,low]], 21, h, 1);
   }
   if (worldState.arch.slab && dist(worldState.arch.slab, playState.player) < 16) {
     let { x, y } = worldState.arch.slab;

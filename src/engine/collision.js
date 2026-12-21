@@ -52,6 +52,7 @@ function visible(a, b) {
   let n = Math.ceil(dist(a, b) * 5),
     h = a.z || 0,
     z = b.z || 0;
+  if (abs(h - z) > 0.6 && n < 3) return false;
   for (let j = 1; j < n; j++) {
     let k = j / n,
       x = a.x + (b.x - a.x) * k,

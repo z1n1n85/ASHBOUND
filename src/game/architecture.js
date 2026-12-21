@@ -1,3 +1,4 @@
+import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
 import { cable } from "../art/cable.js";
@@ -26,6 +27,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       ramp: Array(len),
       rooms: [],
       halls: [],
+      slabs: [],
       slab: null,
     };
   B.sites = sites;
@@ -87,23 +89,17 @@ function buildArchitecture(z, nodes, sites, roads) {
     }
     B.slab = { x: worldState.cliff.x + 1.5, y: worldState.cliff.y };
   }
-  // One upper gallery per compound, plus two independent split-level halls.
-  let candidates = [];
-  let hasSide = (o) => D.some((d) => worldState.walls[cell(o) + 4 * d]);
-  for (let a of B.areas) {
-    let ready = shuffle(a.rooms.filter(hasSide));
-    if (ready.length) candidates.push(ready[0]);
-  }
-  candidates.push(
-    ...shuffle(
+  const patterns = shuffle([0, 1, 2]);
+  B.areas.forEach((area, i) => gallery(B, worldState, area, patterns[i], rand() < 0.5));
+  const hasSide = (o) => D.some((d) => worldState.walls[cell(o) + 4 * d]);
+  const candidates = shuffle(
       nodes.filter(
         (n) =>
           worldState.zone[cell(n)] === 1 &&
           ![...reserved, ...safe].some((s) => dist(n, s) < 6) &&
           hasSide(n),
       ),
-    ).slice(0, 4),
-  );
+    ).slice(0, 4);
   for (let o of candidates) {
     let m = cell(o),
       dirs = D.filter((d) => worldState.walls[m + 4 * d]);
@@ -190,7 +186,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       );
       if (!n) n = spots.pop();
       let q = center(n),
-        h = B.halls[j];
+        h = B.halls[j * 2];
       if (i === count[j] - 1 && h) q = { ...center(cell(h) - 2 * h.V), z: RISE };
       used.push(q);
       supply(q, j);
