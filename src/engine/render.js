@@ -1,4 +1,5 @@
 import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
+import { skyline } from "../art/spires.js";
 import { signFrame } from "../art/signs.js";
 import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
@@ -285,6 +286,7 @@ function renderWorld() {
     ),
     mid = W / 2;
   const crypt = worldState.level === 0, vault = 3.25;
+  const towers = crypt ? [] : skyline(worldState.arch.sites,playState.player,dx,dy,F,hor,eye,W);
   const skyRow = round(1800 * (playState.player.angle / TAU + 1)),
     boost = sceneState.flash > 0 ? 0.46 : 0;
   if (!crypt) {
@@ -363,6 +365,15 @@ function renderWorld() {
         const px = sceneState.skyData[sx + skyOffsets[y]];
         depthMap[x + y * W] = d;
         buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
+      }
+    }
+    for(const tower of towers){
+      const u=floor((x-tower.mid)*16/tower.k+48);
+      if(u<0||u>=96)continue;
+      for(let y=max(0,Math.ceil(tower.base-13*tower.k));y<min(y0,tower.base);y++){
+        const t=floor(208+(y-tower.base)*16/tower.k);
+        const pixel=tower.pixels[t*96+u];
+        if(pixel>>>24>127)buf[y*W+x]=tint(pixel,0.93,min(0.63,tower.d*.011));
       }
     }
     let a = sceneState.tex[hit.id],
