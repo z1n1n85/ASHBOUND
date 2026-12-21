@@ -4,13 +4,15 @@ import { pick, rand, ri } from "../engine/random.js";
 import { pathTo, shuffle } from "./routes.js";
 import { worldState } from "../state/world.js";
 
-export function sealPerimeter(walls, high) {
+export function sealWalls(walls, high) {
   for (let i = 0; i < N; i++) {
     for (const n of [i, N * N - 1 - i, i * N, i * N + N - 1]) {
       if (!walls[n]) walls[n] = 2;
-      high[n] = 3;
     }
   }
+  // Rays stop at the first occupied tile, often several cells inside the grid.
+  for (let i = 0; i < walls.length; i++)
+    if (walls[i]) high[i] = Math.max(3, high[i]);
 }
 
 function makeMap() {

@@ -9,7 +9,7 @@ import { D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, max } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { addEnemy } from "./bestiary.js";
-import { districts, sealPerimeter } from "./map.js";
+import { districts, sealWalls } from "./map.js";
 import { shuffle } from "./routes.js";
 import { ammoType, supply } from "./weapons.js";
 import { worldState } from "../state/world.js";
@@ -57,7 +57,6 @@ function buildArchitecture(z, nodes, sites, roads) {
         worldState.wind[n] = 0;
         B.room[n] = type;
         worldState.ground[n] = type === 2 ? 15 : 11;
-        B.high[n] = 1.36;
       }
     for (let d of D) {
       let edge = m + 4 * d;
@@ -118,14 +117,9 @@ function buildArchitecture(z, nodes, sites, roads) {
         if (y <= -2) B.deck[i] = 1;
         else if (x <= -2 && y <= 2) B.ramp[i] = room;
       }
-    for (let j = -4; j <= 4; j++)
-      for (let i = -4; i <= 4; i++) {
-        let n = m + i + j * N;
-        if (worldState.walls[n] && !B.room[n]) B.high[n] = 2.4;
-      }
   }
   courts(B, nodes);
-  sealPerimeter(worldState.walls, B.high);
+  sealWalls(worldState.walls, B.high);
   markTrail(B);
   reserved.push(...B.courts);
   let allowed = (o) =>

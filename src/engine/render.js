@@ -163,6 +163,12 @@ function surfaces(dx, dy, eye, hor, F) {
             s < 0 ? k : 1 - k,
             1.27,
           );
+        const roof = worldState.level === 0 ? 3.25 : 3;
+        const face = s * 0.495;
+        quad(
+          [pt(-0.5, roof, face), pt(0.5, roof, face), pt(0.5, 1.36, face), pt(-0.5, 1.36, face)],
+          a.type === 2 ? 13 : 10, 1, roof - 1.36,
+        );
         quad(
           [
             pt(-0.5, 1.36, s * 0.495),
@@ -327,7 +333,7 @@ function renderWorld() {
         floor(playState.player.x + vx * (d + 0.00001)) +
         N * floor(playState.player.y + vy * (d + 0.00001)),
       // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
-      height = crypt ? vault : worldState.arch.high[idx] || 1,
+      height = crypt ? vault : worldState.arch.high[idx] || 3,
       top = hor - size * (height - eye),
       bottom = hor + size * eye,
       y0 = clamp(Math.ceil(top), 0, H),
@@ -349,7 +355,7 @@ function renderWorld() {
       const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
       for (let y = 0; y < y0; y++) {
         const px = sceneState.skyData[sx + skyOffsets[y]];
-        depthMap[x + y * W] = 1e5;
+        depthMap[x + y * W] = d;
         buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
       }
     }
