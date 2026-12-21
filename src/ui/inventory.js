@@ -20,9 +20,9 @@ import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
 import { inscription, ironBoard, relief, seal, trim } from "./frames.js";
 import { sealOf } from "./map.js";
-import { act } from "./navigation.js";
+import { act, opts } from "./navigation.js";
 import { equipBox, iconFor } from "./trade.js";
-import { hot, keyName, simpleBtn } from "./widgets.js";
+import { actionButton, hot, keyName, simpleBtn } from "./widgets.js";
 
 function objectIcon(q, x, y, w, h) {
   let img = q.heart != null ? hearts[q.heart] : q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
@@ -141,6 +141,19 @@ function activeOrders() {
     label(q.name + "   /   " + targetName(q), RX + 16, y + step, size, milk, "left", "", g, 370);
     label(credits(fee(q)), RX + 506, y + step, size, gold, "right");
   }
+}
+
+function declineDialog() {
+  menuState.clicks = [];
+  rect(0, 0, 1280, 720, "#05070b85");
+  relief(361, 246, 558, 228, "vault");
+  rect(390, 275, 500, 170, ink);
+  inscription("ОТКАЗАТЬСЯ ОТ ЗАКАЗА?", 640, 302, 26, white, "center");
+  label("Вернётся прежняя укладка.", 640, 341, 18, milk, "center");
+  label("Остальные заказы сохранятся.", 640, 365, 18, milk, "center");
+  opts().forEach(([name, choose], i) =>
+    actionButton(403 + 244 * i, 389, 230, 46, name, choose, menuState.selection === i, i),
+  );
 }
 
 function bag() {
@@ -308,6 +321,7 @@ function bag() {
     () => act("go"),
     !todo.length && !bagState.hand,
   );
+  if (menuState.mode === "cancelLoad") declineDialog();
 }
 
 export { bag };

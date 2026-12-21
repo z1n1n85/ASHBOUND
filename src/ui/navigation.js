@@ -36,6 +36,7 @@ function release() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 function menu(m) {
+  menuState.clicks = [];
   menuState.sliderDrag = null;
   menuState.mode = m;
   menuState.selection = 0;
@@ -56,7 +57,7 @@ function opts() {
   if (menuState.mode === "cancelLoad")
     return [
       ["К ПОГРУЗКЕ", () => menu("bag")],
-      ["ОТКАЗАТЬСЯ ОТ ЗАКАЗА", declineOrder],
+      ["ОТКАЗАТЬСЯ", declineOrder],
     ];
   if (menuState.mode === "menu")
     return [

@@ -35,7 +35,7 @@ let lastFrame = 0,
   sceneKey = "";
 let lastMode, slideTime, underlay;
 function slidePanel(dt) {
-  const mode = menuState.mode;
+  const mode = menuState.mode === "cancelLoad" ? "bag" : menuState.mode;
   const panel = mode === "map" || mode === "bag";
   if (mode !== lastMode) {
     lastMode = mode;
@@ -48,6 +48,7 @@ function slidePanel(dt) {
     // Building the first floor plan or inventory frame can take an extra frame.
     slideTime += Math.min(dt, 0.04);
   }
+  if (menuState.mode === "cancelLoad") slideTime = 0.24;
   const t = panel ? clamp(slideTime / 0.24, 0, 1) : 1;
   const remaining = (1 - t) ** 3 * (1 + 2 * t);
   menuState.slideX = mode === "map" ? Math.round(remaining * 1280) : 0;
@@ -109,6 +110,7 @@ function loop(now) {
     renderWorld();
     hud();
   } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
+  else if (menuState.mode === "cancelLoad") bag();
   else if (menuState.mode === "bag" || menuState.mode === "map") {
     g.save();
     const { slideX, slideY } = menuState;

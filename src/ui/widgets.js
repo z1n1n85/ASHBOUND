@@ -71,4 +71,4 @@ function bar(x, y, w, h, value, c, n = 1) {
 
 const keyName = (kb, xbox) => (deviceState.usingPad ? xbox : kb);
 
-export { backdrop, bar, hot, keyName, logo, options, screenHeading, simpleBtn };
+export { actionButton, backdrop, bar, hot, keyName, logo, options, screenHeading, simpleBtn };

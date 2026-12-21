@@ -63,42 +63,37 @@ function deathBackdrop() {
 function result() {
   let dead = menuState.mode === "dead" || menuState.mode === "confirmDead",
     pause = menuState.mode === "pause",
-    cancel = menuState.mode === "cancelLoad",
     ask = menuState.mode.startsWith("confirm"),
     end = menuState.mode === "done";
   if (dead) deathBackdrop();
   else backdrop(0.71);
   logo(73, 72);
   inscription(
-    cancel
-      ? "ОТКАЗАТЬСЯ ОТ ЗАКАЗА?"
-      : ask
-        ? "ЗАВЕРШИТЬ РЕЙС?"
-        : dead
-          ? "СВЯЗЬ ПОТЕРЯНА"
-          : pause
-            ? "МЕНЮ"
-            : "ПЕЧАТЬ СНЯТА",
+    ask
+      ? "ЗАВЕРШИТЬ РЕЙС?"
+      : dead
+        ? "СВЯЗЬ ПОТЕРЯНА"
+        : pause
+          ? "МЕНЮ"
+          : "ПЕЧАТЬ СНЯТА",
     70,
     166,
     46,
     dead ? red : milk,
   );
   label(
-    cancel
-      ? "Вернётся прежняя укладка. Остальные заказы сохранятся."
-      : ask
-        ? "Прогресс рейса будет потерян."
-        : dead
-          ? "Возврат к терминалу. Ищите потерянное у знака ×."
-          : end
-            ? "ИТОГ   " +
-              score() +
-              " ОЧКОВ     /     РЕКОРД   " +
-              profileState.best +
-              "    /    " +
-              playState.run.receipt
-            : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
+    ask
+      ? "Прогресс рейса будет потерян."
+      : dead
+        ? "Возврат к терминалу. Ищите потерянное у знака ×."
+        : end
+          ? "ИТОГ   " +
+            score() +
+            " ОЧКОВ     /     РЕКОРД   " +
+            profileState.best +
+            "    /    " +
+            playState.run.receipt
+          : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
     74,
     226,
     21,
