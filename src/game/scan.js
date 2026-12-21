@@ -1,3 +1,4 @@
+import { lostWalk } from "./echoes.js";
 import { cell } from "../engine/grid.js";
 import { sound } from "../engine/audio.js";
 import { playState as game } from "../state/play.js";
@@ -9,8 +10,10 @@ export function pulse() {
     sound(113, 0.1);
     return;
   }
+  const cycle=run.echoCycle??0;
+  run.echoCycle=cycle+1;
   run.nextPulse = game.gameTime + 8;
-  run.pulse = { x: game.player.x, y: game.player.y, level: world.level, start: game.gameTime };
+  run.pulse = { walk: lostWalk(world,game.player,cycle), ghost: cycle%3===0, x: game.player.x, y: game.player.y, level: world.level, start: game.gameTime };
   sound(185, 0.65, "sine", 0.09, 900);
 }
 

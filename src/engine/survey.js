@@ -1,3 +1,4 @@
+import { pilgrims } from "../art/pilgrim.js";
 import { sealOf } from "../art/seals.js";
 import { ice, ink, amber, red, rect, box } from "./draw.js";
 import { label } from "./font.js";
@@ -28,6 +29,26 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
       const side=(i%W-W/2)*d/F;
       const distance=Math.hypot(game.player.x-pulse.x+d*dx-side*dy,game.player.y-pulse.y+d*dy+side*dx);
       if(Math.abs(distance-radius)<0.24)v.fillRect(i%W,Math.floor(i/W),1,1);
+    }
+  }
+  for(const [j,step] of pulse.walk.entries()){
+    if(j>age*9)break;
+    const p=project(step,0.04);
+    if(p){
+      const size=Math.min(8,Math.max(2,F*0.075/p[2]));
+      rect(p[0]+(j%2?1:-1)*size,p[1],size,size*.6,amber,v);
+    }
+  }
+  const pos=1+age*2.7, a=pulse.walk[Math.floor(pos)], b=pulse.walk[Math.floor(pos)+1];
+  if(pulse.ghost && a && b && age>0.22){
+    const t=pos%1;
+    const p=project({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},0.48);
+    if(p){
+      const h=F/p[2];
+      v.save();
+      v.globalAlpha*=0.64*Math.min(1,pulse.walk.length-1-pos);
+      v.drawImage(pilgrims[Math.floor(age*6)%2],p[0]-h*.3,p[1]-h*.52,h*.6,h);
+      v.restore();
     }
   }
   for(const step of world.arch.steps || []){
