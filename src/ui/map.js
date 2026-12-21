@@ -1,5 +1,5 @@
 import { themes } from "../art/world.js";
-import { floors, tiles, zoneCol, zones } from "../data/zones.js";
+import { floors, tiles } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
 import { mapProjection } from "../engine/compass.js";
 import { amber, box, gold, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
@@ -128,7 +128,6 @@ function mapScreen() {
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
   mapView(48, 46, 627 / N);
-  label("Т — трос. Стрелки — подъём. Серый настил — галерея.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
   for (let i = 0; i < 3; i++) {
@@ -153,7 +152,7 @@ function mapScreen() {
     label(s.name, x + 24, y, 16, milk);
     label(["−1", "0", "+1"][s.level], x + 206, y, 16, ice, "right");
   });
-  label("СТАНЦИИ СЛОЯ   /   + ЕСТЬ ЗАКАЗ", 730, 372, 16, amber);
+  label("СТАНЦИИ СЛОЯ", 730, 372, 16, amber);
   L.arch.sites
     .filter((o) => o.kind === "terminal")
     .sort((a, b) => a.mapId - b.mapId)
@@ -161,22 +160,10 @@ function mapScreen() {
       let x = 745 + (j % 2) * 249,
         y = 407 + floor(j / 2) * 37;
       sealOf(o, x, y);
-      label((o.returns?.length ? "ОБР. " : o.issued ? "" : "+ ") + o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
+      label(o.name, x + 26, y, 16, milk);
     });
-  label(
-    "К  Альпкомплект   " + (worldState.hasGear ? "ВЗЯТ" : "НА ЗАСТАВЕ"),
-    728,
-    478,
-    16,
-    worldState.hasGear ? ice : milk,
-  );
-  label("С  Скала    Л  Лифт    ///  Ветер", 728, 506, 16, milk);
-  for (let j = 0; j < 4; j++) {
-    let x = 730 + (j % 2) * 249,
-      y = 533 + floor(j / 2) * 33;
-    rect(x, y, 19, 19, tiles[j]);
-    label(zones[j], x + 30, y + 11, 16, zoneCol[j]);
-  }
+  label("К  Альпкомплект", 728, 510, 16, worldState.hasGear ? ice : milk);
+  label("С  Скала    Л  Лифт", 728, 543, 16, milk);
   const lost = worldState.layers.flatMap((layer, z) =>
     layer.objects.filter((q) => q.kind === "cache").map((q) => ["−1", "0", "+1"][z] + " " + q.name),
   );
