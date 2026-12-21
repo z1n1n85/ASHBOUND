@@ -119,19 +119,20 @@ function hud() {
     holo(menuState.alert, 640, 134, 510, 36, 17);
   }
 
-  casing(24, 600, 323, 96);
-  rect(28, 618, 3, 60, red);
-  rect(49, 625, 26, 8, red);
-  rect(58, 616, 8, 26, red);
-  head(Math.ceil(playState.player.hp), 89, 630, 34, white);
-  path([175, 617, 199, 617, 197, 635, 187, 643, 177, 635], ice);
-  head(Math.ceil(playState.player.armor), 212, 630, 30, white);
-  bar(48, 655, 273, 9, playState.player.hp / 100, red, 10);
-  bar(48, 673, 273, 6, playState.player.stamina / 100, "#93b28a", 10);
-  if (freeSprint(bagState.perks, omen)) {
-    rect(302, 668, 17, 16, ink);
-    rect(305, 674, 11, 3, "#93b28a");
-    rect(309, 670, 3, 11, "#93b28a");
+  casing(24, 578, 323, 118);
+  rect(28, 596, 3, 60, red);
+  rect(49, 603, 26, 8, red);
+  rect(58, 594, 8, 26, red);
+  head(Math.ceil(playState.player.hp), 89, 608, 34, white);
+  path([175, 595, 199, 595, 197, 613, 187, 621, 177, 613], ice);
+  head(Math.ceil(playState.player.armor), 212, 608, 30, white);
+  bar(48, 627, 273, 27, playState.player.hp / 100, red, 10);
+  const unlimited = freeSprint(bagState.perks, omen);
+  bar(48, 661, unlimited ? 250 : 273, 18, playState.player.stamina / 100, "#93b28a", 10);
+  if (unlimited) {
+    rect(301, 661, 20, 18, ink);
+    rect(305, 669, 11, 3, "#93b28a");
+    rect(309, 665, 3, 11, "#93b28a");
   }
   casing(931, 600, 323, 96);
   rect(1247, 618, 3, 60, amber);
@@ -168,18 +169,18 @@ function hud() {
     );
   }
   const atRisk = playState.player.stability < 35;
-  casing(931, 528, 323, 62);
-  label(keyName("TAB", "Y"), 953, 549, 17, white);
+  casing(931, 511, 323, 79);
+  label(keyName("TAB", "Y"), 953, 534, 17, white);
   g.save();
   g.imageSmoothingEnabled = false;
-  g.drawImage(satchel, 0, 10, 46, 40, 997, 536, 30, 26);
+  g.drawImage(satchel, 0, 10, 46, 40, 997, 521, 30, 26);
   g.restore();
-  label(bagState.bagMass + " КГ", 1230, 549, 18, gold, "right");
+  label(bagState.bagMass + " КГ", 1230, 534, 18, gold, "right");
   bar(
     953,
-    568,
+    553,
     277,
-    7,
+    21,
     playState.player.stability / 100,
     atRisk ? red : gold,
     15,

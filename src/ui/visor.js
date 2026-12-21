@@ -85,8 +85,8 @@ export function visor() {
   mounts ??= [
     mount(false, false, 185, 54, 12),
 
-    mount(false, true, 174, 60, 11),
-    mount(true, true, 175, 96, 12),
+    mount(false, true, 174, 71, 11),
+    mount(true, true, 175, 105, 12),
   ];
   for (const { image, right, bottom } of mounts) {
     g.save();

@@ -540,10 +540,10 @@ function renderWorld() {
       }
     }
     if (enemy && !o.boss && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
-      let top = max(18, y - 5),
+      let top = max(18, y - 10),
         width = min(w * 0.76, 64);
-      rect(x - width / 2, top, width, 4, ink, v);
-      rect(x - width / 2 + 1, top + 1, ((width - 2) * o.hp) / o.maxHp, 2, red, v);
+      rect(x - width / 2, top, width, 8, ink, v);
+      rect(x - width / 2 + 1, top + 1, ((width - 2) * o.hp) / o.maxHp, 6, red, v);
     }
     if (o.kind === "loot" && d > 1.3 && d < 7) {
       let c = [gold, red, ice][o.id];
