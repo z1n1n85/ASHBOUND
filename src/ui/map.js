@@ -37,7 +37,7 @@ function floorImage(L) {
         c.restore();
       }
       if (L.arch.shutter[i]) rect(u + 1, v + 1, 9, 9, white, c);
-      if (L.wind[i]) path([u, v + scale, u + scale, v], "#e1e2ff55", c, 2);
+      if (L.wind[i] || L.arch.exposed[i]) path([u, v + scale, u + scale, v], "#e1e2ff55", c, 2);
     }
   return a;
 }

@@ -113,7 +113,8 @@ function update(dt) {
   );
   if (playState.player.stamina === 0) playState.exhausted = true;
   let lastWind = worldState.windHere;
-  worldState.windHere = playState.run.omen === "ash" ? 1 : worldState.wind[cell(playState.player)];
+  const tile=cell(playState.player);
+  worldState.windHere = playState.run.omen === "ash" ? 1 : (playState.player.z>1 && worldState.arch.exposed[tile]) || worldState.wind[tile];
   if (worldState.windHere && !lastWind) {
     hiss(0.7, 0.044);
     rumble(100, 0.15);

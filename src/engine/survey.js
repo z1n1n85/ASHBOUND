@@ -58,8 +58,8 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
   for(let y=Math.max(1,Math.floor(pulse.y)-15);y<=Math.min(N-2,pulse.y+15);y++)
     for(let x=Math.max(1,Math.floor(pulse.x)-15);x<=Math.min(N-2,pulse.x+15);x++){
       const n=y*N+x;
-      if(world.walls[n] || !(world.wind[n] || world.zone[n]>=2))continue;
-      const p=project(center(n),0.05);
+      if(world.walls[n] || !(world.wind[n] || world.arch.exposed[n] || world.zone[n]>=2))continue;
+      const p=project(center(n),world.arch.exposed[n]?1.27:0.05);
       if(p) rect(p[0]-2,p[1],5,2,world.zone[n]===3?red:amber,v);
     }
   for(const pin of game.run.pins){

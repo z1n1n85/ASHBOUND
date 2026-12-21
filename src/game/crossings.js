@@ -39,6 +39,8 @@ export function connectRoads(B, nodes, sites) {
           const n = u + j * d;
           w.walls[n] = w.walls[n + k] = 0;
           if (quiet && w.zone[n] === 1) {
+            if(w.ground)w.ground[n]=w.ground[n+k]=w.ground[n-k]=0;
+            w.walls[n-k]=w.wind[n-k]=w.wind[n+k]=0;
             trail[n] = 1;
             w.wind[n] = 0;
           }
@@ -49,7 +51,7 @@ export function connectRoads(B, nodes, sites) {
   network(pivot, false);
   network(cell(sites[0]), true);
 }
-// Trace the bypass on the completed floor so its dots follow doors and go around cliff walls.
+// Keep the low-risk bypass clear of gusts and initial enemy spawns.
 export function markTrail(B) {
   const walls = w.walls.map((wall, i) => wall || w.zone[i] > 1);
   const back = geometry.flood(walls, N, D, B.ramp, cell(B.sites[0]));

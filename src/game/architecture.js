@@ -1,3 +1,4 @@
+import { arteries, exposeGalleries } from "./arteries.js";
 import { junctions } from "./junctions.js";
 import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
@@ -33,6 +34,7 @@ function buildArchitecture(z, nodes, sites, roads) {
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
   connectRoads(B, nodes, sites);
+  arteries(B,worldState);
   const reserved = [...sites];
   let safe = shuffle(
     nodes.filter(
@@ -116,6 +118,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       }
   }
   courts(B, nodes, z);
+  exposeGalleries(B,worldState);
   sealWalls(worldState.walls, B.high);
   markTrail(B);
   reserved.push(...B.courts);
@@ -182,6 +185,12 @@ function buildArchitecture(z, nodes, sites, roads) {
       let q = center(n),
         h = B.halls[j * 2];
       if (i === count[j] - 1 && h) q = { ...center(cell(h) - 2 * h.V), z: RISE };
+      // Move existing pickups into the contested crossings, without increasing supply.
+      if(j===0 && i<3){
+        const lane=B.lanes[i];
+        const drop=lane.slice(3,-3).find(n=>worldState.zone[n]>=2 && !worldState.walls[n] && !B.ramp[n] && !B.deck[n]);
+        if(drop) q=center(drop);
+      }
       used.push(q);
       supply(q, j);
       if (!j) ammoType(worldState.objects.at(-1), i + z);
