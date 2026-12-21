@@ -1,3 +1,5 @@
+import { fallen } from "../art/assets.js";
+import { canvas, g } from "../engine/canvas.js";
 import { themes } from "../art/world.js";
 import { amber, gold, grey, ice, milk, rect, red, white } from "../engine/draw.js";
 import { head, label } from "../engine/font.js";
@@ -46,13 +48,25 @@ function controlsTable() {
     white,
   );
 }
+let deathArt;
+function deathBackdrop() {
+  if (!deathArt) {
+    deathArt = canvas(640, 360);
+    deathArt.getContext("2d").drawImage(fallen, 0, 0, 640, 360);
+  }
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.drawImage(deathArt, 0, 0, 1280, 720);
+  g.restore();
+}
 function result() {
-  backdrop(0.71);
   let dead = menuState.mode === "dead" || menuState.mode === "confirmDead",
     pause = menuState.mode === "pause",
     cancel = menuState.mode === "cancelLoad",
     ask = menuState.mode.startsWith("confirm"),
     end = menuState.mode === "done";
+  if (dead) deathBackdrop();
+  else backdrop(0.71);
   logo(73, 72);
   inscription(
     cancel
@@ -98,7 +112,7 @@ function result() {
     ["УБИТО", playState.run.kills],
     ["ПОТЕРИ", playState.run.deaths],
   ].forEach(([key, value], i) => {
-    let x = 74 + i * 151;
+    let x = 74 + i * (dead ? 125 : 151);
     label(key, x, 303, 16, grey);
     head(value, x, 343, 32, milk);
   });

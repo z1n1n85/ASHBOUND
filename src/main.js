@@ -2,7 +2,7 @@ import { warmBattleMusic } from "./engine/audio.js";
 import { contactScreen } from "./ui/contact.js";
 import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
-import { atlases, cover } from "./art/assets.js";
+import { atlases, cover, fallen } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
 import { canvas, el, g } from "./engine/canvas.js";
 import { followHeading } from "./engine/compass.js";
@@ -127,12 +127,12 @@ function loop(now) {
   else result();
   if (["play", "climb", "transit"].includes(menuState.mode)) damageNotices();
   // One final conversion includes illumination, translucent HUD, transitions and screen shake.
-  indexed(g, 1280, 720);
+  indexed(g, 1280, 720, menuState.mode === "dead" || menuState.mode === "confirmDead");
   if (menuState.mode !== "play") el.style.cursor = under() ? "pointer" : "default";
   requestAnimationFrame(loop);
 }
 async function boot() {
-  await Promise.all([warmBattleMusic(), ...[cover, ...atlases].map((img) => img.decode())]);
+  await Promise.all([warmBattleMusic(), ...[cover, fallen, ...atlases].map((img) => img.decode())]);
   loadArt();
   document.querySelector("#notice").hidden = true;
   requestAnimationFrame(loop);

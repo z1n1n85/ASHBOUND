@@ -7,6 +7,7 @@ const imageFiles = {
   arsenal: "assets/items/arsenal.png",
   sentinels: "assets/characters/sentinels.png",
   cover: "assets/ui/title.png",
+  fallen: "assets/ui/fallen.png",
   actors: "assets/characters/actors.png",
   cargo: "assets/items/cargo.png",
   tiles: "assets/textures/tiles-v2.png",
@@ -21,6 +22,7 @@ function imageResource(key) {
   img.src = embeddedArt[file] || file;
   return img;
 }
+export const fallen = imageResource("fallen");
 const cover = imageResource("cover");
 const atlases = [
   "actors",

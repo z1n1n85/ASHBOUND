@@ -8,7 +8,7 @@ const hash = async (path) =>
     .digest("hex");
 test("All original reference images are preserved", async () => {
   const files = JSON.parse(await readFile(new URL("../references/manifest.json", import.meta.url)));
-  assert.equal(files.length, 12);
+  assert.equal(files.length, 13);
   for (const ref of files) assert.equal(await hash("references/" + ref.file), ref.sha256, ref.original);
 });
 test("The ASHBOUND 2 environment sheet is intact", async () => {
