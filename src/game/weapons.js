@@ -177,7 +177,7 @@ function fireWeapon() {
       dy = e.y - playState.player.y,
       d = hypot(dx, dy),
       diff = abs(wrap(atan2(dy, dx) - playState.player.angle));
-    if (d < 5.5 && clear(playState.player, e)) e.active = 4;
+    if (e.boss?.z !== 0 && d < 5.5 && clear(playState.player, e)) e.active = 4;
     if (
       d < [10, 21, 32, 1.85][a] &&
       diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.73][a] &&

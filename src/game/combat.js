@@ -123,6 +123,14 @@ function patrol(e, dt) {
   let beat = e.beat || (e.beat = makePatrol(e)),
     k = beat.a;
   let step = dt * species[e.id].speed * 0.67 * (0.91 + 0.03 * e.phase);
+  if (e.boss?.z === 0) {
+    // Passive hops have a longer pause and never cause a landing hit.
+    const phase = ((e.hopTime || 0) + dt) % 1.24;
+    e.hopTime = phase;
+    const t = min(1, phase / 0.46);
+    e.air = 1.48 * t * (1 - t);
+    step = t < 1 ? dt * 3.6 : 0;
+  }
   if (beat.dir === 1 ? e[k] >= beat.hi - 0.001 : e[k] <= beat.lo + 0.001) beat.dir *= -1;
   let delta = clamp(e[k] + step * beat.dir, beat.lo, beat.hi) - e[k],
     before = e[k];
@@ -172,6 +180,7 @@ function fight(dt) {
       patrol(e, dt);
       continue;
     }
+    if (e.beat && e.boss?.z === 0) e.air = e.hopTime = 0;
     e.beat = null;
     if (e.hurt > 0.08 && e.boss?.z !== 0) continue;
     let ranged = type.shot > 0,
