@@ -31,7 +31,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     accepted: 0,
     declined: 0,
     checkpoint: 0,
-    served: new Set([0]),
     quality: 0,
     kills: 0,
     deaths: 0,
@@ -119,7 +118,6 @@ function finishDelivery() {
     playState.run.quality += q.hp;
   }
   bagState.items = bagState.items.filter((i) => !a.includes(i));
-  playState.run.served.add(station.id);
   playState.run.checkpoint = station.id;
   bagState.receiver = null;
   chime();

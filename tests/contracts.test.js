@@ -31,3 +31,8 @@ test("One stable manifest per keeper, with one or two distinct destinations", ()
   }
   assert.deepEqual([...counts].sort(), [1, 2]);
 });
+
+test("Only a confirmed departure consumes the station job", () => {
+  assert.deepEqual(contracts(12, {...stops[0], issued: true}, stops), []);
+  assert.equal(contracts(12, stops[0], stops).length, 1);
+});

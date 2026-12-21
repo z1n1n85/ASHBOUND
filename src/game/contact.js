@@ -19,7 +19,7 @@ export function contact(station, received = []) {
   const { run } = playState;
   const person = keepers[station.name];
   const pending = bagState.items.filter((q) => !q.equip);
-  const completed = !pending.length && run.served.size === worldState.stops.length;
+  const completed = !pending.length && run.accepted === worldState.stops.length;
   run.contact = {
     station,
     person,

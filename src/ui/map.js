@@ -153,7 +153,7 @@ function mapScreen() {
     label(s.name, x + 24, y, 16, milk);
     label(["−1", "0", "+1"][s.level], x + 206, y, 16, ice, "right");
   });
-  label("СТАНЦИИ СЛОЯ", 730, 372, 16, amber);
+  label("СТАНЦИИ СЛОЯ   /   + ЕСТЬ ЗАКАЗ", 730, 372, 16, amber);
   L.arch.sites
     .filter((o) => o.kind === "terminal")
     .sort((a, b) => a.mapId - b.mapId)
@@ -161,7 +161,7 @@ function mapScreen() {
       let x = 745 + (j % 2) * 249,
         y = 407 + floor(j / 2) * 37;
       sealOf(o, x, y);
-      label(o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
+      label((o.issued ? "" : "+ ") + o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
     });
   label(
     "К  Альпкомплект   " + (worldState.hasGear ? "ВЗЯТ" : "НА ЗАСТАВЕ"),

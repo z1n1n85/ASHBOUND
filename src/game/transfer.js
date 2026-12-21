@@ -129,6 +129,7 @@ function endBag(cancel = false) {
     return;
   }
   if (bagState.loadout) {
+    playState.run.contact.station.issued = true;
     playState.run.accepted++;
     bagState.beforeOrder = null;
   }

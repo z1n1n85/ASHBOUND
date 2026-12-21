@@ -67,7 +67,7 @@ export function contactScreen() {
   } else label("БАЛАНС   " + run.coins + " КР", 587, 221, 17, gold);
   rect(587, 271, 626, 2, "#584941");
   if (completed) simpleBtn(974, 202, 234, keyName("R", "Y") + "  ИТОГИ РЕЙСА", () => contactKey("swap"));
-  if (!completed) label("СТАНЦИИ  " + (run.served.size - 1) + " / 4", 1207, 251, 15, grey, "right");
+  if (!completed) label("ВЗЯТО  " + run.accepted + " / 5", 1207, 251, 15, grey, "right");
   if (active) {
     label("ЗАКАЗ   /   " + (active.targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА"), 587, 320, 20, amber);
     active.targets.forEach((s, i) => {
@@ -82,8 +82,9 @@ export function contactScreen() {
     label(active.mass + " КГ   /   ПРИ ПОЛНОЙ ЦЕЛОСТИ", 588, 578, 16, grey);
     label(credits(active.parcels.reduce((sum, q) => sum + fee(q), 0)), 1209, 578, 21, ice, "right");
   }
+  else label(completed ? "ВСЕ ЗАКАЗЫ ДОСТАВЛЕНЫ" : "ЗАКАЗ УЖЕ ВЫДАН", 588, 353, 20, grey);
   if (station.request)
     label("РОЗЫСК   /   " + station.request.name.toUpperCase() + "   /   150 КР", 588, 601, 15, gold);
   simpleBtn(586, 615, 246, keyName("ESC", "B") + "  ПОЗЖЕ", () => contactKey("back"));
-  simpleBtn(846, 615, 366, keyName("ENTER", "A") + "  ПРИНЯТЬ ЗАКАЗ", () => contactKey("yes"), true);
+  if (active) simpleBtn(846, 615, 366, keyName("ENTER", "A") + "  ПРИНЯТЬ ЗАКАЗ", () => contactKey("yes"), true);
 }

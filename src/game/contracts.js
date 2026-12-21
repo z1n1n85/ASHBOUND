@@ -7,6 +7,7 @@ function parcel([name, w, h, kg, fragile], to) {
 
 // Station-local randomness keeps the manifest stable across visits and cancellations.
 export function contracts(seed, from, stops) {
+  if (from.issued) return [];
   const random = rng(seed + from.id * 1733 + 331);
   const draw = (pool) => pool.splice(Math.floor(random() * pool.length), 1)[0];
   const destinations = stops.filter((s) => s.id !== from.id);
