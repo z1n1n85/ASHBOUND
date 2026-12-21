@@ -33,6 +33,19 @@ export function postRadius(post, height) {
   return 0;
 }
 
+// Prefer widely separated junctions that offer a real choice of directions.
+function sparsePosts(posts) {
+  const count = Math.min(5, Math.max(1, Math.floor(posts.length / 3)));
+  const kept = [];
+  while (posts.length && kept.length < count) {
+    const score = p => Math.min(N, ...kept.map(q => Math.hypot(p.x-q.x, p.y-q.y))) + p.arms.length * 6;
+    const best = posts.reduce((a,b) => score(b) > score(a) ? b : a);
+    posts.splice(posts.indexOf(best), 1);
+    kept.push(best);
+  }
+  return kept;
+}
+
 // Signs give the first walkable turn toward two different local destinations.
 export function junctions(arch, { walls, zone, objects, enemies }) {
   const nodes = arch.posts ?? arch.nodes;
@@ -57,9 +70,10 @@ export function junctions(arch, { walls, zone, objects, enemies }) {
     choices.sort((a,b)=>a.length-b.length);
     const arms=choices.filter((a,i)=>choices.findIndex(b=>b.d===a.d)===i).slice(0,2);
     if(!arms.length) continue;
-    posts.push({...center(n), arms, rings: profiles[arms.length], hidden: posts.length % 4 === 3});
+    posts.push({...center(n), arms, rings: profiles[arms.length]});
   }
-  arch.posts = posts;
+  arch.posts = arch.posts ? posts : sparsePosts(posts);
+  arch.posts.forEach((post, i) => { post.hidden = i % 4 === 3; });
   arch.obstacles = arch.ramp.slice();
-  for (const post of posts) arch.obstacles[cell(post)] = post;
+  for (const post of arch.posts) arch.obstacles[cell(post)] = post;
 }

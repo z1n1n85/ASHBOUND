@@ -42,3 +42,14 @@ test("No sign in a bottleneck or on a switch", () => {
   junctions(arch, world);
   assert.equal(arch.posts.length, 0);
 });
+
+test("Only a third of eligible crossings get signs, even after refreshing routes", () => {
+  const { arch, world } = crossing();
+  for (let y=1; y<N-1; y++) world.walls.fill(0, y*N+1, y*N+N-1);
+  arch.nodes = Array.from({length: 12}, (_, i) => center(8 + i%4*16 + N*(8+Math.floor(i/4)*16)));
+  junctions(arch, world);
+  const positions = arch.posts.map(cell);
+  assert.equal(positions.length, 4);
+  junctions(arch, world);
+  assert.deepEqual(arch.posts.map(cell), positions);
+});
