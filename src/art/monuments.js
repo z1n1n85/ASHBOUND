@@ -1,5 +1,6 @@
+import { vigil } from "./vigil.js";
 import { wreck } from "./wreck.js";
-import { art, black as night, steel, dust, bone } from "./drawing.js";
+import { art, black as night, steel, dust } from "./drawing.js";
 const cyan = "#76c1cd",
   shade = "#292833",
   ivory = "#eee6cd";
@@ -9,39 +10,6 @@ function pedestal(b, p, k) {
   k(17, 77, 62, 8, shade, dust);
   for (let x = 14; x < 86; x += 7) b(x, 90, 3, 3, night);
 }
-const vigil = art(96, 96, (b, p, k, m, c) => {
-  for (let r of [25, 28]) {
-    c.strokeStyle = dust;
-    c.beginPath();
-    c.arc(48, 34, r, 0, Math.PI * 2);
-    c.stroke();
-  }
-  for (let i = 0; i < 32; i++) {
-    const a = (i * Math.PI) / 16;
-    b(47 + Math.round(Math.sin(a) * 31), 33 + Math.round(Math.cos(a) * 31), 2, 2, i % 4 ? dust : ivory);
-  }
-  m((s) => {
-    p([48, 11, 39, 19, 38, 28, 30, 34, 25, 48, 30, 52, 21, 80, 48, 81], night);
-    p(
-      [47, 14, 40, 20, 39, 29, 31, 34, 27, 45, 33, 40, 32, 55, 24, 78, 40, 78, 45, 45, 43, 32, 48, 31],
-      s > 0 ? dust : steel,
-    );
-    p([39, 35, 34, 65, 27, 78, 32, 77, 38, 65, 38, 78, 46, 74, 45, 50], shade);
-    p([45, 20, 40, 27, 45, 32, 48, 30, 48, 20], night);
-    p([26, 44, 31, 52, 46, 43, 46, 38, 30, 44], night);
-    p([29, 45, 32, 49, 44, 43, 44, 40], s > 0 ? bone : dust);
-    for (let i = 0; i < 3; i++) b(37 + i * 3, 40 - i, 1, 5, steel);
-    b(42, 25, 3, 1, cyan);
-  });
-  b(47, 1, 2, 75, bone);
-  b(46, 8, 1, 57, steel);
-  k(39, 35, 18, 5, steel);
-  b(46, 35, 4, 4, cyan);
-  pedestal(b, p, k);
-  k(41, 76, 14, 17, steel);
-  b(47, 78, 2, 10, cyan);
-  b(44, 82, 8, 2, cyan);
-});
 function pool(f) {
   return art(96, 96, (b, p, k, m) => {
     pedestal(b, p, k);
@@ -78,7 +46,7 @@ const lamp = art(12, 48, (b, p, k) => {
 });
 export const monuments = [], beacon = lamp;
 export function prepareMonuments() {
-  monuments[0] = [vigil];
+  monuments[0] = [vigil()];
   monuments[1] = [pool(0), pool(1), pool(2), pool(3)];
   monuments[2] = [wreck()];
 }
