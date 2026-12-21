@@ -30,7 +30,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["gear", "cliff", "lift", "heart", "relic", "cache"].includes(o.kind) ||
+        (["cliff", "lift", "heart", "relic", "cache"].includes(o.kind) ||
           (o.kind === "monument" && !o.used)) &&
         Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
@@ -43,19 +43,11 @@ function portalName(o) {
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
   if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
-  return o === worldState.gear
-    ? "ВЗЯТЬ АЛЬПКОМПЛЕКТ"
-    : o === worldState.lift
-      ? !playState.run.relay.powered
-        ? "СНЯТЬ ПЕЧАТЬ ЛИФТА"
-        : worldState.level
-          ? "СПУСТИТЬСЯ В СКЛЕП"
-          : "К ЗАСТАВЕ"
-      : worldState.level === 2
-        ? "СПУСТИТЬСЯ СО СКАЛЫ"
-        : !worldState.hasGear
-          ? "НУЖЕН АЛЬПКОМПЛЕКТ"
-          : "ВЗОЙТИ НА ЗУБЦЫ";
+  if (o === worldState.lift) {
+    if (!playState.run.relay.powered) return "СНЯТЬ ПЕЧАТЬ ЛИФТА";
+    return worldState.level ? "СПУСТИТЬСЯ В СКЛЕП" : "К ЗАСТАВЕ";
+  }
+  return worldState.level === 2 ? "СПУСТИТЬСЯ СО СКАЛЫ" : "ВЗОЙТИ НА ЗУБЦЫ";
 }
 function visit() {
   if (playState.fall > 0) return;
@@ -89,23 +81,12 @@ function visit() {
     }
     return;
   }
-  if (o === worldState.gear) {
-    worldState.hasGear = true;
-    worldState.objects.splice(worldState.objects.indexOf(worldState.gear), 1);
-    message("АЛЬПКОМПЛЕКТ ПОЛУЧЕН");
-    chime();
-    return;
-  }
   if (o === worldState.lift && !playState.run.relay.powered) {
     enterRelay();
     return;
   }
   if (o === worldState.lift || worldState.level === 2 || worldState.anchored) {
     travel(worldState.level === 1 ? (o === worldState.lift ? 0 : 2) : 1);
-    return;
-  }
-  if (!worldState.hasGear) {
-    message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
     return;
   }
   transitState.climb =

@@ -67,7 +67,6 @@ function mapView(x, y, cellSize) {
   g.restore();
   // Only marker positions rotate. Seals, letters and the courier stay upright.
   for (let o of L.arch.sites) {
-    if (o === worldState.gear && worldState.hasGear) continue;
     let X = screenX(o),
       Y = screenY(o);
     if (X < x - 20 || Y < y - 20 || X > x + w + 20 || Y > y + w + 20) continue;
@@ -77,7 +76,7 @@ function mapView(x, y, cellSize) {
     }
     rect(X - 12, Y - 12, 24, 24, ink);
     rect(X - 10, Y - 10, 20, 20, milk);
-    label(o === worldState.gear ? "К" : o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
+    label(o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
   }
   for (const o of L.objects)
     if (o.kind === "cache") {
@@ -139,8 +138,7 @@ function mapScreen() {
       sealOf(o, x, y);
       label(o.name, x + 26, y, 16, milk);
     });
-  label("К  Альпкомплект", 728, 510, 16, worldState.hasGear ? ice : milk);
-  label("С  Скала    Л  Лифт", 728, 543, 16, milk);
+  label("С  Скала    Л  Лифт", 728, 510, 16, milk);
   const lost = worldState.layers.flatMap((layer, z) =>
     layer.objects.filter((q) => q.kind === "cache").map((q) => ["−1", "0", "+1"][z] + " " + q.name),
   );

@@ -3,7 +3,7 @@ import { prepareLords } from "./sovereigns.js";
 import { prepareWeapons } from "./weapons.js";
 import { atlases } from "./assets.js";
 import { prepareKnights } from "./knights.js";
-import { gateArt, lootArt } from "./objects.js";
+import { lootArt } from "./objects.js";
 import { canvas } from "../engine/canvas.js";
 import { floor, max, min, round } from "../engine/math.js";
 import { preparePalette } from "../engine/palette.js";
@@ -85,7 +85,7 @@ function loadArt() {
   for (let j = 0; j < 16; j++) {
     // Bastion is already a standalone pickup at its native 88-pixel height.
     if (j === 14) cargoArt[j] = atlases[10];
-    else cargoArt[j] = j < 12 ? extract(8, j, 4, 96) : extract(1, j, 4, 88);
+    else if (j < 15) cargoArt[j] = j < 12 ? extract(8, j, 4, 96) : extract(1, j, 4, 88);
     if (j < 12) {
       let a = cargoArt[j],
         c = a.getContext("2d"),
@@ -113,7 +113,6 @@ function loadArt() {
     tileset[j] = new Uint32Array(tile.getContext("2d").getImageData(0, 0, 64, 64).data.buffer);
   }
   for (let j = 0; j < 3; j++) lootArt[j] = cargoArt[12 + j];
-  gateArt[0] = cargoArt[15];
 }
 
 export { beings, cargoArt, loadArt, tileset };

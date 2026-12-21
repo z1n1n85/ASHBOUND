@@ -8,14 +8,13 @@ import { relayKey } from "../game/lift.js";
 import { message, play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
 import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
-import { nearSite, visit } from "../game/travel.js";
+import { visit } from "../game/travel.js";
 import { swapGun, takeLoot } from "../game/weapons.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 
-import { worldState } from "../state/world.js";
 
 function fullscreen() {
   try {
@@ -142,7 +141,6 @@ function act(k) {
     if (k === "extra") {
       if (deviceState.usingPad && openMap()) return;
       if (atWarden() && deviceState.usingPad) shopOpen();
-      else if (nearSite() === worldState.gear) visit();
       else takeLoot();
     }
     return;

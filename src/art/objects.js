@@ -2,7 +2,6 @@ import { art, black, dust, lit, steel } from "./drawing.js";
 import { gold, ice, white } from "../engine/draw.js";
 import { TAU, floor } from "../engine/math.js";
 import { rng } from "../engine/random.js";
-import { seal } from "../ui/frames.js";
 
 const lootArt = [];
 const orb = art(32, 32, (b, p, k, m, c) => {
@@ -42,24 +41,12 @@ const blooms = Array.from({ length: 2 }, (_, j) =>
   ),
 );
 
-const gateArt = ["gear", "cliff", "lift"].map((type, id) =>
+const gateArt = ["cliff", "lift"].map((type) =>
   art(
     76,
     92,
     (b, p, k, m, c) => {
-      if (id === 0) {
-        k(7, 22, 62, 68, "#304745");
-        k(20, 15, 36, 13, dust);
-        k(12, 31, 52, 48, "#163139", ice);
-        seal(38, 54, 21, ice, c);
-        for (let j = 0; j < 4; j++) {
-          c.beginPath();
-          c.ellipse(62, 54, 9 + j, 20 + j, 0, 0, TAU);
-          c.strokeStyle = j % 2 ? gold : "#97632e";
-          c.stroke();
-        }
-      }
-      if (id === 1) {
+      if (type === "cliff") {
         let R = rng(90);
         for (let y = 0; y < 92; y += 12)
           for (let x = 0; x < 70; x += 16) {
@@ -79,7 +66,7 @@ const gateArt = ["gear", "cliff", "lift"].map((type, id) =>
         b(58, 0, 2, 88, "#894321");
         p([49, 25, 57, 14, 66, 25], lit);
       }
-      if (id === 2) {
+      if (type === "lift") {
         k(0, 83, 76, 9, steel);
         k(4, 4, 68, 80, "#152131");
         m(() => {

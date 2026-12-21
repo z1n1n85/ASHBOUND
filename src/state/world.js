@@ -14,8 +14,6 @@ const worldState = {
   level: 1,
   cliff: null,
   lift: null,
-  gear: null,
-  hasGear: false,
   anchored: false,
   navAge: 0,
   nav: null,

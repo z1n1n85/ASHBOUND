@@ -23,15 +23,15 @@ function site(o, id) {
   return {
     x: o.x,
     y: o.y,
-    kind: ["gear", "cliff", "lift"][id],
-    name: ["Альпкомплект", "Скала", "Подъёмник"][id],
-    size: [0.62, 1.5, 1.14][id],
+    kind: ["cliff", "lift"][id],
+    name: ["Скала", "Подъёмник"][id],
+    size: [1.5, 1.14][id],
     art: gateArt[id],
   };
 }
 function makeLayers() {
   worldState.layers = [];
-  worldState.hasGear = worldState.anchored = false;
+  worldState.anchored = false;
   reseed(playState.run.seed);
   let nodes = Array.from({ length: blocks ** 2 }, (_, i) => ({
     x: 4.5 + 8 * (i % blocks),
@@ -66,26 +66,21 @@ function makeLayers() {
   let distant = (blocked, end) =>
     farFrom(blocked, (n) => min(...blocked.map((q) => dist(n, q))) + 0.66 * dist(n, end));
   let groundSites = [worldState.stops[0], worldState.stops[1], worldState.stops[3]];
-  worldState.cliff = site(distant(groundSites, worldState.stops[2]), 1);
-  worldState.lift = site(distant([...groundSites, worldState.cliff], worldState.stops[4]), 2);
+  worldState.cliff = site(distant(groundSites, worldState.stops[2]), 0);
+  worldState.lift = site(distant([...groundSites, worldState.cliff], worldState.stops[4]), 1);
   worldState.lift.art = consoleArt;
   worldState.lift.size = 0.84;
-  worldState.gear = site(
-    distant([...groundSites, worldState.cliff, worldState.lift], worldState.cliff),
-    0,
-  );
   for (let z of [1, 2, 0]) {
     reseed(playState.run.seed + z * 2203);
     let cells = makeMap(),
       sites = worldState.stops.filter((s) => s.level === z);
-    if (z === 1) sites.push(worldState.cliff, worldState.lift, worldState.gear);
+    if (z === 1) sites.push(worldState.cliff, worldState.lift);
     else sites.push(z === 2 ? worldState.cliff : worldState.lift);
     let roads =
       z === 1
         ? [
             [worldState.stops[0], worldState.stops[1]],
-            [worldState.stops[0], worldState.gear],
-            [worldState.gear, worldState.cliff],
+            [worldState.stops[0], worldState.cliff],
             [worldState.stops[3], worldState.lift],
             [worldState.cliff, worldState.stops[3]],
           ]
