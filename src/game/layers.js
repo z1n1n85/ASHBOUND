@@ -1,3 +1,4 @@
+import { windBands } from "../engine/wind.js";
 import { cartograph } from "../art/cartograph.js";
 import { knightIcons } from "../art/knights.js";
 import { housing } from "../art/terminals.js";
@@ -91,6 +92,7 @@ function makeLayers() {
         : [[sites[0], sites[1]]];
     worldState.objects.push(...sites);
     worldState.arch = buildArchitecture(z, cells, sites, roads);
+    worldState.arch.windBands = windBands(worldState.wind, worldState.walls, N);
     for (let room of worldState.arch.rooms)
       if (room.type === 1) {
         let dir = room.doors[0]?.d || 1;

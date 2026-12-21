@@ -1,3 +1,4 @@
+import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
 import { beings } from "../art/load.js";
@@ -371,6 +372,8 @@ function renderWorld() {
     }
   }
   surfaces(dx, dy, eye, hor, F);
+  drawWind(worldState.arch.windBands, playState.player, playState.gameTime,
+    dx, dy, eye, hor, F, W, buf, depthMap);
   v.putImageData(frame, 0, 0);
   v.imageSmoothingEnabled = false;
   let all = [];
