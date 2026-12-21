@@ -1,4 +1,5 @@
 import { freeSprint } from "../game/pack.js";
+import { satchel } from "../art/echo.js";
 import { arms } from "../art/weapons.js";
 import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
@@ -168,7 +169,11 @@ function hud() {
   }
   const atRisk = playState.player.stability < 35;
   casing(931, 528, 323, 62);
-  label(keyName("TAB", "Y") + "  РЮКЗАК", 953, 549, 17, white);
+  label(keyName("TAB", "Y"), 953, 549, 17, white);
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.drawImage(satchel, 0, 10, 46, 40, 997, 536, 30, 26);
+  g.restore();
   label(bagState.bagMass + " КГ", 1230, 549, 18, gold, "right");
   bar(
     953,
