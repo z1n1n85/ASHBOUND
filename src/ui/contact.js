@@ -69,23 +69,9 @@ export function contactScreen() {
   if (completed) simpleBtn(974, 202, 234, keyName("R", "Y") + "  ИТОГИ РЕЙСА", () => contactKey("swap"));
   if (!completed) label("СТАНЦИИ  " + (run.served.size - 1) + " / 4", 1207, 251, 15, grey, "right");
   if (active) {
-    label(offers.length > 1 ? "ВЫБЕРИТЕ ЗАКАЗ" : "ЗАКАЗ", 587, 303, 18, amber);
-    if (offers.length > 1) label(keyName("← →", "КРЕСТОВИНА ← →"), 1209, 303, 17, grey, "right");
-    offers.forEach(({ targets }, i) =>
-      simpleBtn(
-        587 + i * 319,
-        329,
-        offers.length === 1 ? 626 : 307,
-        targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА",
-        () => {
-          menuState.selection = i;
-        },
-        i === menuState.selection,
-      ),
-    );
-    if (offers.length > 1) rect(599 + menuState.selection * 319, 372, 283, 3, ice);
+    label("ЗАКАЗ   /   " + (active.targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА"), 587, 320, 20, amber);
     active.targets.forEach((s, i) => {
-      const y = 415 + 86 * i;
+      const y = 380 + 94 * i;
       sealOf(s, 604, y);
       label(s.name.toUpperCase(), 638, y, 20, white);
       label(floors[s.level], 1207, y, 16, grey, "right");

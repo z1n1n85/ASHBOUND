@@ -32,9 +32,9 @@ test("Monster bounties stay below the lowest successful delivery", () => {
 test("Each address pays 50–150, with item previews matching settlement in either order", () => {
   const stops = [0, 1, 2, 3, 4].map((id) => ({ id }));
   for (let seed = 0; seed < 500; seed++) {
-    for (const { parcels, targets } of contracts(seed, 0, stops[0], stops)) {
+    for (const { parcels, targets } of contracts(seed, stops[0], stops)) {
       for (let i = targets.length; i > 0; i--) {
-        const batch = parcels.filter((q) => q.to === i);
+        const batch = parcels.filter((q) => q.to === targets[i - 1].id);
         const full = payment(batch, 0);
         assert.equal(
           full,
