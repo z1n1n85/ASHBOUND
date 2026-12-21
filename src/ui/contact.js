@@ -36,7 +36,6 @@ export function contactScreen() {
   inscription(person.name.toUpperCase(), 294, 631, 24, white, "center");
   sealOf(station, 607, 81, 3);
   inscription(station.name.toUpperCase(), 647, 81, 31, white);
-  label(floors[station.level], 1207, 81, 18, amber, "right");
   rect(587, 119, 626, 2, "#8d7158");
   label("«" + line + "»", 586, 163, 22, milk, "left", "", g, 625);
   if (received.length) {
@@ -54,14 +53,13 @@ export function contactScreen() {
       completed ? 374 : 615,
     );
     label(run.receipt, 587, 244, 20, gold, "left", "", g, 374);
-  } else label("БАЛАНС   " + run.coins + " КР", 587, 221, 17, gold);
+  }
   rect(587, 271, 626, 2, "#584941");
   if (completed) simpleBtn(974, 202, 234, keyName("R", "Y") + "  ИТОГИ РЕЙСА", () => contactKey("swap"));
   if (active) {
     const reply = active.parcels[0].reply;
-    const title = active.returning ? "ОБРАТНЫЙ ГРУЗ" : reply ? "ТУДА И ОБРАТНО" :
-      active.targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА";
-    label(title, 587, 320, 20, amber);
+    if (active.returning || reply)
+      label(active.returning ? "ОБРАТНЫЙ ГРУЗ" : "ТУДА И ОБРАТНО", 587, 320, 20, amber);
     if (reply) {
       sealOf(station, 604, 474);
       label("ОБРАТНО   /   " + station.name.toUpperCase(), 638, 474, 20, white);
@@ -69,7 +67,7 @@ export function contactScreen() {
       label(credits(fee(reply)), 1208, 504, 18, gold, "right");
     }
     active.targets.forEach((s, i) => {
-      const y = 380 + 94 * i;
+      const y = (active.returning || reply ? 380 : 330) + 94 * i;
       sealOf(s, 604, y);
       label(s.name.toUpperCase(), 638, y, 20, white);
       label(floors[s.level], 1207, y, 16, grey, "right");
@@ -77,8 +75,6 @@ export function contactScreen() {
       label(cargo.map((q) => q.name).join("  /  "), 638, y + 30, 18, milk);
       label(credits(cargo.reduce((sum, q) => sum + fee(q), 0)), 1208, y + 30, 18, gold, "right");
     });
-    label(active.mass + " КГ   /   ПРИ ПОЛНОЙ ЦЕЛОСТИ", 588, 578, 16, grey);
-    label(credits(active.parcels.reduce((sum, q) => sum + fee(q), reply ? fee(reply) : 0)), 1209, 578, 21, ice, "right");
   }
   else label(completed ? "ВСЕ ЗАКАЗЫ ДОСТАВЛЕНЫ" : "ЗАКАЗ УЖЕ ВЫДАН", 588, 353, 20, grey);
   if (station.request)

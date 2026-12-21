@@ -113,7 +113,7 @@ function finishDelivery() {
   if (a.some((i) => i.heart != null)) station.request = null;
   const delta = payment(a, playState.run.coins);
   playState.run.coins += delta;
-  playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
+  playState.run.receipt = credits(delta);
   for (let q of a) {
     if (q.reply) (station.returns ??= []).push({ ...q.reply, orderId: q.orderId });
     playState.run.delivered++;
