@@ -9,7 +9,6 @@ import { label } from "../engine/font.js";
 import { PI, min, round } from "../engine/math.js";
 import { play } from "../game/run.js";
 import { offer, shopKey, transact } from "../game/trade.js";
-import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
 import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
@@ -79,11 +78,8 @@ function shopScreen() {
   rect(479, 0, 1, 720, "#604f44");
   rect(27, 576, 418, 112, "#0a0b10ee");
   box(29, 578, 414, 108, milk, 2);
-  label(knight.vow, 47, 607, 16, tone);
-  inscription(knight.name.toUpperCase(), 47, 650, 30, white);
-  label("КРЕДИТЫ", 520, 49, 18, grey);
-  label(playState.run.coins + " КР", 764, 49, 25, gold, "right");
-  label("РЮКЗАК   " + bagState.bagMass + " / 48 КГ", 1230, 49, 18, milk, "right");
+  inscription(knight.name.toUpperCase(), 47, 630, 30, white);
+  label(playState.run.coins + " КР", 521, 49, 25, gold);
   rect(518, 78, 714, 1, "#604f44");
   for (let i = 0; i < 2; i++) label(lines[i], 521, 110 + 31 * i, 21, white);
   if (tradeState.discussion) {
@@ -102,8 +98,6 @@ function shopScreen() {
     return;
   }
   if (menuState.alertTime > 0) holo(menuState.alert, 827, 193, 610, 30, 17, gold);
-  else label("СНАРЯЖЕНИЕ", 521, 193, 17, grey);
-  label("ЦЕНА", 1210, 193, 16, grey, "right");
   for (let j = 0; j < 3; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);
     let y = 218 + j * 122,
@@ -157,23 +151,6 @@ function shopScreen() {
     );
   }
   let q = offer(menuState.selection);
-  label(
-    q.repair
-      ? "Мастер вернёт вещи полную прочность."
-      : q.unavailable
-        ? q.ammo
-          ? "Подсумок полон."
-          : "Эта вещь уже у тебя."
-        : q.ammo && q.existing
-          ? "Пополнить подсумок в рюкзаке."
-          : q.ammo
-            ? "Подсумок займёт одну клетку."
-            : "Плата после укладки. Патроны приобретаются отдельно.",
-    521,
-    613,
-    16,
-    grey,
-  );
   simpleBtn(
     518,
     644,
