@@ -1,3 +1,5 @@
+import { scanCharge } from "../game/scan.js";
+import { bar } from "./widgets.js";
 import { g } from "../engine/canvas.js";
 import { ice, ink, amber, grey, path, rect, box } from "../engine/draw.js";
 import { N } from "../engine/grid.js";
@@ -64,8 +66,7 @@ export function radar(){
   path([0,-14,11,11,0,8,-11,11],ink);
   path([0,-11,8,8,0,5,-8,8],ice);
   g.restore();
-  const charge = 1-Math.max(0,(game.run.nextPulse||0)-game.gameTime)/8;
-  rect(-68,115,136,9,ink);
-  for(let i=0;i<12;i++)rect(-65+11*i,117,9,4,(i+1)/12<=charge?ice:"#584941");
+  rect(-104,109,208,20,ink);
+  bar(-100,113,200,12,scanCharge(),ice,16);
   g.restore();
 }

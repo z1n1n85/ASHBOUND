@@ -58,7 +58,7 @@ const approaches = [[1,0],[0,1],[-1,0],[0,-1]];
 export function drawPosts(quad, world, play, dx, dy, eye, halfFov) {
   const { arch, level } = world;
   const { player, run, gameTime } = play;
-  const scan = gameTime < run.nextPulse - 5 && run.pulse?.level === level;
+  const scan = run.pulse?.level === level && gameTime - run.pulse.start < 3;
   for (const post of arch.posts) {
     const { x, y, arms } = post;
     const rx = x - player.x, ry = y - player.y;

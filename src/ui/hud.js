@@ -29,6 +29,7 @@ import { bar, keyName } from "./widgets.js";
 import { withinReach } from "../game/shelter.js";
 import { nearbyStation } from "../game/contact.js";
 import { keepers } from "../data/keepers.js";
+import { scanCharge } from "../game/scan.js";
 import { visor } from "./visor.js";
 
 function hud() {
@@ -47,6 +48,12 @@ function hud() {
   rect(28, 42, 3, 48, gold);
   label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
+  const charge = scanCharge();
+  if (charge < 1) {
+    rect(35, 112, 221, 30, ink);
+    label("СКАНЕР", 45, 127, 16, ice);
+    bar(112, 121, 134, 12, charge, ice, 8);
+  }
   if (playState.run.coinTime > playState.time)
     holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
