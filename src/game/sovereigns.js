@@ -111,10 +111,9 @@ export function behaviour(e, d, dt, visible) {
     }
     if (e.active <= 0 && (!visible || d > 10)) {
       if (!e.goal || dist(e, e.goal) < 0.65 || t > e.change) {
-        const points = w.arch.cables
-          .concat(w.arch.courts)
+        const points = w.arch.courts
           .filter((o) => w.arch.spawnClear[cell(o)] && dist(e, o) > 4);
-        e.goal = points[Math.floor(e.phase++) % points.length];
+        e.goal = points.length ? points[Math.floor(e.phase++) % points.length] : null;
         e.change = t + 18;
       }
       const next = e.goal && roads(e, e.goal, true);

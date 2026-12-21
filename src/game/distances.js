@@ -1,6 +1,6 @@
 import { cell, N, D } from "../engine/grid.js";
 
-// Walking routes include both transitions. Optional cable shortcuts require gear.
+// Walking routes include both transitions.
 export function measureRoutes({ layers, stops, lift, cliff }) {
   const size = N * N;
   const index = (s) => s.level * size + cell(s);

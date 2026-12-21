@@ -4,7 +4,7 @@ import { dist } from "../engine/math.js";
 import { worldState as w } from "../state/world.js";
 import { shuffle } from "./routes.js";
 export function courts(B, nodes) {
-  const excluded = [...B.sites, ...B.rooms, ...B.halls, ...B.cables];
+  const excluded = [...B.sites, ...B.rooms, ...B.halls];
   const free = shuffle(
     nodes.filter((o) => w.zone[cell(o)] === 1 && excluded.every((q) => dist(o, q) > 6)),
   );

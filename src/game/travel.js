@@ -30,7 +30,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["gear", "cliff", "lift", "cable", "heart", "relic", "cache"].includes(o.kind) ||
+        (["gear", "cliff", "lift", "heart", "relic", "cache"].includes(o.kind) ||
           (o.kind === "monument" && !o.used)) &&
         Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
@@ -43,8 +43,6 @@ function portalName(o) {
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
   if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
-  if (o.kind === "cable")
-    return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
   return o === worldState.gear
     ? "ВЗЯТЬ АЛЬПКОМПЛЕКТ"
     : o === worldState.lift
@@ -54,7 +52,7 @@ function portalName(o) {
           ? "СПУСТИТЬСЯ В СКЛЕП"
           : "К ЗАСТАВЕ"
       : worldState.level === 2
-        ? "СПУСТИТЬСЯ ПО ТРОСУ"
+        ? "СПУСТИТЬСЯ СО СКАЛЫ"
         : !worldState.hasGear
           ? "НУЖЕН АЛЬПКОМПЛЕКТ"
           : "ВЗОЙТИ НА ЗУБЦЫ";
@@ -89,18 +87,6 @@ function visit() {
       message("В ОСТОВЕ   /   " + ["ПАТРОНЫ", "АПТЕЧКА", "БРОНЯ"][drop]);
       sound(91, 0.4);
     }
-    return;
-  }
-  if (o.kind === "cable") {
-    if (!worldState.hasGear) return message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
-    Object.assign(playState.player, o.end, {
-      z: 0,
-      angle: atan2(o.end.y - o.y, o.end.x - o.x),
-    });
-    sound(550, 0.65, "triangle", 0.14, 64);
-    rumble(300, 0.34);
-    sceneState.shake = 0.16;
-    message("ПЕРЕПРАВА   /   ТРОС ВЫДЕРЖАЛ");
     return;
   }
   if (o === worldState.gear) {

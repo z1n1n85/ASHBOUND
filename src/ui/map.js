@@ -2,7 +2,7 @@ import { themes } from "../art/world.js";
 import { floors, tiles } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
 import { mapProjection } from "../engine/compass.js";
-import { amber, box, gold, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
+import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
 import { PI, atan2, floor, round } from "../engine/math.js";
@@ -82,12 +82,6 @@ function mapView(x, y, cellSize) {
   g.drawImage((L.plan ??= floorImage(L)), -ox * scale, -oy * scale, N * scale, N * scale);
   g.restore();
   // Only marker positions rotate. Seals, letters and the courier stay upright.
-  for (const o of L.arch.cables) {
-    const u = screenX(o),
-      v = screenY(o);
-    rect(u - 10, v - 10, 20, 20, ink);
-    label("Т", u, v, 17, ice, "center");
-  }
   for (let o of L.arch.sites) {
     if (o === worldState.gear && worldState.hasGear) continue;
     let X = screenX(o),
@@ -123,7 +117,6 @@ function mapScreen() {
   relief(20, 24, 683, 672, "vault");
   relief(689, 13, 567, 687, "vault");
   rect(42, 4, 635, 28, ink);
-  rect(42, 685, 635, 30, ink);
   let L = worldState.layers[menuState.mapLevel];
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 

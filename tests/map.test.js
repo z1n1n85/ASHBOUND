@@ -20,15 +20,14 @@ test("Expanded floors keep corners, crossings and bypasses connected without ent
     );
     connectRoads(B, nodes, sites);
     markTrail(B);
-    assert.equal(B.cables.length, 2);
-    assert.equal(cell(B.cables[0].end), cell(B.cables[1]));
+    assert.ok(!("cables" in B));
     const seen = new Set([cell(sites[0])]);
     for (const n of seen) {
       assert.equal(w.walls[n], 0);
       assert.equal(w.zone[n], 1);
       for (const d of D) if (B.trail[n + d]) seen.add(n + d);
     }
-    for (const s of [...sites, ...B.cables]) assert.ok(seen.has(cell(s)), String(seed));
+    for (const s of sites) assert.ok(seen.has(cell(s)), String(seed));
     for (let i = 0; i < N; i++)
       for (let n of [i, N * N - 1 - i, i * N, i * N + N - 1]) assert.ok(w.walls[n]);
   }

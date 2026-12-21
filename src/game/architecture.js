@@ -1,7 +1,6 @@
 import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
-import { cable } from "../art/cable.js";
 import { connectRoads, markTrail } from "./crossings.js";
 import { blooms } from "../art/objects.js";
 import { enemyPools } from "../data/enemies.js";
@@ -33,15 +32,12 @@ function buildArchitecture(z, nodes, sites, roads) {
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
   connectRoads(B, nodes, sites);
-  for (const o of B.cables) o.art = cable;
-  worldState.objects.push(...B.cables);
-  const reserved = [...sites, ...B.cables];
+  const reserved = [...sites];
   let safe = shuffle(
     nodes.filter(
       (o) =>
         worldState.zone[cell(o)] === 1 &&
-        sites.every((s) => dist(s, o) > 16) &&
-        B.cables.every((s) => dist(s, o) > 4),
+        sites.every((s) => dist(s, o) > 16),
     ),
   ).slice(0, z === 1 ? 0 : 1);
   function room(o, type) {
