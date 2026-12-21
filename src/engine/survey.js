@@ -41,6 +41,17 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
       const p=project(center(n),0.05);
       if(p) rect(p[0]-2,p[1],5,2,world.zone[n]===3?red:amber,v);
     }
+  for(const pin of game.run.pins){
+    if(pin.level!==world.level)continue;
+    const x=pin.x-game.player.x,y=pin.y-game.player.y,d=x*dx+y*dy;
+    if(d<0.2)continue;
+    const u=W/2+F*(y*dx-x*dy)/d;
+    if(u<0||u>=W)continue;
+    const t=Math.max(30,Math.min(H-25,hor-34));
+    rect(u-1,t,2,38,ice,v);
+    rect(u-10,t-20,20,20,ice,v);
+    label(pin.id,u,t-10,15,ink,"center","",v);
+  }
   const glyphs={cliff:"С",lift:"Л",monument:"?",cache:"×",cartograph:"М",warden:"К",heart:"+",relic:"+"};
   for(const o of world.objects){
     if(o.used || !(o.mapId || glyphs[o.kind])) continue;

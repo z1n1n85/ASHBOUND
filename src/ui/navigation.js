@@ -8,6 +8,7 @@ import { relayKey } from "../game/lift.js";
 import { message, play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
 import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
+import { togglePin } from "../game/pins.js";
 import { visit } from "../game/travel.js";
 import { swapGun, takeLoot } from "../game/weapons.js";
 import { bagState } from "../state/bag.js";
@@ -179,7 +180,8 @@ function act(k) {
   }
   if (menuState.mode === "settings") return settingsKey(k, dx, dy);
   if (menuState.mode === "map") {
-    if (["yes", "map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
+    if(k==="yes")return togglePin();
+    if (["map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
       closeMap();
     if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
     return;

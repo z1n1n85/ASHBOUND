@@ -1,4 +1,5 @@
 import { pitchAfter, updateLean } from "../engine/aim.js";
+import { cursorStep } from "./pins.js";
 import { recordStep } from "./scan.js";
 import { freeSprint } from "./pack.js";
 import { stepOmen } from "./omens.js";
@@ -49,6 +50,10 @@ function update(dt) {
       dt * (min(transitState.transitFrom, transitState.transitTo) === 0 ? 0.43 : 0.85);
     if (transitState.transit >= 1) arrive();
     return;
+  }
+  if(menuState.mode==="map"){
+    const held=k=>+deviceState.keys.has(k);
+    cursorStep((axis(0)+held("KeyD")-held("KeyA"))*200*dt,(axis(1)+held("KeyS")-held("KeyW"))*200*dt);
   }
   if (menuState.mode !== "play") return;
   playState.gameTime += dt;

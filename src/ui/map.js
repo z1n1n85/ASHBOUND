@@ -7,8 +7,10 @@ import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/d
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
 import { PI, atan2, floor } from "../engine/math.js";
+import { togglePin } from "../game/pins.js";
 import { closeMap } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
+import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
@@ -86,6 +88,17 @@ function mapView(x, y, cellSize) {
       box(X - 12, Y - 12, 24, 24, amber, 2);
       label("×", X, Y, 22, amber, "center");
     }
+  for(const pin of playState.run.pins)if(pin.level===z){
+    const u=screenX(pin),t=screenY(pin);
+    path([u,t,u-10,t-10,u-10,t-26,u+10,t-26,u+10,t-10],ice);
+    label(pin.id,u,t-17,16,ink,"center");
+  }
+  hot(x,y,w,w,()=>{
+    menuState.cursorX=deviceState.mouseX-menuState.slideX;
+    menuState.cursorY=deviceState.mouseY-menuState.slideY;
+    togglePin();
+  });
+  box(menuState.cursorX-7,menuState.cursorY-7,14,14,ice,2);
   if (z === worldState.level) {
     g.translate(screenX(playState.player), screenY(playState.player));
     path([0, -14, -11, 11, 0, 7, 11, 11], ink);
@@ -139,6 +152,7 @@ function mapScreen() {
       label(o.name, x + 26, y, 16, milk);
     });
   label("С  Скала    Л  Лифт", 728, 510, 16, milk);
+  label(keyName("WASD / ЛКМ", "LS / A") + "   МАЯКИ  " + playState.run.pins.length + "/3   ПОВТОР — СНЯТЬ",728,575,16,ice);
   const lost = worldState.layers.flatMap((layer, z) =>
     layer.objects.filter((q) => q.kind === "cache").map((q) => ["−1", "0", "+1"][z] + " " + q.name),
   );

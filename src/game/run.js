@@ -27,6 +27,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
   playState.run = {
     seed,
+    pins: [],
     delivered: 0,
     accepted: 0,
     declined: 0,

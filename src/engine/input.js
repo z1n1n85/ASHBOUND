@@ -79,6 +79,7 @@ window.addEventListener("keydown", (e) => {
     ].includes(e.code)
   )
     return;
+  if(menuState.mode==="map" && ["KeyW","KeyS"].includes(e.code))return;
   let k = bindings[e.code];
   if (k) {
     if (k === "go" && menuState.mode !== "bag") k = "yes";
@@ -119,6 +120,10 @@ el.onmousemove = (e) => {
     return;
   }
   coords(e);
+  if(menuState.mode==="map" && deviceState.mouseX<680){
+    menuState.cursorX=deviceState.mouseX; menuState.cursorY=deviceState.mouseY;
+    deviceState.usingPad=false;
+  }
   if (menuState.sliderDrag && e.buttons & 1) {
     menuState.sliderDrag(deviceState.mouseX);
     return;
@@ -244,6 +249,7 @@ function controller() {
       if (document.pointerLockElement) release();
     }
     if (fresh || (i >= 12 && playState.time > deviceState.hold[i])) {
+      if(menuState.mode==="map" && i>=17)continue;
       let k = names[i];
       deviceState.hold[i] = playState.time + (fresh ? 0.34 : 0.125);
       if (i === 8 && menuState.mode === "play") pulse();

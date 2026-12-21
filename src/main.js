@@ -79,6 +79,7 @@ function loop(now) {
               tradeState.discussion,
               playState.run?.coins,
               menuState.mapLevel,
+              menuState.mode==="map" ? [Math.round(menuState.cursorX), Math.round(menuState.cursorY),playState.run.pins.length] : "",
               menuState.mode === "map" ? sceneState.mapHeading : "",
               menuState.mode === "relay" ? playState.run.relay.turns : 0,
               deviceState.usingPad,

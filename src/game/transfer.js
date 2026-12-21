@@ -172,6 +172,8 @@ function openTerminal() {
 function openMap() {
   if (!withinReach("cartograph")) return false;
   menuState.mapLevel = worldState.level;
+  menuState.cursorX=362;
+  menuState.cursorY=360;
   menu("map");
   return true;
 }
