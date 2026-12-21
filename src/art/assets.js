@@ -1,5 +1,6 @@
 // Source paths are relative to the game page. Portable builds embed just these files.
 const imageFiles = {
+  wreck: "assets/characters/wreck.png",
   sovereigns: "assets/characters/sovereigns.png",
   bastion: "assets/items/bastion.png",
   bellringer: "assets/characters/bellringer.png",
@@ -22,6 +23,7 @@ function imageResource(key) {
   img.src = embeddedArt[file] || file;
   return img;
 }
+export const wreck = imageResource("wreck");
 export const fallen = imageResource("fallen");
 const cover = imageResource("cover");
 const atlases = [
