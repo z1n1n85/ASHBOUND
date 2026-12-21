@@ -10,7 +10,7 @@ export function contracts(seed, from, stops) {
   if (from.issued) return [];
   const random = rng(seed + from.id * 1733 + 331);
   const draw = (pool) => pool.splice(Math.floor(random() * pool.length), 1)[0];
-  const destinations = stops.filter((s) => s.id !== from.id);
+  const destinations = stops.filter((s) => from.routes.includes(s.id));
   if (!destinations.length) return [];
   const targets = [draw(destinations)];
   if (destinations.length && random() < 0.5) targets.push(draw(destinations));

@@ -14,6 +14,7 @@ test("Every station keeps its own identity and responds to the actual handover",
   }
 });
 const stops = clients.slice(0, 5).map((name, id) => ({ name, id, x: id ** 2, y: 0 }));
+for (const s of stops) s.routes = stops.filter(t => t !== s).slice(1).map(t => t.id);
 test("One stable manifest per keeper, with one or two distinct destinations", () => {
   const counts = new Set();
   for (let seed = 0; seed < 500; seed++) {
@@ -24,7 +25,7 @@ test("One stable manifest per keeper, with one or two distinct destinations", ()
       const [{ targets, parcels, mass }] = offers;
       counts.add(targets.length);
       assert.equal(new Set(targets).size, targets.length);
-      assert.ok(targets.every(s => s !== from));
+      assert.ok(targets.every(s => from.routes.includes(s.id)));
       assert.deepEqual(parcels.map(q => q.to), targets.map(s => s.id));
       assert.ok(mass <= 33 && parcels.reduce((n, q) => n + q.w * q.h, 0) <= 16);
     }

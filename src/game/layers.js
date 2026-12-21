@@ -15,6 +15,7 @@ import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
 
+import { measureRoutes } from "./distances.js";
 import { requestHearts } from "./hearts.js";
 
 function site(o, id) {
@@ -124,6 +125,7 @@ function makeLayers() {
       arch: worldState.arch,
     };
   }
+  measureRoutes(worldState);
   setLevel(1);
 }
 function setLevel(z) {
