@@ -2,15 +2,13 @@ import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
 import { wardens } from "../data/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../data/weapons.js";
-import { floors, zoneCol, zones } from "../data/zones.js";
+import { floors } from "../data/zones.js";
 import { g } from "../engine/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
 import { head, label } from "../engine/font.js";
 import { cell } from "../engine/grid.js";
-import { clear } from "../engine/visibility.js";
-import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
+import { PI, cos, min, round, sin, wrap } from "../engine/math.js";
 
-import { RISE } from "../game/architecture.js";
 import { atWarden, weaponItem } from "../game/trade.js";
 import { nearSite, portalName } from "../game/travel.js";
 import { nearbyLoot } from "../game/weapons.js";
@@ -46,16 +44,6 @@ function hud() {
   rect(28, 42, 3, 48, gold);
   label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
-  rect(24, 111, 234, 34, "#100e11ed");
-  label(
-    bagState.items.some((q) => !q.equip)
-      ? "ЗАКАЗОВ В ПУТИ  " + new Set(bagState.items.filter((q) => !q.equip).map((q) => q.orderId)).size
-      : worldState.stops.some(s => s.returns?.length) ? "ЖДЁТ ОБРАТНЫЙ ГРУЗ" : playState.run.accepted === worldState.stops.length ? "РЕЙС ЗАВЕРШЁН" : "ЗАКАЗ У ТЕРМИНАЛА",
-    39,
-    127,
-    17,
-    white,
-  );
   if (playState.run.coinTime > playState.time)
     holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
@@ -81,13 +69,6 @@ function hud() {
   let loc = nearSite(),
     loot = nearbyLoot(),
     canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);
-  let localStation = worldState.stops.find(
-    (s) =>
-      s.level === worldState.level &&
-      worldState.arch.room[cell(playState.player)] === 1 &&
-      dist(s, playState.player) < 3.7 &&
-      clear(playState.player, s),
-  );
   if (atWarden()) {
     holo(
       "[" + keyName("G", "X") + "]  " + wardens[worldState.level].name.toUpperCase() + "   /   ТОРГ",
@@ -115,23 +96,6 @@ function hud() {
   if (prompt && !sceneState.hitDirs.length && playState.fall <= 0) {
     holo("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 560, 42, 20);
   }
-  let z = worldState.zone[cell(playState.player)];
-  rect(24, 149, 234, 37, "#100e11ed");
-  label(
-    localStation
-      ? "СТ. " + localStation.name.toUpperCase()
-      : worldState.arch.room[cell(playState.player)] === 2
-        ? "ЛИФТ"
-        : !z
-          ? "УБЕЖИЩЕ"
-          : playState.player.z >= RISE - 0.01
-            ? "ЭТАЖ 2  /  " + zones[z]
-            : zones[z],
-    39,
-    170,
-    16,
-    zoneCol[z],
-  );
   for (let h of sceneState.hitDirs) {
     let a = wrap(h.angle - playState.player.angle);
     g.save();
