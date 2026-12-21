@@ -172,6 +172,17 @@ function buildArchitecture(z, nodes, sites, roads) {
     addEnemy(center(n), pick(population.reserve));
   }
   appoint(z, B);
+  // Add 30% to ordinary street encounters, keeping the districts and balconies unchanged.
+  const street = worldState.enemies.filter(e => e.tier === 1 && !e.boss && !e.sentry);
+  const expanded = worldState.enemies.length + Math.round(street.length * .30);
+  const corridors = spawns.filter(n => worldState.zone[n] === 1);
+  // Prefer passages between rooms, then use the approaches if a passage is occupied.
+  const passage = n => n % N % 8 === 0 || Math.floor(n / N) % 8 === 0;
+  for (const n of [...corridors.filter(passage), ...corridors.filter(n => !passage(n))]) {
+    if (worldState.enemies.length >= expanded) break;
+    const q = center(n);
+    if (worldState.enemies.every(e => dist(e, q) >= 2.05)) addEnemy(q, pick(population.tiers[1]));
+  }
   let count = [15, 7, 5],
     used = [];
   for (let j = 0; j < 3; j++)
