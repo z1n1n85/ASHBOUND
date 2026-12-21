@@ -1,3 +1,4 @@
+import { pitchAfter } from "./aim.js";
 import { initSound, sound, toggleSound } from "./audio.js";
 import { el } from "./canvas.js";
 import { abs, clamp, hypot, max } from "./math.js";
@@ -10,6 +11,8 @@ import { playState } from "../state/play.js";
 import { act, fullscreen, lock, pause, release } from "../ui/navigation.js";
 
 const bindings = {
+  PageUp: "up",
+  PageDown: "down",
   ArrowUp: "up",
   KeyW: "up",
   ArrowDown: "down",
@@ -65,6 +68,8 @@ window.addEventListener("keydown", (e) => {
       "KeyA",
       "KeyS",
       "KeyD",
+      "PageUp",
+      "PageDown",
       "ArrowUp",
       "ArrowDown",
       "ArrowLeft",
@@ -107,7 +112,7 @@ el.onmousemove = (e) => {
     if (document.pointerLockElement === el || e.buttons) {
       deviceState.usingPad = false;
       playState.player.angle += clamp(e.movementX, -180, 180) * 0.0027;
-      playState.aim = clamp(playState.aim - e.movementY * 0.28, -58, 58);
+      playState.aim = pitchAfter(playState.aim, -clamp(e.movementY, -180, 180) * 0.0022);
     }
     return;
   }

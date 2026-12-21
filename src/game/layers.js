@@ -144,7 +144,7 @@ function setLevel(z) {
     objects: worldState.objects,
     arch: worldState.arch,
   } = worldState.layers[z]);
-  playState.fall = 0;
+  playState.fall = playState.aim = 0;
   if (playState.player) playState.player.z = 0;
   worldState.nav = null;
   worldState.navAge = 0;

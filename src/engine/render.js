@@ -1,3 +1,4 @@
+import { hoverHeight } from "./aim.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
@@ -251,6 +252,7 @@ function windStreaks(dx, dy, hor) {
   }
 }
 
+const skyOffsets = new Int32Array(H);
 function renderWorld() {
   const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
@@ -262,9 +264,8 @@ function renderWorld() {
     cy = dx / F;
   let hor = round(
       H / 2 +
-        playState.aim -
+        F * Math.tan(playState.aim) -
         49 * down +
-        (playState.player.z || 0) * 26 +
         (ride ? sin(transitState.transit * 34) * 1.5 : 0) +
         sin(playState.walk * 2) * playState.moving * 1.8 +
         sceneState.kick * 3 +
@@ -272,9 +273,14 @@ function renderWorld() {
     ),
     mid = W / 2;
   const crypt = worldState.level === 0, vault = 3.25;
-  let skyRow = round(1800 * (playState.player.angle / TAU + 1)),
+  const skyRow = round(1800 * (playState.player.angle / TAU + 1)),
     boost = sceneState.flash > 0 ? 0.46 : 0;
-  for (let y = hor + 1; y < H; y++) {
+  if (!crypt) {
+    const skyline = worldState.level === 2 ? 204 : 230;
+    for (let y = 0; y < H; y++)
+      skyOffsets[y] = 1800 * clamp(round(skyline + (y - hor) * min(1, skyline / max(1, hor))), 0, 239);
+  }
+  for (let y = max(0, hor + 1); y < H; y++) {
     let d = (F * eye) / (y - hor),
       sx = cx * d,
       sy = cy * d,
@@ -341,7 +347,7 @@ function renderWorld() {
     } else {
       const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
       for (let y = 0; y < y0; y++) {
-        const px = sceneState.skyData[sx + 1800 * max(0, (worldState.level === 2 ? 204 : 230) + y - hor)];
+        const px = sceneState.skyData[sx + skyOffsets[y]];
         depthMap[x + y * W] = 1e5;
         buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
       }
@@ -429,8 +435,7 @@ function renderWorld() {
               : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
-    if (o.air) base -= round(scale * o.air);
-    const hover = o.boss?.z === 2 ? 0.1 + 0.055 * sin(playState.gameTime * 2.4) : 0;
+    const hover = enemy ? hoverHeight(o, playState.gameTime) : 0;
     let h = max(1, round(scale * o.size)),
       w = round((h * a.width) / a.height),
       left = x - (w >> 1),
@@ -590,7 +595,7 @@ function renderWorld() {
     x -= round(112 * sin(sceneState.kick * PI));
     y -= round(21 * sin(sceneState.kick * PI));
   }
-  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, hor], gunCol[2], v, 3);
+  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, H / 2], gunCol[2], v, 3);
   if (playState.player.gun < 4)
     v.drawImage(
       guns[playState.player.gun],
@@ -609,7 +614,7 @@ function renderWorld() {
   g.drawImage(view, -640, -360, 1280, 720);
   g.restore();
 
-  sceneState.crossY = hor * 2.5;
+  sceneState.crossY = 360;
 }
 
 export { renderWorld };

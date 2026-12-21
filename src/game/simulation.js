@@ -1,3 +1,4 @@
+import { pitchAfter } from "../engine/aim.js";
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
 
@@ -79,8 +80,9 @@ function update(dt) {
         (playState.brace ? 1.28 : 2.65) *
         (key("ArrowRight") - key("ArrowLeft") + 0.45 * turn + 0.55 * turn ** 3),
   );
-  playState.aim = clamp(playState.aim - dt * axis(3) * 120, -58, 58);
-  if (abs(axis(3)) < 0.08) playState.aim *= Math.exp(-dt * 2.5);
+  const tilt = axis(3);
+  const vertical = key("PageUp") - key("PageDown") - 0.55 * tilt - 0.45 * tilt ** 3;
+  playState.aim = pitchAfter(playState.aim, vertical * dt * (playState.brace ? 0.94 : 1.85));
   if (playState.fall > 0) {
     x = y = 0;
   }

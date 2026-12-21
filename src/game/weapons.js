@@ -1,3 +1,4 @@
+import { aimHeight } from "../engine/aim.js";
 import { legacy } from "./sovereigns.js";
 import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
@@ -113,6 +114,12 @@ function swapGun(step = 1, index = (playState.player.gun + step + weapons.length
   playState.player.cd = 0.24;
   sound(166, 0.1, "square", 0.045, 67);
 }
+function onTarget(e, depth, spread) {
+  const p = playState.player;
+  const height = aimHeight(p, e, depth, playState.aim, playState.gameTime, spread);
+  // clear() samples a ray half a cell above both endpoints.
+  return height !== null && clear(p, { x: e.x, y: e.y, z: height - 0.5 });
+}
 function inSight() {
   let best = null;
   for (let e of worldState.enemies) {
@@ -122,7 +129,7 @@ function inSight() {
       d <= 22 &&
       (!best || d < best.depth) &&
       abs(e.proj) < (e.boss || e.id === 3 ? 0.61 : 0.37) + d * 0.034 &&
-      clear(playState.player, e)
+      onTarget(e, d, 0.014)
     )
       best = e;
   }
@@ -181,7 +188,7 @@ function fireWeapon() {
     if (
       d < [10, 21, 32, 1.85][a] &&
       diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.73][a] &&
-      clear(playState.player, e)
+      onTarget(e, d * Math.cos(diff), [0.048, 0.014, 0.01, 0.17][a])
     )
       candidates.push({ e, d, diff });
   }
