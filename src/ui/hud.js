@@ -189,6 +189,7 @@ function hud() {
       "center",
     );
   }
+  const atRisk = playState.player.stability < 35;
   casing(931, 528, 323, 62);
   label(keyName("TAB", "Y") + "  РЮКЗАК", 953, 549, 17, white);
   label(bagState.bagMass + " КГ", 1230, 549, 18, gold, "right");
@@ -198,22 +199,19 @@ function hud() {
     277,
     7,
     playState.player.stability / 100,
-    playState.player.stability < 35 ? red : gold,
+    atRisk ? red : gold,
     15,
   );
-  if (
-    (playState.player.stability < 35 || worldState.windHere) &&
-    playState.fall <= 0 &&
-    !sceneState.hitDirs.length
-  ) {
+  const takingDamage = sceneState.hitDirs.length > 0;
+  if (playState.fall <= 0 && (atRisk || (worldState.windHere && !takingDamage))) {
     holo(
       (worldState.windHere ? "БОКОВОЙ ВЕТЕР   /   " : "") + keyName("C / ПКМ", "LT") + "  БАЛАНС",
       640,
-      566,
-      500,
-      38,
-      19,
-      playState.brace ? ice : gold,
+      takingDamage ? 630 : 566,
+      570,
+      48,
+      24,
+      atRisk ? red : playState.brace ? ice : gold,
     );
   }
   let capture = !deviceState.usingPad && !document.pointerLockElement;
