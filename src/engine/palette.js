@@ -54,10 +54,10 @@ function quantize(u, table = lookup) {
 function indexed(ctx, w, h, dead = false) {
   if (dead && !fallenLookup) {
     const colors = palette.slice();
-    colors[3] = "#353951";
-    colors[5] = "#616c9b";
-    colors[14] = "#06332c";
-    colors[15] = "#126351";
+    colors[3] = "#171d2a";
+    colors[5] = "#313749";
+    colors[14] = "#071712";
+    colors[15] = "#0a241e";
     fallenLookup = new Uint32Array(lookup.length);
     fillLookup(fallenLookup, colors);
   }

@@ -57,6 +57,7 @@ function deathBackdrop() {
   g.save();
   g.imageSmoothingEnabled = false;
   g.drawImage(deathArt, 0, 0, 1280, 720);
+  rect(0, 0, 1280, 720, "rgba(3,8,11,0.71)");
   g.restore();
 }
 function result() {
