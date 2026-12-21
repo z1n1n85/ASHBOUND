@@ -103,16 +103,12 @@ function result() {
     21,
     gold,
   );
-  let quality = playState.run.delivered
-    ? round(playState.run.quality / playState.run.delivered) + "%"
-    : "—";
   [
     ["ПОСЫЛКИ", playState.run.delivered],
-    ["ЦЕЛОСТЬ", quality],
     ["УБИТО", playState.run.kills],
     ["ПОТЕРИ", playState.run.deaths],
   ].forEach(([key, value], i) => {
-    let x = 74 + i * (dead ? 125 : 151);
+    let x = 74 + i * 151;
     label(key, x, 303, 16, grey);
     head(value, x, 343, 32, milk);
   });
