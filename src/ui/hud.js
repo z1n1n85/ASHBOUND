@@ -83,7 +83,7 @@ function hud() {
   if (withinReach("cartograph"))
     holo("[" + keyName("M", "X") + "]  КАРТА ВЫСОТ", 640, 486, 370, 42, 20, ice);
   let prompt = dest
-    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
+    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "") + keepers[dest.name].name.toUpperCase()
     : loc
       ? portalName(loc)
       : loot
