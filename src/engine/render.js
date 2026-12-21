@@ -354,7 +354,7 @@ function renderWorld() {
   for (let x = 0; x < W; x++) {
     let vx = dx + cx * (x - mid),
       vy = dy + cy * (x - mid);
-    let hit = cast(playState.player.x, playState.player.y, vx, vy, 100),
+    let hit = cast(playState.player.x, playState.player.y, vx, vy, N * Math.SQRT2),
       d = hit.d,
       size = F / d,
       idx =

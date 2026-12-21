@@ -7,12 +7,12 @@ import { N, D, cell, blocks } from "../src/engine/grid.js";
 import { reseed } from "../src/engine/random.js";
 
 test("Expanded floors keep corners, crossings and bypasses connected without entering hostile districts", () => {
-  assert.equal(N, 81);
+  assert.equal(N, 89);
   for (let seed = 0; seed < 48; seed++) {
     reseed(seed * 647);
     const nodes = makeMap();
     assert.equal(nodes.length, blocks ** 2);
-    const sites = [nodes[0], nodes[blocks - 1], nodes.at(-1), nodes.at(-blocks), nodes[44]];
+    const sites = [nodes[0], nodes[blocks - 1], nodes.at(-1), nodes.at(-blocks), nodes[Math.floor(nodes.length / 2)]];
     const B = { sites, areas: districts(nodes, sites, [[sites[0], sites[2]]]) };
     assert.deepEqual(
       B.areas.map((a) => a.tier),
