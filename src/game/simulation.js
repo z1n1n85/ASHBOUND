@@ -1,4 +1,5 @@
 import { pitchAfter, updateLean } from "../engine/aim.js";
+import { recordStep } from "./scan.js";
 import { freeSprint } from "./pack.js";
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
@@ -51,6 +52,7 @@ function update(dt) {
   }
   if (menuState.mode !== "play") return;
   playState.gameTime += dt;
+  recordStep();
   const warning = stepOmen(playState.run, dt, worldState.zone[cell(playState.player)], rand);
   if (warning) {
     sound(92, 0.9, "triangle", 0.13, 42);

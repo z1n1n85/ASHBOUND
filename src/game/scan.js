@@ -1,0 +1,23 @@
+import { cell } from "../engine/grid.js";
+import { sound } from "../engine/audio.js";
+import { playState as game } from "../state/play.js";
+import { worldState as world } from "../state/world.js";
+
+export function pulse() {
+  const run = game.run;
+  if (game.gameTime < run.nextPulse) {
+    sound(113, 0.1);
+    return;
+  }
+  run.nextPulse = game.gameTime + 8;
+  run.pulse = { x: game.player.x, y: game.player.y, level: world.level, start: game.gameTime };
+  sound(185, 0.65, "sine", 0.09, 900);
+}
+
+export function recordStep() {
+  const track = world.arch.steps ??= [];
+  const n = cell(game.player);
+  if (track.at(-1)?.cell === n) return;
+  track.push({cell: n, x:game.player.x, y:game.player.y, z:game.player.z || 0});
+  if (track.length > 80) track.shift();
+}

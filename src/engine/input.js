@@ -1,3 +1,4 @@
+import { pulse } from "../game/scan.js";
 import { pitchAfter } from "./aim.js";
 import { initSound, sound, toggleSound } from "./audio.js";
 import { el } from "./canvas.js";
@@ -50,6 +51,7 @@ window.addEventListener("keydown", (e) => {
   )
     return;
   initSound();
+  if (e.code === "KeyZ" && menuState.mode === "play") return pulse();
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();
   if (e.code === "F10") {
@@ -244,6 +246,7 @@ function controller() {
     if (fresh || (i >= 12 && playState.time > deviceState.hold[i])) {
       let k = names[i];
       deviceState.hold[i] = playState.time + (fresh ? 0.34 : 0.125);
+      if (i === 8 && menuState.mode === "play") pulse();
       if (i === 9 && menuState.mode === "bag") k = "go";
       if (i === 3 && menuState.mode === "play") k = "bag";
       if (k && (menuState.mode !== "play" || i < 12)) act(k);

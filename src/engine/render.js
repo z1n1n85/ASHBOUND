@@ -1,4 +1,5 @@
 import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
+import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
@@ -578,6 +579,7 @@ function renderWorld() {
         v,
       );
     }
+  survey(v, dx, dy, eye, hor, F, W, H);
   if (worldState.windHere) windStreaks(dx, dy, hor);
   const { roll, scale } = cameraTilt(playState.lean, W / H);
   const offset = F * Math.tan(shotOffset(playState.lean));
