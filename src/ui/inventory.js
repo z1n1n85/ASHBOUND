@@ -109,12 +109,12 @@ function activeOrders() {
   const pickup = stops.find(s => s.returns?.length);
   inscription("АКТИВНЫЕ ЗАКАЗЫ", RX + 2, 128, 20, white);
   if (!groups.length && !pickup) {
-    label("Нет активных заказов", RX + 264, GY + 188, 19, grey, "center");
+    label("Нет активных заказов", RX + 264, GY + 212, 19, grey, "center");
     return;
   }
   // One header per station and one line per parcel. Reserve space for a return pickup.
   const lines = groups.reduce((n, group) => n + group.cargo.length + 1, pickup ? 2 : 0);
-  const step = min(40, floor(368 / lines));
+  const step = min(40, floor(416 / lines));
   const size = min(18, step - 4);
   let y = GY + 4 + floor(step / 2);
   for (const { station, cargo, amount } of groups) {
@@ -174,9 +174,11 @@ function bag() {
     white,
   );
   if (todo.length) label("ОСТАЛОСЬ " + todo.length, 1223, 128, 16, amber, "right");
+  const showOrders = !todo.length && !bagState.dropping && !bagState.loadout && !tradeState.purchase;
   for (let X of [GX, RX]) {
-    relief(X - 26, GY - 26, 580, 428, "vault");
-    rect(X - 2, GY - 2, 532, 380, "#09090b");
+    const extension = X === RX && showOrders ? 48 : 0;
+    relief(X - 26, GY - 26, 580, 428 + extension, "vault");
+    rect(X - 2, GY - 2, 532, 380 + extension, "#09090b");
     if (X === RX && !bagState.dropping) continue;
     for (let x = 0; x < 7; x++)
       for (let y = 0; y < 5; y++) {
@@ -187,7 +189,7 @@ function bag() {
         rect(u - 2, v - 2, 4, 4, "#604f44");
       }
   }
-  if (!todo.length && !bagState.dropping && !bagState.loadout && !tradeState.purchase) activeOrders();
+  if (showOrders) activeOrders();
   let toRight = bagState.hand ? bagState.hand.right : bagState.dropping;
   g.save();
   g.translate(639, 362);
@@ -218,15 +220,16 @@ function bag() {
   if (bagState.hand && (!bagState.hand.right || bagState.dropping))
     gridBox(bagState.hand, bagState.focus, true);
   if (bagState.hand && bagState.hand.right && !bagState.dropping) trim(RX - 6, GY - 6, 540, 388, ice);
-  label("БАЛАНС", GX, 585, 16, grey);
-  rect(130, 581, 155, 8, "#52513e");
-  rect(207.5 - balanceBand * 75, 581, 150 * balanceBand, 8, ice);
-  rect(204 + bagState.bias * 75, 574, 7, 22, white);
+  const center = GX + 264, halfWidth = 236;
+  label("БАЛАНС", center, 592, 17, grey, "center");
+  rect(center - halfWidth, 622, halfWidth * 2, 10, "#584941");
+  rect(center - halfWidth * balanceBand, 622, 2 * halfWidth * balanceBand, 10, ice);
+  rect(center + bagState.bias * halfWidth - 10, 614, 20, 26, white);
   let msg = deviceState.usingPad
     ? "Крестовина — выбор и движение. X — сменить сторону."
     : "Перетащите ящики в рюкзак. Тяжёлые лучше класть вниз.";
   if (bagState.dropping && !bagState.hand)
-    msg = "Перенесите вправо посылки для пункта «" + next.name + "». Остальные оставьте в рюкзаке.";
+    msg = "Перенесите вправо грузы для пункта «" + next.name + "».";
   if (!todo.length && !bagState.hand)
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
@@ -250,10 +253,11 @@ function bag() {
       f = condition(a);
     label(
       credits(payment(a, playState.run.coins)) + "   /   БОЕЗАПАС " + round(f * 100) + "%",
-      RX,
-      611,
-      15,
+      RX + 264,
+      590,
+      16,
       amber,
+      "center",
     );
   } else if (bagState.hand) {
     msg = "Совместите знаки на гранях. Поворот — " + keyName("R", "Y") + ".";
@@ -272,18 +276,18 @@ function bag() {
             : "Дар рыцаря") +
         "     /     " +
         keyName("ESC", "B") +
-        " — отменить и вернуть вещи на свои места.";
+        " — отменить.";
   else if (bagState.hand?.equip && !bagState.dropping)
-    msg = "Совместите = оружия и его патронов или груза. Пустой подсумок не даёт бонусов.";
+    msg = "Совместите знаки = на оружии и боеприпасах или грузе.";
   if (bagState.loadout && bagState.items.reduce((cells, q) => cells + q.w * q.h, 0) > 35)
     msg =
       "Не хватает ячеек. " +
       keyName("Esc", "B") +
       " — " +
-      (bagState.hand ? "отпустить предмет, затем нажать ещё раз и " : "") +
-      "отказаться от нового заказа.";
-  if (menuState.alertTime > 0) holo(menuState.alert, 640, 633, 1180, 28, 16, red);
-  else label(msg, 48, 634, 16, milk);
+      (bagState.hand ? "отпустить, ещё раз — отказаться." : "отказаться от заказа.");
+  const hintY = showOrders ? 636 : 622;
+  if (menuState.alertTime > 0) holo(menuState.alert, RX + 264, hintY, 528, 26, 15, red);
+  else if (msg) label(msg, RX + 264, hintY, 16, milk, "center", "", g, 524);
   simpleBtn(
     47,
     650,
