@@ -80,7 +80,7 @@ function buildArchitecture(z, nodes, sites, roads) {
         let n = m + x + y * N;
         worldState.walls[n] = 0;
         worldState.wind[n] = 0;
-        worldState.zone[n] = 1;
+        worldState.zone[n] = 0;
       }
     for (let i = -2; i <= 2; i++) {
       let n = m + 2 + i * N;
@@ -128,16 +128,18 @@ function buildArchitecture(z, nodes, sites, roads) {
   markTrail(B);
   reserved.push(...B.courts);
   let allowed = (o) =>
+    worldState.zone[cell(o)] &&
     !worldState.walls[cell(o)] &&
     !B.room[cell(o)] &&
     !B.ramp[cell(o)] &&
     reserved.every((s) => dist(s, o) > 2);
   // Ten clear tiles from the outside of each shelter, including lift doors.
+  const refuges = B.slab ? [...B.rooms, worldState.cliff] : B.rooms;
   B.spawnClear = new Uint8Array(len);
   for (let i = 0; i < len; i++)
     if (worldState.zone[i] && !worldState.walls[i]) {
       let q = center(i);
-      B.spawnClear[i] = B.rooms.every(
+      B.spawnClear[i] = refuges.every(
         (o) => max(abs(o.x - q.x) - 3.5, 0) ** 2 + max(abs(o.y - q.y) - 3.5, 0) ** 2 >= 100,
       );
     }
