@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeMap, districts } from "../src/game/map.js";
+import { makeMap, districts, sealPerimeter } from "../src/game/map.js";
 import { connectRoads, markTrail } from "../src/game/crossings.js";
 import { worldState as w } from "../src/state/world.js";
 import { N, D, cell, blocks } from "../src/engine/grid.js";
@@ -32,4 +32,22 @@ test("Expanded floors keep corners, crossings and bypasses connected without ent
     for (let i = 0; i < N; i++)
       for (let n of [i, N * N - 1 - i, i * N, i * N + N - 1]) assert.ok(w.walls[n]);
   }
+});
+
+test("The outer ring is solid and three blocks high without changing interior walls", () => {
+  const high = new Float32Array(N * N).fill(1.25);
+  const walls = new Uint8Array(N * N);
+  walls[0] = 9;
+  walls[N + 1] = 4;
+  sealPerimeter(walls, high);
+  for (let i = 0; i < N; i++) {
+    for (const n of [i, N * N - 1 - i, i * N, i * N + N - 1]) {
+      assert.ok(walls[n]);
+      assert.equal(high[n], 3);
+    }
+  }
+  assert.equal(walls[0], 9);
+  assert.equal(walls[N + 1], 4);
+  assert.equal(high[N + 1], 1.25);
+  assert.equal(walls[N + 2], 0);
 });

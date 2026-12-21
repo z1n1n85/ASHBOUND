@@ -4,6 +4,15 @@ import { pick, rand, ri } from "../engine/random.js";
 import { pathTo, shuffle } from "./routes.js";
 import { worldState } from "../state/world.js";
 
+export function sealPerimeter(walls, high) {
+  for (let i = 0; i < N; i++) {
+    for (const n of [i, N * N - 1 - i, i * N, i * N + N - 1]) {
+      if (!walls[n]) walls[n] = 2;
+      high[n] = 3;
+    }
+  }
+}
+
 function makeMap() {
   worldState.arch = null;
   worldState.walls = new Uint8Array(N * N).fill(2);

@@ -9,7 +9,7 @@ import { D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, max } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { addEnemy } from "./bestiary.js";
-import { districts } from "./map.js";
+import { districts, sealPerimeter } from "./map.js";
 import { shuffle } from "./routes.js";
 import { ammoType, supply } from "./weapons.js";
 import { worldState } from "../state/world.js";
@@ -125,6 +125,7 @@ function buildArchitecture(z, nodes, sites, roads) {
       }
   }
   courts(B, nodes);
+  sealPerimeter(worldState.walls, B.high);
   markTrail(B);
   reserved.push(...B.courts);
   let allowed = (o) =>

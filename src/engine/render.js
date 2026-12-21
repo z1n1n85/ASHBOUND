@@ -326,6 +326,7 @@ function renderWorld() {
       idx =
         floor(playState.player.x + vx * (d + 0.00001)) +
         N * floor(playState.player.y + vy * (d + 0.00001)),
+      // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
       height = crypt ? vault : worldState.arch.high[idx] || 1,
       top = hor - size * (height - eye),
       bottom = hor + size * eye,
@@ -362,7 +363,9 @@ function renderWorld() {
           floor(
             ((y - top) * 64) / size + (ride && hit.id === 13 ? sin(transitState.transit * PI) * 6 : 0),
           ) & 63,
-        f = a[u + l * 64],
+        f = crypt && worldState.arch.high[idx] === 3 && y < top + (vault - 3) * size
+          ? sceneState.tex[17][u + l * 64]
+          : a[u + l * 64],
         lit = (f & 255) > 202 || ((f >> 8) & 255) > 188;
       if (
         ride &&
