@@ -1,4 +1,4 @@
-import { pulse } from "../game/scan.js";
+import { scanButton } from "../game/scan.js";
 import { pitchAfter } from "./aim.js";
 import { initSound, sound, toggleSound } from "./audio.js";
 import { el } from "./canvas.js";
@@ -51,7 +51,7 @@ window.addEventListener("keydown", (e) => {
   )
     return;
   initSound();
-  if (e.code === "KeyZ" && menuState.mode === "play") return pulse();
+  if (e.code === "KeyZ" && menuState.mode === "play") return scanButton(true);
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();
   if (e.code === "F10") {
@@ -88,7 +88,10 @@ window.addEventListener("keydown", (e) => {
     if (old !== "play" && menuState.mode === "play" && deviceState.unlockOnNext) lock();
   }
 });
-window.addEventListener("keyup", (e) => deviceState.keys.delete(e.code));
+window.addEventListener("keyup", (e) => {
+  deviceState.keys.delete(e.code);
+  if(e.code==="KeyZ" && menuState.mode==="play")scanButton(false);
+});
 window.addEventListener("blur", () => {
   menuState.sliderDrag = null;
   deviceState.keys.clear();
@@ -213,6 +216,7 @@ function controller() {
     deviceState.padLast = [];
     return;
   }
+  if(deviceState.padLast[8] && !btn(8) && menuState.mode==="play")scanButton(false);
   let names = [
     "yes",
     "back",
@@ -252,7 +256,7 @@ function controller() {
       if(menuState.mode==="map" && i>=17)continue;
       let k = names[i];
       deviceState.hold[i] = playState.time + (fresh ? 0.34 : 0.125);
-      if (i === 8 && menuState.mode === "play") pulse();
+      if (i === 8 && menuState.mode === "play") scanButton(true);
       if (i === 9 && menuState.mode === "bag") k = "go";
       if (i === 3 && menuState.mode === "play") k = "bag";
       if (k && (menuState.mode !== "play" || i < 12)) act(k);

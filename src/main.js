@@ -21,6 +21,7 @@ import { viewState } from "./state/view.js";
 import { tradeState } from "./state/trade.js";
 import { worldState } from "./state/world.js";
 import { climbScreen } from "./ui/climb.js";
+import { radar } from "./ui/radar.js";
 import { hud } from "./ui/hud.js";
 import { bag } from "./ui/inventory.js";
 import { mapScreen } from "./ui/map.js";
@@ -109,6 +110,7 @@ function loop(now) {
   else if (menuState.mode === "menu") title();
   else if (menuState.mode === "play") {
     renderWorld();
+    radar();
     hud();
   } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
   else if (menuState.mode === "cancelLoad") bag();

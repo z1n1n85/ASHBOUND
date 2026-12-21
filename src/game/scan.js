@@ -4,6 +4,14 @@ import { sound } from "../engine/audio.js";
 import { playState as game } from "../state/play.js";
 import { worldState as world } from "../state/world.js";
 
+export function scanButton(down) {
+  const run=game.run;
+  if(down)run.press=game.time;
+  else if(run.press!=null){
+    if(game.time-run.press<0.24)pulse();
+    run.press=null;
+  }
+}
 export function pulse() {
   const run = game.run;
   if (game.gameTime < run.nextPulse) {
@@ -20,6 +28,8 @@ export function pulse() {
 export function recordStep() {
   const track = world.arch.steps ??= [];
   const n = cell(game.player);
+  const visited=world.arch.visited??=new Uint8Array(world.walls.length);
+  visited[n]=1;
   if (track.at(-1)?.cell === n) return;
   track.push({cell: n, x:game.player.x, y:game.player.y, z:game.player.z || 0});
   if (track.length > 80) track.shift();
