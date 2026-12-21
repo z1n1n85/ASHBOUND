@@ -1,4 +1,5 @@
 import { arteries, exposeGalleries } from "./arteries.js";
+import { placeMachinery } from "./machinery.js";
 import { junctions } from "./junctions.js";
 import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
@@ -206,6 +207,7 @@ function buildArchitecture(z, nodes, sites, roads) {
     }
 
   B.nodes = nodes;
+  placeMachinery(B,worldState,z);
   worldState.objects.push(...junctions(B, worldState.walls, worldState.zone, nodes));
   return B;
 }
