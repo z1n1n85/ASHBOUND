@@ -1,4 +1,5 @@
 import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
+import { signFrame } from "../art/signs.js";
 import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
@@ -413,7 +414,7 @@ function renderWorld() {
       d < 0.12 ||
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
-      (o.kind === "flora" && d < 0.48) ||
+      ((o.kind === "flora" || o.kind === "post") && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
       (["terminal", "cartograph", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
@@ -431,7 +432,7 @@ function renderWorld() {
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
       terminal = ["terminal", "cartograph", "cliff", "lift"].includes(o.kind),
-      a = o.boss
+      a = o.kind === "post" ? signFrame(o,playState.player.angle,!o.hidden || (playState.gameTime < playState.run.nextPulse-5 && playState.run.pulse.level===worldState.level && dist(o,playState.run.pulse)<=15)) : o.boss
         ? o.frames[o.attack > 0 ? 1 : 0]
         : enemy && o.frames
           ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]

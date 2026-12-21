@@ -1,3 +1,4 @@
+import { junctions } from "./junctions.js";
 import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
@@ -195,6 +196,8 @@ function buildArchitecture(z, nodes, sites, roads) {
       worldState.objects.push({ ...a, kind: "flora", art: pick(blooms), size: 0.23 + rand() * 0.32 });
     }
 
+  B.nodes = nodes;
+  worldState.objects.push(...junctions(B, worldState.walls, worldState.zone, nodes));
   return B;
 }
 
