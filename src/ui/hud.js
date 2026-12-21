@@ -1,3 +1,4 @@
+import { arms } from "../art/weapons.js";
 import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
 import { wardens } from "../data/merchants.js";
@@ -127,13 +128,13 @@ function hud() {
   bar(48, 673, 273, 6, playState.player.stamina / 100, playState.exhausted ? red : ice, 10);
   casing(931, 600, 323, 96);
   rect(1247, 618, 3, 60, amber);
-  label(
-    weapons[playState.player.gun] || "БЕЗ ОРУЖИЯ",
-    953,
-    629,
-    21,
-    gunCol[playState.player.gun] || grey,
-  );
+  const weapon = arms[playState.player.gun];
+  if (weapon) {
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(weapon, 955, 610, 108, 45);
+    g.restore();
+  } else label("—", 959, 629, 21, grey);
   head(
     playState.player.gun === weapons.length
       ? "—"
