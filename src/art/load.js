@@ -73,7 +73,7 @@ function extract(sheet, index, rows, size, solid = false) {
 }
 function loadArt() {
   preparePalette();
-  prepareMonuments();
+  prepareMonuments(extract);
   prepareKnights();
   prepareWeapons();
   prepareLords();

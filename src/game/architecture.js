@@ -114,7 +114,7 @@ function buildArchitecture(z, nodes, sites, roads) {
         else if (x <= -2 && y <= 2) B.ramp[i] = room;
       }
   }
-  courts(B, nodes);
+  courts(B, nodes, z);
   sealWalls(worldState.walls, B.high);
   markTrail(B);
   reserved.push(...B.courts);
