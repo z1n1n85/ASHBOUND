@@ -50,7 +50,7 @@ function hud() {
   label(
     bagState.items.some((q) => !q.equip)
       ? "ЗАКАЗОВ В ПУТИ  " + new Set(bagState.items.filter((q) => !q.equip).map((q) => q.orderId)).size
-      : playState.run.accepted === worldState.stops.length ? "РЕЙС ЗАВЕРШЁН" : "ЗАКАЗ У ТЕРМИНАЛА",
+      : worldState.stops.some(s => s.returns?.length) ? "ЖДЁТ ОБРАТНЫЙ ГРУЗ" : playState.run.accepted === worldState.stops.length ? "РЕЙС ЗАВЕРШЁН" : "ЗАКАЗ У ТЕРМИНАЛА",
     39,
     127,
     17,

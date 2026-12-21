@@ -145,7 +145,7 @@ function mapScreen() {
   let targets = worldState.stops
     .filter((s, j) => bagState.items.some((i) => i.to === j))
     .sort((a, b) => a.mapId - b.mapId);
-  if (!targets.length) label("Заказ можно взять у терминала станции.", 730, 282, 17, milk);
+  if (!targets.length) label(worldState.stops.some(s => s.returns?.length) ? "ОБР. — заберите обратный груз." : "Заказ можно взять у терминала станции.", 730, 282, 17, milk);
   targets.forEach((s, j) => {
     const x = 745 + (j % 2) * 249,
       y = 276 + Math.floor(j / 2) * 34;
@@ -161,7 +161,7 @@ function mapScreen() {
       let x = 745 + (j % 2) * 249,
         y = 407 + floor(j / 2) * 37;
       sealOf(o, x, y);
-      label((o.issued ? "" : "+ ") + o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
+      label((o.returns?.length ? "ОБР. " : o.issued ? "" : "+ ") + o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
     });
   label(
     "К  Альпкомплект   " + (worldState.hasGear ? "ВЗЯТ" : "НА ЗАСТАВЕ"),

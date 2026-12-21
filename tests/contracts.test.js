@@ -37,3 +37,18 @@ test("Only a confirmed departure consumes the station job", () => {
   assert.deepEqual(contracts(12, {...stops[0], issued: true}, stops), []);
   assert.equal(contracts(12, stops[0], stops).length, 1);
 });
+
+test("One round trip uses a valid reverse route and preserves the receiver's own job", () => {
+  for (let seed = 0; seed < 80; seed++) {
+    const trips = stops.flatMap(from => contracts(seed, from, stops)).filter(o => o.parcels[0].reply);
+    assert.equal(trips.length, 1);
+    const {targets: [at], parcels: [q]} = trips[0];
+    assert.ok(at.routes.includes(q.reply.to));
+    const reply = {...q.reply, orderId: 7};
+    const [leg] = contracts(seed, {...at, issued: true, returns: [reply]}, stops);
+    assert.ok(leg.returning);
+    assert.equal(leg.parcels[0].orderId, 7);
+    assert.equal(leg.targets[0].id, reply.to);
+    assert.ok(!leg.parcels[0].reply);
+  }
+});

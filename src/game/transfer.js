@@ -129,8 +129,12 @@ function endBag(cancel = false) {
     return;
   }
   if (bagState.loadout) {
-    playState.run.contact.station.issued = true;
-    playState.run.accepted++;
+    const { station, offers } = playState.run.contact;
+    if (offers[0].returning) station.returns.shift();
+    else {
+      station.issued = true;
+      playState.run.accepted++;
+    }
     bagState.beforeOrder = null;
   }
   if (bagState.dropping) finishDelivery();

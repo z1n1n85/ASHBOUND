@@ -69,7 +69,16 @@ export function contactScreen() {
   if (completed) simpleBtn(974, 202, 234, keyName("R", "Y") + "  ИТОГИ РЕЙСА", () => contactKey("swap"));
   if (!completed) label("ВЗЯТО  " + run.accepted + " / 5", 1207, 251, 15, grey, "right");
   if (active) {
-    label("ЗАКАЗ   /   " + (active.targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА"), 587, 320, 20, amber);
+    const reply = active.parcels[0].reply;
+    const title = active.returning ? "ОБРАТНЫЙ ГРУЗ" : reply ? "ТУДА И ОБРАТНО" :
+      active.targets.length === 1 ? "ОДИН АДРЕС" : "ДВА АДРЕСА";
+    label(title, 587, 320, 20, amber);
+    if (reply) {
+      sealOf(station, 604, 474);
+      label("ОБРАТНО   /   " + station.name.toUpperCase(), 638, 474, 20, white);
+      label(reply.name + "   /   " + reply.kg + " КГ", 638, 504, 18, milk);
+      label(credits(fee(reply)), 1208, 504, 18, gold, "right");
+    }
     active.targets.forEach((s, i) => {
       const y = 380 + 94 * i;
       sealOf(s, 604, y);
@@ -80,7 +89,7 @@ export function contactScreen() {
       label(credits(cargo.reduce((sum, q) => sum + fee(q), 0)), 1208, y + 30, 18, gold, "right");
     });
     label(active.mass + " КГ   /   ПРИ ПОЛНОЙ ЦЕЛОСТИ", 588, 578, 16, grey);
-    label(credits(active.parcels.reduce((sum, q) => sum + fee(q), 0)), 1209, 578, 21, ice, "right");
+    label(credits(active.parcels.reduce((sum, q) => sum + fee(q), reply ? fee(reply) : 0)), 1209, 578, 21, ice, "right");
   }
   else label(completed ? "ВСЕ ЗАКАЗЫ ДОСТАВЛЕНЫ" : "ЗАКАЗ УЖЕ ВЫДАН", 588, 353, 20, grey);
   if (station.request)

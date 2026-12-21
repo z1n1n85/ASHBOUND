@@ -114,6 +114,7 @@ function finishDelivery() {
   playState.run.coins += delta;
   playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
   for (let q of a) {
+    if (q.reply) (station.returns ??= []).push({ ...q.reply, orderId: q.orderId });
     playState.run.delivered++;
     playState.run.quality += q.hp;
   }
