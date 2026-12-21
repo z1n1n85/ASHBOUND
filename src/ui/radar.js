@@ -5,7 +5,6 @@ import { label } from "../engine/font.js";
 import { playState as game } from "../state/play.js";
 import { worldState as world } from "../state/world.js";
 import { relief } from "./frames.js";
-import { sealOf } from "../art/seals.js";
 
 export function radar(){
   const lift=game.run.reader || 0;
@@ -35,7 +34,7 @@ export function radar(){
         g.fillStyle="#c9aa78";
         g.fillRect(x+.15,y+.18,.7,.1);
       }
-      if(world.arch.shutter[n] || world.arch.ramp[n]){
+      if(world.arch.ramp[n]){
         g.fillStyle=amber;
         g.fillRect(x+.2,y+.25,.6,.5);
       }
@@ -51,19 +50,16 @@ export function radar(){
   for(let r of [47,94]){
     g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.strokeStyle="#78c2d157";g.lineWidth=1;g.stroke();
   }
-  for(const o of [...world.arch.sites,...game.run.pins]){
+  for(const o of game.run.pins){
     if(o.level!=null && o.level!==world.level)continue;
     const dx=o.x-p.x,dy=o.y-p.y;
     let x=(dx*Math.cos(rotation)-dy*Math.sin(rotation))*scale;
     let y=(dx*Math.sin(rotation)+dy*Math.cos(rotation))*scale;
     const factor=Math.max(1,Math.abs(x)/117,Math.abs(y)/103);
     x/=factor;y/=factor;
-    if(o.mapId)sealOf(o,x,y,1);
-    else{
-      rect(x-10,y-10,20,20,ink);
-      box(x-10,y-10,20,20,o.kind?grey:ice,1);
-      label(o.kind==="cliff"?"С":o.kind==="lift"?"Л":o.id,x,y,14,o.kind?amber:ice,"center");
-    }
+    rect(x-10,y-10,20,20,ink);
+    box(x-10,y-10,20,20,ice,1);
+    label(o.id,x,y,14,ice,"center");
   }
   path([0,-14,11,11,0,8,-11,11],ink);
   path([0,-11,8,8,0,5,-8,8],ice);

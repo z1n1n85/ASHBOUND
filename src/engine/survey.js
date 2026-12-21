@@ -1,8 +1,7 @@
 import { pilgrims } from "../art/pilgrim.js";
-import { sealOf } from "../art/seals.js";
 import { ice, ink, amber, red, rect, box } from "./draw.js";
 import { label } from "./font.js";
-import { N, center } from "./grid.js";
+import { cell, N, center } from "./grid.js";
 import { depthMap } from "./raster.js";
 import { playState as game } from "../state/play.js";
 import { worldState as world } from "../state/world.js";
@@ -14,7 +13,7 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
   const radius = Math.min(15, age * 22);
   function project(o, height, through = false) {
     const x = o.x-game.player.x, y=o.y-game.player.y, d=x*dx+y*dy;
-    if (d < 0.18 || Math.hypot(o.x-pulse.x,o.y-pulse.y)>radius) return;
+    if (!world.zone[cell(o)] || d < 0.18 || Math.hypot(o.x-pulse.x,o.y-pulse.y)>radius) return;
     const u=Math.round(W/2+F*(y*dx-x*dy)/d), t=Math.round(hor+F*(eye-height)/d);
     if(u<0 || u>=W || t<0 || t>=H || (!through && depthMap[t*W+u]<d-0.18)) return;
     return [u,t,d];
@@ -73,18 +72,15 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
     rect(u-10,t-20,20,20,ice,v);
     label(pin.id,u,t-10,15,ink,"center","",v);
   }
-  const glyphs={switch:"!",cliff:"С",lift:"Л",monument:"?",cache:"×",cartograph:"М",warden:"К",heart:"+",relic:"+"};
+  const glyphs={switch:"!",monument:"?",cache:"×",heart:"+",relic:"+"};
   for(const o of world.objects){
-    if(o.used || !(o.mapId || glyphs[o.kind])) continue;
+    if(o.used || !glyphs[o.kind]) continue;
     const p=project(o,0.82,true);
     if(!p) continue;
     const [u,t]=p;
-    if(o.mapId) sealOf(o,u,t,1,v);
-    else {
-      rect(u-9,t-9,18,18,ink,v);
-      box(u-9,t-9,18,18,ice,1,v);
-      label(glyphs[o.kind],u,t,13,ice,"center","",v);
-    }
+    rect(u-9,t-9,18,18,ink,v);
+    box(u-9,t-9,18,18,ice,1,v);
+    label(glyphs[o.kind],u,t,13,ice,"center","",v);
   }
   v.restore();
 }
