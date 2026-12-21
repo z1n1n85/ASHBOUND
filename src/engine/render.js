@@ -270,6 +270,7 @@ function renderWorld() {
         (sceneState.shake > 0 ? (Math.random() - 0.5) * sceneState.shake * 55 : 0),
     ),
     mid = W / 2;
+  const crypt = worldState.level === 0, vault = 3.25;
   let skyRow = round(1800 * (playState.player.angle / TAU + 1)),
     boost = sceneState.flash > 0 ? 0.46 : 0;
   for (let y = hor + 1; y < H; y++) {
@@ -318,22 +319,31 @@ function renderWorld() {
       idx =
         floor(playState.player.x + vx * (d + 0.00001)) +
         N * floor(playState.player.y + vy * (d + 0.00001)),
-      height = worldState.arch.high[idx] || 1,
+      height = crypt ? vault : worldState.arch.high[idx] || 1,
       top = hor - size * (height - eye),
       bottom = hor + size * eye,
       y0 = clamp(Math.ceil(top), 0, H),
       y1 = min(H, Math.ceil(bottom));
     zBuf[x] = d;
-    let sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
-    for (let y = 0; y < y0; y++) {
-      let px = sceneState.skyData[sx + 1800 * max(0, (worldState.level === 2 ? 204 : 230) + y - hor)];
-      depthMap[x + y * W] = 1e5;
-      buf[x + y * W] =
-        worldState.level === 0
-          ? tint(sceneState.tex[8][((sx >> 2) & 63) + 64 * ((y >> 1) & 63)], 0.34, 0.04)
-          : worldState.level === 2
-            ? tint(px, 1.08, 0.06)
-            : px;
+    if (crypt) {
+      // Intersect each eye ray with the roof in world space, including on upper decks.
+      const ceiling = sceneState.tex[17];
+      for (let y = 0, i = x; y < y0; y++, i += W) {
+        const depth = (F * (vault - eye)) / (hor - y);
+        const u = (playState.player.x + vx * depth) * 32;
+        const v = (playState.player.y + vy * depth) * 32;
+        const edge = (u & 63) < 3 || (v & 63) < 3;
+        depthMap[i] = depth;
+        buf[i] = tint(ceiling[(u & 63) + 64 * (v & 63)],
+          ((edge ? 0.32 : 0.69) + boost) / (1 + depth * 0.09), min(0.65, depth * 0.033));
+      }
+    } else {
+      const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
+      for (let y = 0; y < y0; y++) {
+        const px = sceneState.skyData[sx + 1800 * max(0, (worldState.level === 2 ? 204 : 230) + y - hor)];
+        depthMap[x + y * W] = 1e5;
+        buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
+      }
     }
     let a = sceneState.tex[hit.id],
       u = floor(64 * hit.u) & 63,
