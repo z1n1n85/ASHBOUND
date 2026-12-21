@@ -137,7 +137,7 @@ function respawn() {
   const cache = leaveRemains();
   bagState.focus = 0;
   playState.run.omen = null;
-  playState.run.shadow = playState.run.combatEnd = playState.run.noiseUntil = 0;
+  playState.run.shadow = playState.run.combatEnd = 0;
   let s = worldState.stops[playState.run.checkpoint];
   setLevel(s.level);
   playState.player.x = s.x;

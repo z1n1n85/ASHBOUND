@@ -25,7 +25,7 @@ function showWeakness() {
     rect(460, 102, 360 * clamp(e.hp / e.maxHp, 0, 1), 5, red);
     label(
       [
-        "ИДЁТ НА ЗВУК  /  ТРОС ОТВЛЕКАЕТ",
+        e.jump ? "ПРЫЖОК   /   В СТОРОНУ" : "УДАР ПРИ ПРИЗЕМЛЕНИИ",
         e.charge > playState.gameTime ? "РЫВОК   /   В СТОРОНУ" : "СЛУШАЙ ТОПОТ",
         playState.run.shadow > playState.gameTime ? "ЗАЛП   /   В УКРЫТИЕ" : "ЗАСЛОНЯЕТ СОЛНЦЕ",
       ][e.boss.z],

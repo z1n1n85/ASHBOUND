@@ -404,6 +404,7 @@ function renderWorld() {
               : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
+    if (o.air) base -= round(scale * o.air);
     const hover = o.boss?.z === 2 ? 0.1 + 0.055 * sin(playState.gameTime * 2.4) : 0;
     let h = max(1, round(scale * o.size)),
       w = round((h * a.width) / a.height),

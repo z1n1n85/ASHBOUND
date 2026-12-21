@@ -152,7 +152,6 @@ function fireWeapon() {
   playState.player.cd = [0.68, 0.112, 0.82, 0.43][a];
   if (!melee) {
     if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
-    playState.run.noiseUntil = playState.gameTime + 2.5;
     if (playState.player.ammo[a] === 0) weigh();
   }
   sceneState.kick = 1;

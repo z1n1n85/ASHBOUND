@@ -1,4 +1,4 @@
-import { behaviour } from "./sovereigns.js";
+import { behaviour, leap } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
 import { enemyDamage, species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
@@ -146,6 +146,8 @@ function fight(dt) {
     let d = dist(playState.player, e),
       type = e.boss || species[e.id];
     if (!worldState.zone[cell(playState.player)]) {
+      e.jump = null;
+      e.air = 0;
       e.active = 0;
       e.saw = false;
       e.attack = 0;
@@ -154,12 +156,11 @@ function fight(dt) {
     }
     const action = e.boss && behaviour(e, d, dt, d < 16 && clear(playState.player, e));
     if (action === "wait") continue;
-    if (d > 16) {
+    if (d > 16 && !e.jump) {
       e.saw = false;
       continue;
     }
     let seen =
-      action !== "blind" &&
       d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) &&
       clear(playState.player, e);
     if (seen) {
@@ -167,16 +168,22 @@ function fight(dt) {
       e.active = 6;
     }
     e.saw = !!seen;
-    if (e.active <= 0) {
+    if (e.active <= 0 && !e.jump) {
       patrol(e, dt);
       continue;
     }
     e.beat = null;
-    if (e.hurt > 0.08) continue;
+    if (e.hurt > 0.08 && e.boss?.z !== 0) continue;
     let ranged = type.shot > 0,
       goal = seen
         ? playState.player
         : center(worldState.nav[cell(e)] > 0 ? worldState.nav[cell(e)] : cell(e));
+    if (e.boss?.z === 0) {
+      if (playState.gameTime < e.rest || (!e.jump && seen && d < type.reach && e.cd > 0.5)) continue;
+      if (!leap(e, goal, dt)) continue;
+      d = dist(playState.player, e);
+      seen = abs((playState.player.z || 0) - (e.z || 0)) < 0.6 && clear(playState.player, e);
+    }
     let a = atan2(goal.y - e.y, goal.x - e.x);
     if (seen && e.cd < 0 && d < type.reach) {
       e.attack = 0.32;
@@ -210,7 +217,7 @@ function fight(dt) {
       }
       e.cd = type.period;
     }
-    if (e.sentry) continue;
+    if (e.sentry || e.boss?.z === 0) continue;
     if (!seen || d > (ranged ? 4.3 : type.reach * 0.75)) {
       let speed = dt * type.speed;
       move(e, cos(a) * speed, sin(a) * speed, 0.23);
