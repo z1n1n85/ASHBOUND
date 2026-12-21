@@ -1,67 +1,57 @@
-import { art } from "./drawing.js";
-import { sealOf } from "./seals.js";
-import { amber, ice, ink, grey } from "../engine/draw.js";
 import { clients } from "../data/freight.js";
+import { canvas } from "../engine/canvas.js";
+import { sceneState } from "../state/scene.js";
+import { sealOf } from "./seals.js";
 
-// A separate silhouette for each name, sharing the same weathered metal palette.
-function spire(site) {
-  const index=clients.indexOf(site.name);
-  return art(96,208,(b,p,k,m,c)=>{
-    const dark="#201e25",iron="#354256";
-    m(()=>{
-      p([5,208,19,171,29,101,46,74,48,208],ink);
-      p([11,208,22,171,32,104,39,95,28,185,24,208],iron);
-      for(let j=0;j<7;j++)b(24-j,147+j*8,23,3,dark);
-      b(29,114,2,47,amber);
-    });
-    k(30,79,36,132,dark,grey);
-    sealOf(site,48,106,3,c);
-    for(let i=0;i<3;i++)k(35+i*10,138,7,67,iron,grey);
-    const kind=index%6;
-    if(kind===3 || kind===1){
-      for(const r of [36,29,21]){
-        c.beginPath();c.ellipse(48,52,r,kind===3?r:r*.66,0,0,Math.PI*2);
-        c.strokeStyle=ink;c.lineWidth=7;c.stroke();
-        c.strokeStyle=amber;c.lineWidth=2;c.stroke();
-      }
-      if(kind===1)p([48,77,26,48,32,36,48,43,64,36,70,48],amber);
-      else b(44,11,8,79,ice);
-    }else if(kind===0 || kind===2){
-      p([5,37,48,kind===0?79:53,91,37,65,84,31,84],iron);
-      for(let j=0;j<3;j++)b(18+j*8,51+j*8,60-j*16,3,amber);
-      b(45,0,6,74,ice);
-    }else{
-      for(let j=-1;j<=1;j++){
-        const x=48+24*j,y=15+Math.abs(j)*22;
-        k(x-9,y,18,96-y,iron,grey);
-        if(kind===4)p([x-15,y+9,x,y-14,x+15,y+9],amber);
-        else k(x-11,y-6,22,18,dark,amber);
-        b(x-2,y+14,4,36,ice);
-      }
-    }
-    for(let j=0;j<=Math.floor(index/6);j++){
-      const y=76+j*9;
-      p([1,y-9,48,y,95,y-9,74,y+4,22,y+4],dark);
-      b(21,y,54,2,amber);
-    }
-    if(site.name==="Кузня")for(let j of [16,39,62])k(j,9+j%15,15,67,iron,amber);
-  },13);
+const crests = new Map();
+function crest(site) {
+  if (!crests.has(site.mapId)) {
+    const c = canvas(64, 64).getContext("2d");
+    const wall = c.createImageData(64, 64);
+    new Uint32Array(wall.data.buffer).set(sceneState.tex[10]);
+    c.putImageData(wall, 0, 0);
+    sealOf(site, 32, 32, 3, c);
+    crests.set(site.mapId, new Uint32Array(c.getImageData(0, 0, 64, 64).data.buffer));
+  }
+  return crests.get(site.mapId);
 }
 
-// Only replace sky pixels. The crypt keeps its solid ceiling.
-export function skyline(sites,p,dx,dy,F,hor,eye,width){
-  const spans=[];
-  for(const s of sites){
-    if(!s.mapId)continue;
-    const x=s.x-p.x,y=s.y-p.y,d=x*dx+y*dy;
-    if(d<3 || d>85)continue;
-    const k=F/d,mid=width/2+(y*dx-x*dy)*k;
-    if(mid+3*k<0||mid-3*k>width)continue;
-    if(!s.spire){
-      const ctx=spire(s).getContext("2d");
-      s.spire=new Uint32Array(ctx.getImageData(0,0,96,208).data.buffer);
+const sides = [[1,0], [0,1], [-1,0], [0,-1]];
+export function drawTowers(quad, sites, player, dx, dy, slope) {
+  for (const site of sites) {
+    if (!site.mapId) continue;
+    const rx = site.x - player.x, ry = site.y - player.y;
+    const depth = rx * dx + ry * dy;
+    if (depth < -4 || Math.abs(rx * dy - ry * dx) > (depth + 4) * slope + 4) continue;
+    const kind = clients.indexOf(site.name) % 6;
+    // Square masonry drums, battered buttresses and a crown specific to the station.
+    function course(x, y, low, high, base, tip, tile, light = 1, repeats = 1) {
+      for (const [nx, ny] of sides) {
+        const front = (rx+x)*nx + (ry+y)*ny;
+        if ((front-base)*(high-low) + (base-tip)*(.51 + (player.z || 0) - low) <= 0) continue;
+        const corner = (r, h, k) =>
+          [site.x+x-r*(nx+k*ny), site.y+y-r*(ny-k*nx), h];
+        quad([corner(tip,high,-1), corner(tip,high,1), corner(base,low,1), corner(base,low,-1)],
+          tile, repeats, typeof tile === "number" ? Math.max(.25,(high-low)/1.8) : 1,
+          0, (nx ? 1.65 : 1.08) * light);
+      }
     }
-    spans.push({pixels:s.spire,d,mid,k,base:hor+k*(eye-1.3)});
+    const crown = 9 + (kind % 3) * .55;
+    course(0,0, 2.8,5.4, 2.35,1.66, 10,1,2);
+    course(0,0, 5.4,5.85, 1.86,1.86, 13,1.4,2);
+    course(0,0, 5.85,crown, 1.56,1.56, crest(site),1.35);
+    course(0,0, crown,crown+.45, 1.56,1.98, 3,1.3,2);
+    course(0,0, crown+.45,crown+.85, 1.98,1.98, 13,1.25,2);
+    course(0,0, crown+.85,crown+1.6, 1.98,.92, 7,1.5,2);
+    for (const i of [-1,1]) for (const j of [-1,1]) {
+      const x = i*1.76, y = j*1.76;
+      const peak = crown + [1.4,3.8,2.4,4.7,2.9,1.9][kind];
+      course(x,y, 2.8,5.6, .9,.49, 3);
+      course(x,y, 5.6,crown+.7, .49,.32, 10,1.2);
+      course(x,y, crown+.7,crown+1, .49,.49, 13,1.45);
+      course(x,y, crown+1,peak, .49,kind%2 ? 0 : .22, 7,1.45);
+    }
+    course(0,0, crown+1.6,crown+2, .92,.92, 13);
+    course(0,0, crown+2,crown+[6,3,4.8,2.6,5.4,4][kind], .92,kind===5 ? .52 : 0, 3,1.45);
   }
-  return spans.sort((a,b)=>b.d-a.d);
 }

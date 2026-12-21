@@ -1,5 +1,5 @@
 import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
-import { skyline } from "../art/spires.js";
+import { drawTowers } from "../art/spires.js";
 import { drawPosts } from "../art/signs.js";
 import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
@@ -26,7 +26,12 @@ import { sceneState } from "../state/scene.js";
 import { transitState } from "../state/transit.js";
 import { worldState } from "../state/world.js";
 
+// Sky pixels normally retain the first wall's depth to hide distant sprites.
+// Towers need their own depth only above that wall's silhouette.
+const skylineY = new Uint16Array(W);
+const towerDepth = new Float32Array(W * H);
 function surfaces(dx, dy, eye, hor, F) {
+  let towers = worldState.level !== 0;
   function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
     let poly = [],
       a;
@@ -116,9 +121,18 @@ function surfaces(dx, dy, eye, hor, F) {
         v = v1 + (start - x1) * dv;
       for (let x = start, n = y * W + x; x < min(x2, W); x++, n++, z += dz, u += du, v += dv) {
         let d = 1 / z;
-        if (d > depthMap[n] + 0.0001) continue;
+        if (towers) {
+          if (y >= skylineY[x] || d > towerDepth[n]) continue;
+          towerDepth[n] = d;
+        } else {
+          if (d > depthMap[n] + 0.0001) continue;
+          depthMap[n] = d;
+        }
         let f = pixels[(floor(u * d) & 63) + ((floor(v * d) & 63) << 6)];
-        depthMap[n] = d;
+        if (towers) {
+          buf[n] = tint(f, brightness / (1 + d * .019), min(.62, d * .013));
+          continue;
+        }
         buf[n] = tint(
           f,
           ((f >> 8) & 255) > 198 ? 1.12 : brightness / (1 + 0.093 * d),
@@ -126,6 +140,11 @@ function surfaces(dx, dy, eye, hor, F) {
         );
       }
     }
+  }
+  if (towers) {
+    towerDepth.fill(Infinity);
+    drawTowers(quad, worldState.arch.sites, playState.player, dx, dy, W / (2 * F));
+    towers = false;
   }
   drawPosts(quad, worldState, playState, dx, dy, eye, W / (2 * F));
   for (let a of worldState.arch.rooms) {
@@ -287,7 +306,6 @@ function renderWorld() {
     ),
     mid = W / 2;
   const crypt = worldState.level === 0, vault = 3.25;
-  const towers = crypt ? [] : skyline(worldState.arch.sites,playState.player,dx,dy,F,hor,eye,W);
   const skyRow = round(1800 * (playState.player.angle / TAU + 1)),
     boost = sceneState.flash > 0 ? 0.46 : 0;
   if (!crypt) {
@@ -369,15 +387,7 @@ function renderWorld() {
         buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
       }
     }
-    for(const tower of towers){
-      const u=floor((x-tower.mid)*16/tower.k+48);
-      if(u<0||u>=96)continue;
-      for(let y=max(0,Math.ceil(tower.base-13*tower.k));y<min(y0,tower.base);y++){
-        const t=floor(208+(y-tower.base)*16/tower.k);
-        const pixel=tower.pixels[t*96+u];
-        if(pixel>>>24>127)buf[y*W+x]=tint(pixel,0.93,min(0.63,tower.d*.011));
-      }
-    }
+    skylineY[x] = y0;
     let a = sceneState.tex[hit.id],
       u = floor(64 * hit.u) & 63,
       hz = min(0.8, d * 0.037),
