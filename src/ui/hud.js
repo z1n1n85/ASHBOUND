@@ -1,3 +1,4 @@
+import { freeSprint } from "../game/pack.js";
 import { arms } from "../art/weapons.js";
 import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
@@ -125,7 +126,12 @@ function hud() {
   path([175, 617, 199, 617, 197, 635, 187, 643, 177, 635], ice);
   head(Math.ceil(playState.player.armor), 212, 630, 30, white);
   bar(48, 655, 273, 9, playState.player.hp / 100, red, 10);
-  bar(48, 673, 273, 6, playState.player.stamina / 100, playState.exhausted ? red : ice, 10);
+  bar(48, 673, 273, 6, playState.player.stamina / 100, "#93b28a", 10);
+  if (freeSprint(bagState.perks, omen)) {
+    rect(302, 668, 17, 16, ink);
+    rect(305, 674, 11, 3, "#93b28a");
+    rect(309, 670, 3, 11, "#93b28a");
+  }
   casing(931, 600, 323, 96);
   rect(1247, 618, 3, 60, amber);
   const weapon = arms[playState.player.gun];

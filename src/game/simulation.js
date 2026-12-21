@@ -1,4 +1,5 @@
 import { pitchAfter, updateLean } from "../engine/aim.js";
+import { freeSprint } from "./pack.js";
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
 
@@ -97,7 +98,7 @@ function update(dt) {
   playState.player.stamina = clamp(
     playState.player.stamina +
       dt *
-        (playState.sprint && !bagState.perks.relics.has(1) && playState.run.omen !== "grace"
+        (playState.sprint && !freeSprint(bagState.perks, playState.run.omen)
           ? -12 - bagState.bagMass * 0.22
           : 13),
     0,
