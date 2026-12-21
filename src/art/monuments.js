@@ -1,6 +1,6 @@
+import { wreck } from "./wreck.js";
 import { art, black as night, steel, dust, bone } from "./drawing.js";
 const cyan = "#76c1cd",
-  rust = "#935038",
   shade = "#292833",
   ivory = "#eee6cd";
 function pedestal(b, p, k) {
@@ -69,28 +69,6 @@ function pool(f) {
     b(47, 64, 2, 14, cyan);
   });
 }
-const wreck = art(96, 72, (b, p, k, m) => {
-  for (let j = 0; j < 4; j++) {
-    b(7 + j * 3, 8 + j * 4, 2, 46, night);
-    k(5 + j * 3, 27 + j * 3, 6, 20, steel);
-  }
-  for (let i = 0; i < 7; i++) k(4 + 12 * i, 56 + (i % 3) * 3, 15, 10, shade, dust);
-  p([5, 53, 10, 26, 24, 18, 51, 24, 72, 52, 66, 63, 15, 61], night);
-  p([8, 46, 12, 28, 25, 20, 49, 26, 36, 48], steel);
-  p([11, 37, 14, 28, 25, 21, 39, 25, 17, 30], dust);
-  for (let i = 0; i < 6; i++) k(15 + i * 4, 36 - i, 5, 15, shade, rust);
-  p([40, 40, 49, 16, 58, 8, 75, 12, 88, 29, 81, 48, 63, 56, 51, 50], night);
-  p([44, 39, 52, 18, 60, 10, 74, 14, 85, 29, 72, 23, 59, 23], steel);
-  p([48, 32, 54, 18, 60, 11, 72, 15, 58, 18], bone);
-  p([54, 38, 65, 27, 84, 31, 78, 45, 65, 50], dust);
-  k(55, 31, 26, 11, shade);
-  b(61, 35, 13, 2, "#ee7934");
-  b(66, 34, 4, 3, ivory);
-  for (let i = 0; i < 3; i++) b(60 + 5 * i, 44, 3, 8, night);
-  for (let i = 0; i < 5; i++) k(38 + i * 5, 42 + i * 3, 10, 9, steel);
-  k(55, 55, 31, 11, rust);
-  for (let i = 0; i < 4; i++) k(73 + i * 5, 54 + (i % 2) * 4, 6, 13, steel);
-});
 const lamp = art(12, 48, (b, p, k) => {
   k(1, 38, 10, 10, steel);
   k(3, 10, 6, 31, shade);
@@ -98,5 +76,9 @@ const lamp = art(12, 48, (b, p, k) => {
   b(4, 6, 4, 8, cyan);
   b(5, 1, 2, 9, ivory);
 });
-export const monuments = [[vigil], [pool(0), pool(1), pool(2), pool(3)], [wreck]],
-  beacon = lamp;
+export const monuments = [], beacon = lamp;
+export function prepareMonuments() {
+  monuments[0] = [vigil];
+  monuments[1] = [pool(0), pool(1), pool(2), pool(3)];
+  monuments[2] = [wreck()];
+}

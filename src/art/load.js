@@ -1,3 +1,4 @@
+import { prepareMonuments } from "./monuments.js";
 import { prepareLords } from "./sovereigns.js";
 import { prepareWeapons } from "./weapons.js";
 import { atlases } from "./assets.js";
@@ -72,6 +73,7 @@ function extract(sheet, index, rows, size, solid = false) {
 }
 function loadArt() {
   preparePalette();
+  prepareMonuments();
   prepareKnights();
   prepareWeapons();
   prepareLords();
