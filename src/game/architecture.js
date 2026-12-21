@@ -208,7 +208,7 @@ function buildArchitecture(z, nodes, sites, roads) {
 
   B.nodes = nodes;
   placeMachinery(B,worldState,z);
-  worldState.objects.push(...junctions(B, worldState.walls, worldState.zone, nodes));
+  junctions(B, worldState);
   return B;
 }
 

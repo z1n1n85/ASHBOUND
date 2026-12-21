@@ -2,7 +2,7 @@ import { behaviour, leap } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
 import { enemyDamage, species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
-import { elevation, move, spaceFree } from "../engine/collision.js";
+import { elevation, hitsPost, move, spaceFree } from "../engine/collision.js";
 import { amber } from "../engine/draw.js";
 import { N, cell, center } from "../engine/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../engine/math.js";
@@ -243,6 +243,7 @@ function fight(dt) {
     o.life -= dt;
     if (
       worldState.walls[cell(o)] ||
+      hitsPost(o.x, o.y, o.z + 0.5) ||
       !worldState.zone[cell(o)] ||
       (worldState.arch.ramp[cell(o)] && o.z + 0.5 < elevation(o.x, o.y)) ||
       (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - RISE) < 0.1)

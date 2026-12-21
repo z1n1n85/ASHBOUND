@@ -43,9 +43,7 @@ export function activate(o) {
       w.ground[n]=o.action===1?20:11;
     }
     w.nav=null;w.navAge=0;
-    const posts=junctions(B,w.walls,w.zone,B.nodes);
-    for(let i=w.objects.length-1;i>=0;i--)if(w.objects[i].kind==="post")w.objects.splice(i,1);
-    w.objects.push(...posts);
+    junctions(B, w);
   } else if(o.action===3){
     w.wind.fill(0);B.exposed.fill(0);
     B.windBands=windBands(w.wind,w.walls,N);

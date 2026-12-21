@@ -1,6 +1,6 @@
 import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
 import { skyline } from "../art/spires.js";
-import { signFrame } from "../art/signs.js";
+import { drawPosts } from "../art/signs.js";
 import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
@@ -72,7 +72,7 @@ function surfaces(dx, dy, eye, hor, F) {
       R = max(R, x);
     }
     if (L >= W || R < 0) return;
-    let pixels = sceneState.tex[id];
+    const pixels = typeof id === "number" ? sceneState.tex[id] : id;
     for (let y = max(0, Math.ceil(lo)); y < min(H, hi); y++) {
       let x1 = 1e6,
         x2 = -1e6,
@@ -127,6 +127,7 @@ function surfaces(dx, dy, eye, hor, F) {
       }
     }
   }
+  drawPosts(quad, worldState, playState, dx, dy, eye, W / (2 * F));
   for (let a of worldState.arch.rooms) {
     if (
       abs(a.x - playState.player.x) + abs(a.y - playState.player.y) > 31 ||
@@ -308,6 +309,7 @@ function renderWorld() {
         l = ((y0 * 64) | 0) & 63;
       let f = sceneState.tex[worldState.ground[cellI] || 0][u + l * 64],
         occ =
+          worldState.arch.obstacles[cellI]?.arms ||
           (u < 8 && worldState.walls[cellI - 1]) ||
           (u > 55 && worldState.walls[cellI + 1]) ||
           (l < 8 && worldState.walls[cellI - N]) ||
@@ -425,7 +427,7 @@ function renderWorld() {
       d < 0.12 ||
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
-      ((o.kind === "flora" || o.kind === "post" || o.kind==="switch") && d < 0.48) ||
+      ((o.kind === "flora" || o.kind==="switch") && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
       (["terminal", "cartograph", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
@@ -443,7 +445,7 @@ function renderWorld() {
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
       terminal = ["terminal", "cartograph", "cliff", "lift"].includes(o.kind),
-      a = o.kind === "post" ? signFrame(o,playState.player.angle,worldState.arch.powered || !o.hidden || (playState.gameTime < playState.run.nextPulse-5 && playState.run.pulse.level===worldState.level && dist(o,playState.run.pulse)<=15)) : o.boss
+      a = o.boss
         ? o.frames[o.attack > 0 ? 1 : 0]
         : enemy && o.frames
           ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]

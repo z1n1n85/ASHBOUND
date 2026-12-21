@@ -2,6 +2,7 @@ import { hiss, sound } from "./audio.js";
 import { N } from "./grid.js";
 import { abs, clamp, dist, floor } from "./math.js";
 import { free } from "./visibility.js";
+import { postRadius } from "../game/junctions.js";
 import { RISE } from "../game/architecture.js";
 import { playState } from "../state/play.js";
 import { worldState } from "../state/world.js";
@@ -25,8 +26,14 @@ function doorStep(dt, shut = false) {
     d.open = clamp(d.open + dt * (d.want ? 2.55 : -1.85), 0, 1);
   }
 }
+export function hitsPost(x, y, height, radius = 0) {
+  const post = worldState.arch.obstacles?.[floor(x) + N * floor(y)];
+  if (!post?.rings) return false;
+  const extent = height === null ? Math.min(0.5, 0.34 + radius) : postRadius(post, height);
+  return abs(x - post.x) < extent && abs(y - post.y) < extent;
+}
 function spaceFree(x, y, r) {
-  if (!free(x, y, r)) return false;
+  if (!free(x, y, r) || hitsPost(x, y, null, r)) return false;
   for (let u of [-r, r])
     for (let v of [-r, r]) {
       let door = worldState.arch.shutter[floor(x + u) + N * floor(y + v)];
@@ -60,6 +67,7 @@ function visible(a, b) {
       i = floor(x) + floor(y) * N;
     let elev = 0.5 + h + (z - h) * k;
     if (
+      hitsPost(x, y, elev) ||
       worldState.arch.shutter[i]?.open < 0.79 ||
       (worldState.arch.ramp[i] && elev < elevation(x, y)) ||
       (worldState.arch.deck[i] && abs(elev - (RISE - 0.055)) < 0.108)
