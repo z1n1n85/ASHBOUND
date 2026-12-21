@@ -42,7 +42,7 @@ function buildArchitecture(z, nodes, sites, roads) {
   ).slice(0, z === 1 ? 0 : 1);
   function room(o, type) {
     let m = cell(o),
-      data = { x: o.x, y: o.y, type, doors: [] };
+      data = { x: o.x, y: o.y, type, mapId: o.mapId, doors: [] };
     B.rooms.push(data);
     for (let j = -3; j <= 3; j++)
       for (let i = -3; i <= 3; i++) {

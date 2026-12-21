@@ -3,6 +3,7 @@ import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
 import { beings } from "../art/load.js";
+import { doorTexture } from "../art/metal.js";
 import { guns } from "../art/weapons.js";
 import { H, W, buf, frame, v, view, zBuf } from "../art/world.js";
 import { focalLength } from "../state/view.js";
@@ -157,7 +158,7 @@ function surfaces(dx, dy, eye, hor, F) {
         if (k < 0.5)
           quad(
             [pt(v, 1.14), pt(u, 1.14), pt(u, 0), pt(v, 0)],
-            a.type === 2 ? 14 : 12,
+            doorTexture(a),
             -s * (0.5 - k),
             1,
             s < 0 ? k : 1 - k,

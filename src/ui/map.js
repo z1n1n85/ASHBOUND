@@ -1,3 +1,4 @@
+import { sealOf } from "../art/seals.js";
 import { themes } from "../art/world.js";
 import { floors, tiles } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
@@ -5,7 +6,7 @@ import { mapProjection } from "../engine/compass.js";
 import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
-import { PI, atan2, floor, round } from "../engine/math.js";
+import { PI, atan2, floor } from "../engine/math.js";
 import { closeMap } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
@@ -15,23 +16,6 @@ import { worldState } from "../state/world.js";
 import { inscription, relief } from "./frames.js";
 import { backdrop, hot, keyName, simpleBtn } from "./widgets.js";
 
-const signs = [
-  ["00011000", "00111100", "01100110", "11000011", "11011011", "01100110", "00111100", "00011000"],
-  ["00011000", "01011010", "11011011", "11011011", "01111110", "00011000", "00011000", "00011000"],
-  ["00111100", "01100110", "11000011", "11000011", "01100110", "00111100", "00011000", "00111100"],
-  ["00011000", "00011000", "11111111", "01111110", "00100100", "01100110", "11000011", "10000001"],
-  ["11111111", "11000011", "01100110", "00111100", "00111100", "01100110", "11000011", "11111111"],
-];
-function sealOf(s, x, y, size = 2) {
-  let d = size * 4 + 6;
-  x = round(x);
-  y = round(y);
-  rect(x - d - 2, y - d - 2, 2 * d + 4, 2 * d + 4, ink);
-  box(x - d, y - d, 2 * d, 2 * d, amber, 2);
-  for (let [j, row] of signs[s.mapId - 1].entries())
-    for (let i = 0; i < 8; i++)
-      if (row[i] === "1") rect(x + (i - 4) * size, y + (j - 4) * size, size, size, white);
-}
 function floorImage(L) {
   let scale = 11,
     a = canvas(N * scale),
