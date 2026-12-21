@@ -70,6 +70,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     cd: 0,
   };
   sceneState.kick =
+    playState.lean =
     playState.aim =
     playState.walk =
     sceneState.flash =

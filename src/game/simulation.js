@@ -1,4 +1,4 @@
-import { pitchAfter } from "../engine/aim.js";
+import { pitchAfter, updateLean } from "../engine/aim.js";
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
 
@@ -73,6 +73,7 @@ function update(dt) {
   x /= m;
   y /= m;
   playState.brace = deviceState.mouseAim || key("KeyC") || btn(6);
+  playState.lean = updateLean(playState.lean, bagState.bias, playState.brace, dt);
   let turn = axis(2);
   playState.player.angle = wrap(
     playState.player.angle +

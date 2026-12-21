@@ -1,4 +1,4 @@
-import { hoverHeight } from "./aim.js";
+import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
@@ -566,7 +566,9 @@ function renderWorld() {
       );
     }
   if (worldState.windHere) windStreaks(dx, dy, hor);
-  let x = round(W / 2 + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
+  const { roll, scale } = cameraTilt(playState.lean, W / H);
+  const offset = F * Math.tan(shotOffset(playState.lean));
+  let x = round(W / 2 + offset + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
     y = round(
       H -
         111 +
@@ -595,7 +597,7 @@ function renderWorld() {
     x -= round(112 * sin(sceneState.kick * PI));
     y -= round(21 * sin(sceneState.kick * PI));
   }
-  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, H / 2], gunCol[2], v, 3);
+  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2 + offset, H / 2], gunCol[2], v, 3);
   if (playState.player.gun < 4)
     v.drawImage(
       guns[playState.player.gun],
@@ -609,12 +611,14 @@ function renderWorld() {
   g.save();
   g.imageSmoothingEnabled = false;
   g.translate(640, 360);
-  g.rotate(down * 0.35 * playState.fallSide);
+  g.rotate(roll + down * 0.35 * playState.fallSide);
+  g.scale(scale, scale);
   if (down > 0) g.scale(1.005 + 0.64 * down, 1.005 + 0.64 * down);
   g.drawImage(view, -640, -360, 1280, 720);
   g.restore();
 
-  sceneState.crossY = 360;
+  sceneState.crossX = 640 + round(offset * 2.5 * scale * cos(roll));
+  sceneState.crossY = 360 + round(offset * 2.5 * scale * sin(roll));
 }
 
 export { renderWorld };

@@ -3,6 +3,7 @@ const playState = {
   walk: 0,
   moving: 0,
   aim: 0,
+  lean: 0,
   brace: false,
   sprint: false,
   exhausted: false,

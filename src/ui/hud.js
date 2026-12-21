@@ -59,19 +59,25 @@ function hud() {
   if (playState.run.coinTime > playState.time)
     holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
+  g.save();
+  g.translate(sceneState.crossX - 640, 0);
   let y = sceneState.crossY,
     d = playState.brace ? 7 : 13 + sceneState.kick * 7;
   if (worldState.zone[cell(playState.player)] && playState.fall <= 0) {
     for (let i of [-1, 1]) {
+      rect(639 + i * d - (i < 0 ? 8 : 0), y - 2, 10, 4, ink);
+      rect(638, y + i * d - (i < 0 ? 8 : 0) - 1, 4, 10, ink);
       rect(640 + i * d - (i < 0 ? 8 : 0), y - 1, 8, 2, white);
       rect(639, y + i * d - (i < 0 ? 8 : 0), 2, 8, white);
     }
+    rect(638, y - 2, 5, 5, ink);
     rect(639, y - 1, 3, 3, gold);
   }
   if (sceneState.killMark > 0)
     for (let i of [-1, 1])
       for (let j of [-1, 1]) path([640 + 7 * i, y + 7 * j, 640 + 17 * i, y + 17 * j], red, g, 3);
 
+  g.restore();
   let loc = nearSite(),
     loot = nearbyLoot(),
     canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);

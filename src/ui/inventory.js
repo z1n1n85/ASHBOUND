@@ -1,3 +1,4 @@
+import { balanceBand } from "../engine/aim.js";
 import { hearts } from "../art/sovereigns.js";
 import { sockets } from "../game/pack.js";
 import { cargoArt } from "../art/load.js";
@@ -181,7 +182,7 @@ function bag() {
   if (bagState.hand && bagState.hand.right && !bagState.dropping) trim(RX - 6, GY - 6, 540, 388, ice);
   label("БАЛАНС", GX, 585, 16, grey);
   rect(130, 581, 155, 8, "#52513e");
-  rect(180, 581, 55, 8, ice);
+  rect(207.5 - balanceBand * 75, 581, 150 * balanceBand, 8, ice);
   rect(204 + bagState.bias * 75, 574, 7, 22, white);
   label(
     "СКОРОСТЬ " + round((100 * (4.22 - bagState.bagMass * 0.027)) / 4.22) + "%",
