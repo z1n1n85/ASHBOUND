@@ -7,9 +7,9 @@ import { rng } from "../engine/random.js";
 import { sceneState } from "../state/scene.js";
 import { seal } from "../ui/frames.js";
 
-export function doorTexture(room) {
+export function doorTexture(room, outside = true) {
   if (room.type === 2) return 14;
-  return room.mapId ? 21 + room.mapId : 12;
+  return outside && room.mapId ? 21 + room.mapId : 12;
 }
 
 function stationArt() {

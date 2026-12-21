@@ -151,6 +151,9 @@ function surfaces(dx, dy, eye, hor, F) {
       function pt(t, h, q = 0) {
         return [d.x - uy * t + q * ux, d.y + ux * t + q * uy, h];
       }
+      // The door normal points away from the shelter, regardless of camera angle.
+      const outside = (playState.player.x - d.x) * ux + (playState.player.y - d.y) * uy > 0;
+      const texture = doorTexture(a, outside);
       let k = d.open * 0.5;
       for (let s of [-1, 1]) {
         let v = s * 0.5,
@@ -158,7 +161,7 @@ function surfaces(dx, dy, eye, hor, F) {
         if (k < 0.5)
           quad(
             [pt(v, 1.14), pt(u, 1.14), pt(u, 0), pt(v, 0)],
-            doorTexture(a),
+            texture,
             -s * (0.5 - k),
             1,
             s < 0 ? k : 1 - k,
