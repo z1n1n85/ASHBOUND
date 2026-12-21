@@ -14,7 +14,7 @@ import { backdrop, keyName, simpleBtn } from "./widgets.js";
 
 export function contactScreen() {
   const { run, time } = playState;
-  const { station, person, since, received, offers, line, pending, completed } = run.contact;
+  const { station, person, since, received, offers, line, completed } = run.contact;
   const active = offers[menuState.selection];
   const broken = received.some((q) => q.hp < 50);
   const t = time - since;
@@ -54,20 +54,9 @@ export function contactScreen() {
       completed ? 374 : 615,
     );
     label(run.receipt, 587, 244, 20, gold, "left", "", g, 374);
-  } else if (!completed) {
-    label("БАЛАНС   " + run.coins + " КР", 587, 221, 17, gold);
-    label(
-      "ЗАКАЗОВ В ПУТИ   " + new Set(pending.map((q) => q.orderId)).size,
-      1210,
-      221,
-      17,
-      ice,
-      "right",
-    );
   } else label("БАЛАНС   " + run.coins + " КР", 587, 221, 17, gold);
   rect(587, 271, 626, 2, "#584941");
   if (completed) simpleBtn(974, 202, 234, keyName("R", "Y") + "  ИТОГИ РЕЙСА", () => contactKey("swap"));
-  if (!completed) label("ВЗЯТО  " + run.accepted + " / 5", 1207, 251, 15, grey, "right");
   if (active) {
     const reply = active.parcels[0].reply;
     const title = active.returning ? "ОБРАТНЫЙ ГРУЗ" : reply ? "ТУДА И ОБРАТНО" :

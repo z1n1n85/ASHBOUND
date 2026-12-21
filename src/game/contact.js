@@ -25,7 +25,6 @@ export function contact(station, received = []) {
     station,
     person,
     received,
-    pending,
     completed,
     line: received.some((q) => q.heart != null) ? "Оно ещё бьётся. Теперь за дверью будет тихо." : received.length ? reaction(person, received) : person.greeting,
     since: playState.time,
