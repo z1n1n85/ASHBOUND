@@ -1,4 +1,4 @@
-import { lords, tokens } from "../art/sovereigns.js";
+import { hearts, lords, tokens } from "../art/sovereigns.js";
 import { cell, center, D, N } from "../engine/grid.js";
 import { geometry } from "../engine/geometry.js";
 import { sound } from "../engine/audio.js";
@@ -33,9 +33,14 @@ export function appoint(z, B) {
 }
 export function legacy(e) {
   const { z, relic, effect } = e.boss;
+  const item = w.stops.find((s) => s.request?.heart === z).request;
   w.objects.push({
-    x: e.x,
-    y: e.y,
+    x: e.x, y: e.y, z: e.z || 0, kind: "heart", size: 0.6, art: hearts[z], item,
+  });
+  const offset = D.map((d) => cell(e) + d).find((n) =>
+    !w.walls[n] && w.zone[n] && !w.arch.ramp[n]);
+  w.objects.push({
+    ...(offset ? center(offset) : { x: e.x, y: e.y }),
     z: e.z || 0,
     kind: "relic",
     size: 0.53,

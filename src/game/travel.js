@@ -30,7 +30,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["gear", "cliff", "lift", "cable", "relic", "cache"].includes(o.kind) ||
+        (["gear", "cliff", "lift", "cable", "heart", "relic", "cache"].includes(o.kind) ||
           (o.kind === "monument" && !o.used)) &&
         Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
@@ -41,7 +41,7 @@ function nearSite() {
 }
 function portalName(o) {
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
-  if (o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
+  if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
   if (o.kind === "cable")
     return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
@@ -69,7 +69,7 @@ function visit() {
     return;
   }
   if (o.kind === "cache") return recover(o);
-  if (o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
+  if (o.kind === "heart" || o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
   if (o.kind === "monument") {
     if (o.id === 1 && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
     o.used = true;

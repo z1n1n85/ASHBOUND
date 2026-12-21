@@ -202,7 +202,7 @@ function fireWeapon() {
       sceneState.killMark = 0.28;
       if (e.boss) {
         legacy(e);
-        message(e.boss.name + "   /   " + e.boss.relic.toUpperCase(), 3);
+        message(e.boss.name + "   /   " + "СЕРДЦЕ И " + e.boss.relic.toUpperCase(), 3);
       } else if (e.id === 3 || rand() < 0.08) supply(e, e.id === 3 ? 2 : ri(4) ? 0 : 1);
       hiss(0.3, 0.08);
     }

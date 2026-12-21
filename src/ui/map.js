@@ -2,7 +2,7 @@ import { themes } from "../art/world.js";
 import { floors, tiles, zoneCol, zones } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
 import { mapProjection } from "../engine/compass.js";
-import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
+import { amber, box, gold, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
 import { PI, atan2, floor, round } from "../engine/math.js";
@@ -161,7 +161,7 @@ function mapScreen() {
       let x = 745 + (j % 2) * 249,
         y = 407 + floor(j / 2) * 37;
       sealOf(o, x, y);
-      label(o.name, x + 26, y, 17, milk);
+      label(o.name + (o.request ? "  /  СЕРДЦЕ" : ""), x + 26, y, 16, o.request ? gold : milk);
     });
   label(
     "К  Альпкомплект   " + (worldState.hasGear ? "ВЗЯТ" : "НА ЗАСТАВЕ"),

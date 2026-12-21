@@ -1,3 +1,4 @@
+import { hearts } from "../art/sovereigns.js";
 import { sockets } from "../game/pack.js";
 import { cargoArt } from "../art/load.js";
 import { goods } from "../data/freight.js";
@@ -22,7 +23,7 @@ import { equipBox, iconFor } from "./trade.js";
 import { hot, keyName, simpleBtn } from "./widgets.js";
 
 function objectIcon(q, x, y, w, h) {
-  let img = q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
+  let img = q.heart != null ? hearts[q.heart] : q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
   if (!img) return;
   let rt = img.width / img.height,
     k = min(w / img.width, h / img.height, 1.68);

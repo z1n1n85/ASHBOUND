@@ -110,6 +110,7 @@ function finishDelivery() {
   play();
   const station = worldState.stops[bagState.receiver];
   const a = bagState.items.filter((i) => i.to === station.id);
+  if (a.some((i) => i.heart != null)) station.request = null;
   const delta = payment(a, playState.run.coins);
   playState.run.coins += delta;
   playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";

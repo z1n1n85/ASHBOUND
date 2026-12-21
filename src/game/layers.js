@@ -15,6 +15,8 @@ import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
 import { worldState } from "../state/world.js";
 
+import { requestHearts } from "./hearts.js";
+
 function site(o, id) {
   return {
     x: o.x,
@@ -58,6 +60,7 @@ function makeLayers() {
     art: housing(),
     mapId: ids[i],
   }));
+  requestHearts(worldState.stops, playState.run.seed);
   let distant = (blocked, end) =>
     farFrom(blocked, (n) => min(...blocked.map((q) => dist(n, q))) + 0.66 * dist(n, end));
   let groundSites = [worldState.stops[0], worldState.stops[1], worldState.stops[3]];

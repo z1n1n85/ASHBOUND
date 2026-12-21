@@ -14,7 +14,7 @@ const rates = {
   Рации: [70, 55],
 };
 export function fee(q) {
-  const value = rates[q.name][q.shared ? 1 : 0];
+  const value = q.heart != null ? 150 : rates[q.name][q.shared ? 1 : 0];
   if (q.hp < 50) return -Math.ceil((value * (100 - q.hp)) / 100);
   return Math.max(q.shared ? 25 : 50, Math.round((value * q.hp) / 100));
 }
