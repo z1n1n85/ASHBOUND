@@ -1,6 +1,9 @@
+import { arteries, exposeGalleries } from "./arteries.js";
+import { placeMachinery } from "./machinery.js";
+import { junctions } from "./junctions.js";
+import { gallery } from "./galleries.js";
 import { appoint } from "./sovereigns.js";
 import { courts } from "./courts.js";
-import { cable } from "../art/cable.js";
 import { connectRoads, markTrail } from "./crossings.js";
 import { blooms } from "../art/objects.js";
 import { enemyPools } from "../data/enemies.js";
@@ -8,7 +11,7 @@ import { D, N, cell, center } from "../engine/grid.js";
 import { abs, dist, max } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { addEnemy } from "./bestiary.js";
-import { districts } from "./map.js";
+import { districts, sealWalls } from "./map.js";
 import { shuffle } from "./routes.js";
 import { ammoType, supply } from "./weapons.js";
 import { worldState } from "../state/world.js";
@@ -26,25 +29,24 @@ function buildArchitecture(z, nodes, sites, roads) {
       ramp: Array(len),
       rooms: [],
       halls: [],
+      slabs: [],
       slab: null,
     };
   B.sites = sites;
   B.areas = districts(nodes, sites, roads);
   connectRoads(B, nodes, sites);
-  for (const o of B.cables) o.art = cable;
-  worldState.objects.push(...B.cables);
-  const reserved = [...sites, ...B.cables];
+  arteries(B,worldState);
+  const reserved = [...sites];
   let safe = shuffle(
     nodes.filter(
       (o) =>
         worldState.zone[cell(o)] === 1 &&
-        sites.every((s) => dist(s, o) > 16) &&
-        B.cables.every((s) => dist(s, o) > 4),
+        sites.every((s) => dist(s, o) > 16),
     ),
   ).slice(0, z === 1 ? 0 : 1);
   function room(o, type) {
     let m = cell(o),
-      data = { x: o.x, y: o.y, type, doors: [] };
+      data = { x: o.x, y: o.y, type, mapId: o.mapId, doors: [] };
     B.rooms.push(data);
     for (let j = -3; j <= 3; j++)
       for (let i = -3; i <= 3; i++) {
@@ -55,7 +57,6 @@ function buildArchitecture(z, nodes, sites, roads) {
         worldState.wind[n] = 0;
         B.room[n] = type;
         worldState.ground[n] = type === 2 ? 15 : 11;
-        B.high[n] = 1.36;
       }
     for (let d of D) {
       let edge = m + 4 * d;
@@ -78,7 +79,7 @@ function buildArchitecture(z, nodes, sites, roads) {
         let n = m + x + y * N;
         worldState.walls[n] = 0;
         worldState.wind[n] = 0;
-        worldState.zone[n] = 1;
+        worldState.zone[n] = 0;
       }
     for (let i = -2; i <= 2; i++) {
       let n = m + 2 + i * N;
@@ -87,23 +88,17 @@ function buildArchitecture(z, nodes, sites, roads) {
     }
     B.slab = { x: worldState.cliff.x + 1.5, y: worldState.cliff.y };
   }
-  // One upper gallery per compound, plus two independent split-level halls.
-  let candidates = [];
-  let hasSide = (o) => D.some((d) => worldState.walls[cell(o) + 4 * d]);
-  for (let a of B.areas) {
-    let ready = shuffle(a.rooms.filter(hasSide));
-    if (ready.length) candidates.push(ready[0]);
-  }
-  candidates.push(
-    ...shuffle(
+  const patterns = shuffle([0, 1, 2]);
+  B.areas.forEach((area, i) => gallery(B, worldState, area, patterns[i], rand() < 0.5));
+  const hasSide = (o) => D.some((d) => worldState.walls[cell(o) + 4 * d]);
+  const candidates = shuffle(
       nodes.filter(
         (n) =>
           worldState.zone[cell(n)] === 1 &&
           ![...reserved, ...safe].some((s) => dist(n, s) < 6) &&
           hasSide(n),
       ),
-    ).slice(0, 4),
-  );
+    ).slice(0, 4);
   for (let o of candidates) {
     let m = cell(o),
       dirs = D.filter((d) => worldState.walls[m + 4 * d]);
@@ -122,26 +117,25 @@ function buildArchitecture(z, nodes, sites, roads) {
         if (y <= -2) B.deck[i] = 1;
         else if (x <= -2 && y <= 2) B.ramp[i] = room;
       }
-    for (let j = -4; j <= 4; j++)
-      for (let i = -4; i <= 4; i++) {
-        let n = m + i + j * N;
-        if (worldState.walls[n] && !B.room[n]) B.high[n] = 2.4;
-      }
   }
-  courts(B, nodes);
+  courts(B, nodes, z);
+  exposeGalleries(B,worldState);
+  sealWalls(worldState.walls, B.high);
   markTrail(B);
   reserved.push(...B.courts);
   let allowed = (o) =>
+    worldState.zone[cell(o)] &&
     !worldState.walls[cell(o)] &&
     !B.room[cell(o)] &&
     !B.ramp[cell(o)] &&
     reserved.every((s) => dist(s, o) > 2);
   // Ten clear tiles from the outside of each shelter, including lift doors.
+  const refuges = B.slab ? [...B.rooms, worldState.cliff] : B.rooms;
   B.spawnClear = new Uint8Array(len);
   for (let i = 0; i < len; i++)
     if (worldState.zone[i] && !worldState.walls[i]) {
       let q = center(i);
-      B.spawnClear[i] = B.rooms.every(
+      B.spawnClear[i] = refuges.every(
         (o) => max(abs(o.x - q.x) - 3.5, 0) ** 2 + max(abs(o.y - q.y) - 3.5, 0) ** 2 >= 100,
       );
     }
@@ -178,6 +172,17 @@ function buildArchitecture(z, nodes, sites, roads) {
     addEnemy(center(n), pick(population.reserve));
   }
   appoint(z, B);
+  // Add 30% to ordinary street encounters, keeping the districts and balconies unchanged.
+  const street = worldState.enemies.filter(e => e.tier === 1 && !e.boss && !e.sentry);
+  const expanded = worldState.enemies.length + Math.round(street.length * .30);
+  const corridors = spawns.filter(n => worldState.zone[n] === 1);
+  // Prefer passages between rooms, then use the approaches if a passage is occupied.
+  const passage = n => n % N % 8 === 0 || Math.floor(n / N) % 8 === 0;
+  for (const n of [...corridors.filter(passage), ...corridors.filter(n => !passage(n))]) {
+    if (worldState.enemies.length >= expanded) break;
+    const q = center(n);
+    if (worldState.enemies.every(e => dist(e, q) >= 2.05)) addEnemy(q, pick(population.tiers[1]));
+  }
   let count = [15, 7, 5],
     used = [];
   for (let j = 0; j < 3; j++)
@@ -190,8 +195,14 @@ function buildArchitecture(z, nodes, sites, roads) {
       );
       if (!n) n = spots.pop();
       let q = center(n),
-        h = B.halls[j];
+        h = B.halls[j * 2];
       if (i === count[j] - 1 && h) q = { ...center(cell(h) - 2 * h.V), z: RISE };
+      // Move existing pickups into the contested crossings, without increasing supply.
+      if(j===0 && i<3){
+        const lane=B.lanes[i];
+        const drop=lane.slice(3,-3).find(n=>worldState.zone[n]>=2 && !worldState.walls[n] && !B.ramp[n] && !B.deck[n]);
+        if(drop) q=center(drop);
+      }
       used.push(q);
       supply(q, j);
       if (!j) ammoType(worldState.objects.at(-1), i + z);
@@ -206,6 +217,10 @@ function buildArchitecture(z, nodes, sites, roads) {
       worldState.objects.push({ ...a, kind: "flora", art: pick(blooms), size: 0.23 + rand() * 0.32 });
     }
 
+  B.nodes = nodes;
+  placeMachinery(B,worldState,z);
+  junctions(B, worldState);
+  B.population = worldState.enemies.filter(e => !e.boss).map(e => ({ ...e }));
   return B;
 }
 

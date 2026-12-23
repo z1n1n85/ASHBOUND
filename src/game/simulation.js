@@ -1,3 +1,8 @@
+import { pitchAfter, updateLean } from "../engine/aim.js";
+import { cursorStep } from "./pins.js";
+import { replenishOnEntry } from "./bestiary.js";
+import { recordStep } from "./scan.js";
+import { freeSprint } from "./pack.js";
 import { stepOmen } from "./omens.js";
 import { rand } from "../engine/random.js";
 
@@ -24,6 +29,7 @@ function update(dt) {
   controller();
   scoreMusic();
   menuState.alertTime -= dt;
+  if(menuState.mode!=="play" && playState.run){playState.run.press=null;playState.run.reader=0;}
   if (menuState.mode === "intro") {
     menuState.introTime += dt;
     if (menuState.introTime >= 15) start();
@@ -47,8 +53,16 @@ function update(dt) {
     if (transitState.transit >= 1) arrive();
     return;
   }
-  if (menuState.mode !== "play") return;
+  if(menuState.mode==="map"){
+    const held=k=>+deviceState.keys.has(k);
+    cursorStep((axis(0)+held("KeyD")-held("KeyA"))*200*dt,(axis(1)+held("KeyS")-held("KeyW"))*200*dt);
+  }
+  if(menuState.mode!=="play")return;
+  const run=playState.run;
+  const raised=run.press!=null && playState.time-run.press>=0.24;
+  run.reader=clamp((run.reader||0)+(raised?1:-1)*dt*7,0,1);
   playState.gameTime += dt;
+  recordStep();
   const warning = stepOmen(playState.run, dt, worldState.zone[cell(playState.player)], rand);
   if (warning) {
     sound(92, 0.9, "triangle", 0.13, 42);
@@ -72,6 +86,7 @@ function update(dt) {
   x /= m;
   y /= m;
   playState.brace = deviceState.mouseAim || key("KeyC") || btn(6);
+  playState.lean = updateLean(playState.lean, bagState.bias, playState.brace, dt);
   let turn = axis(2);
   playState.player.angle = wrap(
     playState.player.angle +
@@ -79,8 +94,9 @@ function update(dt) {
         (playState.brace ? 1.28 : 2.65) *
         (key("ArrowRight") - key("ArrowLeft") + 0.45 * turn + 0.55 * turn ** 3),
   );
-  playState.aim = clamp(playState.aim - dt * axis(3) * 120, -58, 58);
-  if (abs(axis(3)) < 0.08) playState.aim *= Math.exp(-dt * 2.5);
+  const tilt = axis(3);
+  const vertical = key("PageUp") - key("PageDown") - 0.55 * tilt - 0.45 * tilt ** 3;
+  playState.aim = pitchAfter(playState.aim, vertical * dt * (playState.brace ? 0.94 : 1.85));
   if (playState.fall > 0) {
     x = y = 0;
   }
@@ -94,7 +110,7 @@ function update(dt) {
   playState.player.stamina = clamp(
     playState.player.stamina +
       dt *
-        (playState.sprint && !bagState.perks.relics.has(1) && playState.run.omen !== "grace"
+        (playState.sprint && !freeSprint(bagState.perks, playState.run.omen)
           ? -12 - bagState.bagMass * 0.22
           : 13),
     0,
@@ -102,7 +118,8 @@ function update(dt) {
   );
   if (playState.player.stamina === 0) playState.exhausted = true;
   let lastWind = worldState.windHere;
-  worldState.windHere = playState.run.omen === "ash" ? 1 : worldState.wind[cell(playState.player)];
+  const tile=cell(playState.player);
+  worldState.windHere = playState.run.omen === "ash" ? 1 : (playState.player.z>1 && worldState.arch.exposed[tile]) || worldState.wind[tile];
   if (worldState.windHere && !lastWind) {
     hiss(0.7, 0.044);
     rumble(100, 0.15);
@@ -163,6 +180,7 @@ function update(dt) {
     (cos(playState.player.angle) * y - sin(playState.player.angle) * side) * speed + drift,
     (sin(playState.player.angle) * y + cos(playState.player.angle) * side) * speed,
   );
+  replenishOnEntry(worldState, tile, cell(playState.player));
   if (deviceState.mouseFire || key("Space") || btn(7)) fireWeapon();
   fight(dt);
   if (menuState.mode === "play") collectAmmo();

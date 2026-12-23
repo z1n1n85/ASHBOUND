@@ -1,6 +1,8 @@
+import { aimHeight, shotOffset } from "../engine/aim.js";
 import { legacy } from "./sovereigns.js";
 import { valid } from "./inventory.js";
 import { weigh } from "./transfer.js";
+import { medkit } from "../data/merchants.js";
 import { lootArt } from "../art/objects.js";
 import { cartridges } from "../art/weapons.js";
 import { bounty, weaponDamage } from "../data/enemies.js";
@@ -92,8 +94,9 @@ function takeLoot(o = nearbyLoot()) {
   }
   if (o.id === 1) {
     if (playState.player.hp >= 100) return message("ЗДОРОВЬЕ ПОЛНОЕ");
-    playState.player.hp = min(100, playState.player.hp + 36);
-    message("АПТЕЧКА   +36", 1.3);
+    const amount = min(medkit.healing, 100 - playState.player.hp);
+    playState.player.hp += amount;
+    message("АПТЕЧКА   +" + amount, 1.3);
   }
   if (o.id === 2) {
     if (playState.player.armor >= 75) return message("БРОНЯ ЦЕЛА");
@@ -113,7 +116,14 @@ function swapGun(step = 1, index = (playState.player.gun + step + weapons.length
   playState.player.cd = 0.24;
   sound(166, 0.1, "square", 0.045, 67);
 }
+function onTarget(e, depth, spread) {
+  const p = playState.player;
+  const height = aimHeight(p, e, depth, playState.aim, playState.gameTime, spread);
+  // clear() samples a ray half a cell above both endpoints.
+  return height !== null && clear(p, { x: e.x, y: e.y, z: height - 0.5 });
+}
 function inSight() {
+  const slope = Math.tan(shotOffset(playState.lean));
   let best = null;
   for (let e of worldState.enemies) {
     let d = e.depth;
@@ -121,8 +131,8 @@ function inSight() {
       d >= 0.12 &&
       d <= 22 &&
       (!best || d < best.depth) &&
-      abs(e.proj) < (e.boss || e.id === 3 ? 0.61 : 0.37) + d * 0.034 &&
-      clear(playState.player, e)
+      abs(e.proj - d * slope) < (e.boss || e.id === 3 ? 0.61 : 0.37) + d * 0.034 &&
+      onTarget(e, d, 0.014)
     )
       best = e;
   }
@@ -152,7 +162,6 @@ function fireWeapon() {
   playState.player.cd = [0.68, 0.112, 0.82, 0.43][a];
   if (!melee) {
     if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
-    playState.run.noiseUntil = playState.gameTime + 2.5;
     if (playState.player.ammo[a] === 0) weigh();
   }
   sceneState.kick = 1;
@@ -172,17 +181,19 @@ function fireWeapon() {
       hiss(0.1, 0.09);
       sound(240, 0.08, "square", 0.035, 90);
     }, 375);
+  const offset = shotOffset(playState.lean);
   let candidates = [];
   for (let e of worldState.enemies) {
     let dx = e.x - playState.player.x,
       dy = e.y - playState.player.y,
       d = hypot(dx, dy),
-      diff = abs(wrap(atan2(dy, dx) - playState.player.angle));
-    if (d < 5.5 && clear(playState.player, e)) e.active = 4;
+      bearing = wrap(atan2(dy, dx) - playState.player.angle),
+      diff = abs(wrap(bearing - offset));
+    if (e.boss?.z !== 0 && d < 5.5 && clear(playState.player, e)) e.active = 4;
     if (
       d < [10, 21, 32, 1.85][a] &&
       diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.73][a] &&
-      clear(playState.player, e)
+      onTarget(e, d * Math.cos(bearing), [0.048, 0.014, 0.01, 0.17][a])
     )
       candidates.push({ e, d, diff });
   }
@@ -203,7 +214,7 @@ function fireWeapon() {
       sceneState.killMark = 0.28;
       if (e.boss) {
         legacy(e);
-        message(e.boss.name + "   /   " + e.boss.relic.toUpperCase(), 3);
+        message(e.boss.name + "   /   " + "СЕРДЦЕ И " + e.boss.relic.toUpperCase(), 3);
       } else if (e.id === 3 || rand() < 0.08) supply(e, e.id === 3 ? 2 : ri(4) ? 0 : 1);
       hiss(0.3, 0.08);
     }

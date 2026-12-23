@@ -19,23 +19,16 @@ export function contact(station, received = []) {
   const { run } = playState;
   const person = keepers[station.name];
   const pending = bagState.items.filter((q) => !q.equip);
-  const completed = !pending.length && run.served.size === worldState.stops.length;
+  const completed = !pending.length && run.accepted === worldState.stops.length &&
+    !worldState.stops.some(s => s.returns?.length);
   run.contact = {
     station,
     person,
     received,
-    pending,
     completed,
-    line: received.length ? reaction(person, received) : person.greeting,
+    line: received.some((q) => q.heart != null) ? "Оно ещё бьётся. Теперь за дверью будет тихо." : received.length ? reaction(person, received) : person.greeting,
     since: playState.time,
-    offers: contracts(
-      run.seed,
-      run.accepted + run.declined,
-      station,
-      worldState.stops,
-      run.served,
-      pending,
-    ),
+    offers: contracts(run.seed, station, worldState.stops),
   };
   menu("contact");
 }

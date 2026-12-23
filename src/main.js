@@ -2,7 +2,7 @@ import { warmBattleMusic } from "./engine/audio.js";
 import { contactScreen } from "./ui/contact.js";
 import { intro } from "./ui/intro.js";
 import { damageNotices } from "./ui/damage.js";
-import { atlases, cover } from "./art/assets.js";
+import { atlases, cover, fallen, wreck } from "./art/assets.js";
 import { loadArt } from "./art/load.js";
 import { canvas, el, g } from "./engine/canvas.js";
 import { followHeading } from "./engine/compass.js";
@@ -21,6 +21,7 @@ import { viewState } from "./state/view.js";
 import { tradeState } from "./state/trade.js";
 import { worldState } from "./state/world.js";
 import { climbScreen } from "./ui/climb.js";
+import { radar } from "./ui/radar.js";
 import { hud } from "./ui/hud.js";
 import { bag } from "./ui/inventory.js";
 import { mapScreen } from "./ui/map.js";
@@ -35,7 +36,7 @@ let lastFrame = 0,
   sceneKey = "";
 let lastMode, slideTime, underlay;
 function slidePanel(dt) {
-  const mode = menuState.mode;
+  const mode = menuState.mode === "cancelLoad" ? "bag" : menuState.mode;
   const panel = mode === "map" || mode === "bag";
   if (mode !== lastMode) {
     lastMode = mode;
@@ -48,6 +49,7 @@ function slidePanel(dt) {
     // Building the first floor plan or inventory frame can take an extra frame.
     slideTime += Math.min(dt, 0.04);
   }
+  if (menuState.mode === "cancelLoad") slideTime = 0.24;
   const t = panel ? clamp(slideTime / 0.24, 0, 1) : 1;
   const remaining = (1 - t) ** 3 * (1 + 2 * t);
   menuState.slideX = mode === "map" ? Math.round(remaining * 1280) : 0;
@@ -78,6 +80,7 @@ function loop(now) {
               tradeState.discussion,
               playState.run?.coins,
               menuState.mapLevel,
+              menuState.mode==="map" ? [Math.round(menuState.cursorX), Math.round(menuState.cursorY),playState.run.pins.length] : "",
               menuState.mode === "map" ? sceneState.mapHeading : "",
               menuState.mode === "relay" ? playState.run.relay.turns : 0,
               deviceState.usingPad,
@@ -107,8 +110,10 @@ function loop(now) {
   else if (menuState.mode === "menu") title();
   else if (menuState.mode === "play") {
     renderWorld();
+    radar();
     hud();
   } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
+  else if (menuState.mode === "cancelLoad") bag();
   else if (menuState.mode === "bag" || menuState.mode === "map") {
     g.save();
     const { slideX, slideY } = menuState;
@@ -127,12 +132,12 @@ function loop(now) {
   else result();
   if (["play", "climb", "transit"].includes(menuState.mode)) damageNotices();
   // One final conversion includes illumination, translucent HUD, transitions and screen shake.
-  indexed(g, 1280, 720);
+  indexed(g, 1280, 720, menuState.mode === "dead" || menuState.mode === "confirmDead");
   if (menuState.mode !== "play") el.style.cursor = under() ? "pointer" : "default";
   requestAnimationFrame(loop);
 }
 async function boot() {
-  await Promise.all([warmBattleMusic(), ...[cover, ...atlases].map((img) => img.decode())]);
+  await Promise.all([warmBattleMusic(), ...[cover, fallen, wreck, ...atlases].map((img) => img.decode())]);
   loadArt();
   document.querySelector("#notice").hidden = true;
   requestAnimationFrame(loop);

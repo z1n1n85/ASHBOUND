@@ -1,10 +1,16 @@
 import { art, dust, steel } from "./drawing.js";
+import { sealCount, sealOf } from "./seals.js";
 import { tileset } from "./load.js";
 import { gold, ice } from "../engine/draw.js";
 import { floor } from "../engine/math.js";
 import { rng } from "../engine/random.js";
 import { sceneState } from "../state/scene.js";
 import { seal } from "../ui/frames.js";
+
+export function doorTexture(room, outside = true) {
+  if (room.type === 2) return 14;
+  return outside && room.mapId ? 21 + room.mapId : 12;
+}
 
 function stationArt() {
   for (let j = 10; j <= 21; j++) {
@@ -109,7 +115,21 @@ function stationArt() {
       },
       j === 16 ? 32 : 12,
     );
-    sceneState.tex[j] = new Uint32Array(a.getContext("2d").getImageData(0, 0, 64, 64).data.buffer);
+    const ctx = a.getContext("2d");
+    const pixels = () => new Uint32Array(ctx.getImageData(0, 0, 64, 64).data.buffer);
+    sceneState.tex[j] = pixels();
+    // Bake each seal across both sliding leaves, keeping the plain door for outposts.
+    if (j === 12) {
+      for (let mapId = 1; mapId <= sealCount; mapId++) {
+        sealOf({ mapId }, 32, 30, 3, ctx);
+        ctx.fillStyle = "#584941";
+        for (const x of [16, 46])
+          for (const y of [14, 44]) ctx.fillRect(x, y, 2, 2);
+        ctx.fillStyle = "#0a0b1080";
+        ctx.fillRect(31, 11, 1, 38);
+        sceneState.tex[doorTexture({ mapId })] = pixels();
+      }
+    }
   }
 
   // Match the seven atlas overrides after generating the station surfaces, as in ASHBOUND 2.

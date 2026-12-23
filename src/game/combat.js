@@ -1,8 +1,8 @@
-import { behaviour } from "./sovereigns.js";
+import { behaviour, leap } from "./sovereigns.js";
 import { orb } from "../art/objects.js";
 import { enemyDamage, species } from "../data/enemies.js";
 import { rumble, sound } from "../engine/audio.js";
-import { elevation, move, spaceFree } from "../engine/collision.js";
+import { elevation, hitsPost, move, spaceFree } from "../engine/collision.js";
 import { amber } from "../engine/draw.js";
 import { N, cell, center } from "../engine/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../engine/math.js";
@@ -123,6 +123,14 @@ function patrol(e, dt) {
   let beat = e.beat || (e.beat = makePatrol(e)),
     k = beat.a;
   let step = dt * species[e.id].speed * 0.67 * (0.91 + 0.03 * e.phase);
+  if (e.boss?.z === 0) {
+    // Passive hops have a longer pause and never cause a landing hit.
+    const phase = ((e.hopTime || 0) + dt) % 1.24;
+    e.hopTime = phase;
+    const t = min(1, phase / 0.46);
+    e.air = 1.48 * t * (1 - t);
+    step = t < 1 ? dt * 3.6 : 0;
+  }
   if (beat.dir === 1 ? e[k] >= beat.hi - 0.001 : e[k] <= beat.lo + 0.001) beat.dir *= -1;
   let delta = clamp(e[k] + step * beat.dir, beat.lo, beat.hi) - e[k],
     before = e[k];
@@ -146,6 +154,8 @@ function fight(dt) {
     let d = dist(playState.player, e),
       type = e.boss || species[e.id];
     if (!worldState.zone[cell(playState.player)]) {
+      e.jump = null;
+      e.air = 0;
       e.active = 0;
       e.saw = false;
       e.attack = 0;
@@ -154,12 +164,11 @@ function fight(dt) {
     }
     const action = e.boss && behaviour(e, d, dt, d < 16 && clear(playState.player, e));
     if (action === "wait") continue;
-    if (d > 16) {
+    if (d > 16 && !e.jump) {
       e.saw = false;
       continue;
     }
     let seen =
-      action !== "blind" &&
       d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) &&
       clear(playState.player, e);
     if (seen) {
@@ -167,16 +176,23 @@ function fight(dt) {
       e.active = 6;
     }
     e.saw = !!seen;
-    if (e.active <= 0) {
+    if (e.active <= 0 && !e.jump) {
       patrol(e, dt);
       continue;
     }
+    if (e.beat && e.boss?.z === 0) e.air = e.hopTime = 0;
     e.beat = null;
-    if (e.hurt > 0.08) continue;
+    if (e.hurt > 0.08 && e.boss?.z !== 0) continue;
     let ranged = type.shot > 0,
       goal = seen
         ? playState.player
         : center(worldState.nav[cell(e)] > 0 ? worldState.nav[cell(e)] : cell(e));
+    if (e.boss?.z === 0) {
+      if (playState.gameTime < e.rest || (!e.jump && seen && d < type.reach && e.cd > 0.5)) continue;
+      if (!leap(e, goal, dt)) continue;
+      d = dist(playState.player, e);
+      seen = abs((playState.player.z || 0) - (e.z || 0)) < 0.6 && clear(playState.player, e);
+    }
     let a = atan2(goal.y - e.y, goal.x - e.x);
     if (seen && e.cd < 0 && d < type.reach) {
       e.attack = 0.32;
@@ -210,15 +226,15 @@ function fight(dt) {
       }
       e.cd = type.period;
     }
-    if (e.sentry) continue;
+    if (e.sentry || e.boss?.z === 0) continue;
     if (!seen || d > (ranged ? 4.3 : type.reach * 0.75)) {
       let speed = dt * type.speed;
       move(e, cos(a) * speed, sin(a) * speed, 0.23);
     }
     for (let f of worldState.enemies)
-      if (!f.sentry && f !== e && abs(f.x - e.x) < 0.55 && abs(f.y - e.y) < 0.55 && dist(f, e) < 0.56)
+      if (!f.sentry && f !== e && abs((e.z || 0) - (f.z || 0)) < 0.6 && abs(f.x - e.x) < 0.55 && abs(f.y - e.y) < 0.55 && dist(f, e) < 0.56)
         move(e, (e.x - f.x) * dt * 3, (e.y - f.y) * dt * 3);
-    if (d < 0.58) move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
+    if (d < 0.58 && abs((e.z || 0) - (playState.player.z || 0)) < 0.6) move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
   }
   for (let o of worldState.shots) {
     o.x += dt * o.vx;
@@ -227,6 +243,7 @@ function fight(dt) {
     o.life -= dt;
     if (
       worldState.walls[cell(o)] ||
+      hitsPost(o.x, o.y, o.z + 0.5) ||
       !worldState.zone[cell(o)] ||
       (worldState.arch.ramp[cell(o)] && o.z + 0.5 < elevation(o.x, o.y)) ||
       (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - RISE) < 0.1)

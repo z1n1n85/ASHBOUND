@@ -47,6 +47,10 @@ function worldArt(stage) {
   sceneState.fog = th.fog;
   sceneState.tex = [];
   for (let j of [12, 14, 0, 1, 2, 3, 4, 5, 6, 7]) sceneState.tex.push(tileset[j]);
+  if (stage === 0) {
+    sceneState.skyData = null;
+    return;
+  }
   sceneState.sky = canvas(1800, 240);
   let c = sceneState.sky.getContext("2d", { willReadFrequently: true }),
     b = (...args) => rect(...args, c);

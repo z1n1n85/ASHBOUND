@@ -23,7 +23,7 @@ const targetName = (q) =>
           : playState.player.ammo[q.slot])
       : q.effect || "ОРУЖИЕ";
 function order(offer) {
-  const id = playState.run.accepted + 1;
+  const id = offer.returning ? offer.parcels[0].orderId : playState.run.accepted + 1;
   bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));
   const carried = bagState.items;
   bagState.items = offer.parcels.map((q) => ({ ...q, orderId: id }));

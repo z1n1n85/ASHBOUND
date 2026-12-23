@@ -1,4 +1,4 @@
-import { ammoNames, costs, stock } from "../data/merchants.js";
+import { ammoNames, costs, medkit, stock } from "../data/merchants.js";
 import { ammoCaps, ammoPack, weapons } from "../data/weapons.js";
 import { chime, sound } from "../engine/audio.js";
 import { withinReach } from "./shelter.js";
@@ -59,6 +59,10 @@ function shopOpen(row = 0) {
 }
 function offer(index) {
   const row = stock[worldState.level][index];
+  if (row === medkit) {
+    const amount = min(medkit.healing, 100 - playState.player.hp);
+    return { q: medkit, price: medkit.price, amount, unavailable: amount <= 0 };
+  }
   let q = equipment(row),
     ammo = q.equip === "ammo",
     k = q.slot,
@@ -76,9 +80,17 @@ function offer(index) {
 }
 function transact(row) {
   let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(row);
+  if (q === medkit && unavailable) return message("ЗДОРОВЬЕ ПОЛНОЕ");
   if (unavailable) return message(ammo ? "ПОДСУМОК ПОЛОН" : "УЖЕ В РЮКЗАКЕ");
   if (price > playState.run.coins)
     return message("НЕ ХВАТАЕТ  " + (price - playState.run.coins) + "  КР");
+  if (q === medkit) {
+    playState.run.coins -= price;
+    playState.player.hp += amount;
+    message("АПТЕЧКА   +" + amount);
+    chime();
+    return;
+  }
   if (existing) {
     playState.run.coins -= price;
     if (repair) existing.hp = 100;
@@ -144,7 +156,8 @@ function shopKey(k, dx, dy) {
     return;
   }
   if (dx || dy) {
-    menuState.selection = (menuState.selection + dy + dx + 3) % 3;
+    const rows = stock[worldState.level].length;
+    menuState.selection = (menuState.selection + dy + dx + rows) % rows;
     menuState.alertTime = 0;
   }
   if (k === "yes" || k === "go") transact(menuState.selection);

@@ -9,6 +9,7 @@ const sceneState = {
   kick: 0,
   killMark: 0,
   hitDirs: [],
+  crossX: 640,
   crossY: 360,
   mapHeading: null,
 };

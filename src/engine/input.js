@@ -1,3 +1,5 @@
+import { scanButton } from "../game/scan.js";
+import { pitchAfter } from "./aim.js";
 import { initSound, sound, toggleSound } from "./audio.js";
 import { el } from "./canvas.js";
 import { abs, clamp, hypot, max } from "./math.js";
@@ -10,6 +12,8 @@ import { playState } from "../state/play.js";
 import { act, fullscreen, lock, pause, release } from "../ui/navigation.js";
 
 const bindings = {
+  PageUp: "up",
+  PageDown: "down",
   ArrowUp: "up",
   KeyW: "up",
   ArrowDown: "down",
@@ -47,6 +51,7 @@ window.addEventListener("keydown", (e) => {
   )
     return;
   initSound();
+  if (e.code === "KeyZ" && menuState.mode === "play") return scanButton(true);
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();
   if (e.code === "F10") {
@@ -65,6 +70,8 @@ window.addEventListener("keydown", (e) => {
       "KeyA",
       "KeyS",
       "KeyD",
+      "PageUp",
+      "PageDown",
       "ArrowUp",
       "ArrowDown",
       "ArrowLeft",
@@ -72,6 +79,7 @@ window.addEventListener("keydown", (e) => {
     ].includes(e.code)
   )
     return;
+  if(menuState.mode==="map" && ["KeyW","KeyS"].includes(e.code))return;
   let k = bindings[e.code];
   if (k) {
     if (k === "go" && menuState.mode !== "bag") k = "yes";
@@ -80,7 +88,10 @@ window.addEventListener("keydown", (e) => {
     if (old !== "play" && menuState.mode === "play" && deviceState.unlockOnNext) lock();
   }
 });
-window.addEventListener("keyup", (e) => deviceState.keys.delete(e.code));
+window.addEventListener("keyup", (e) => {
+  deviceState.keys.delete(e.code);
+  if(e.code==="KeyZ" && menuState.mode==="play")scanButton(false);
+});
 window.addEventListener("blur", () => {
   menuState.sliderDrag = null;
   deviceState.keys.clear();
@@ -107,11 +118,15 @@ el.onmousemove = (e) => {
     if (document.pointerLockElement === el || e.buttons) {
       deviceState.usingPad = false;
       playState.player.angle += clamp(e.movementX, -180, 180) * 0.0027;
-      playState.aim = clamp(playState.aim - e.movementY * 0.28, -58, 58);
+      playState.aim = pitchAfter(playState.aim, -clamp(e.movementY, -180, 180) * 0.0022);
     }
     return;
   }
   coords(e);
+  if(menuState.mode==="map" && deviceState.mouseX<680){
+    menuState.cursorX=deviceState.mouseX; menuState.cursorY=deviceState.mouseY;
+    deviceState.usingPad=false;
+  }
   if (menuState.sliderDrag && e.buttons & 1) {
     menuState.sliderDrag(deviceState.mouseX);
     return;
@@ -201,6 +216,7 @@ function controller() {
     deviceState.padLast = [];
     return;
   }
+  if(deviceState.padLast[8] && !btn(8) && menuState.mode==="play")scanButton(false);
   let names = [
     "yes",
     "back",
@@ -237,8 +253,10 @@ function controller() {
       if (document.pointerLockElement) release();
     }
     if (fresh || (i >= 12 && playState.time > deviceState.hold[i])) {
+      if(menuState.mode==="map" && i>=17)continue;
       let k = names[i];
       deviceState.hold[i] = playState.time + (fresh ? 0.34 : 0.125);
+      if (i === 8 && menuState.mode === "play") scanButton(true);
       if (i === 9 && menuState.mode === "bag") k = "go";
       if (i === 3 && menuState.mode === "play") k = "bag";
       if (k && (menuState.mode !== "play" || i < 12)) act(k);

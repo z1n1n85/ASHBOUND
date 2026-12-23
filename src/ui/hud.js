@@ -1,16 +1,17 @@
+import { freeSprint } from "../game/pack.js";
+import { satchel } from "../art/echo.js";
+import { arms } from "../art/weapons.js";
 import { omens } from "../game/omens.js";
 import { themes } from "../art/world.js";
 import { wardens } from "../data/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../data/weapons.js";
-import { floors, zoneCol, zones } from "../data/zones.js";
+import { floors } from "../data/zones.js";
 import { g } from "../engine/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
 import { head, label } from "../engine/font.js";
 import { cell } from "../engine/grid.js";
-import { clear } from "../engine/visibility.js";
-import { PI, cos, dist, min, round, sin, wrap } from "../engine/math.js";
+import { PI, cos, min, round, sin, wrap } from "../engine/math.js";
 
-import { RISE } from "../game/architecture.js";
 import { atWarden, weaponItem } from "../game/trade.js";
 import { nearSite, portalName } from "../game/travel.js";
 import { nearbyLoot } from "../game/weapons.js";
@@ -28,6 +29,7 @@ import { bar, keyName } from "./widgets.js";
 import { withinReach } from "../game/shelter.js";
 import { nearbyStation } from "../game/contact.js";
 import { keepers } from "../data/keepers.js";
+import { scanCharge } from "../game/scan.js";
 import { visor } from "./visor.js";
 
 function hud() {
@@ -46,42 +48,37 @@ function hud() {
   rect(28, 42, 3, 48, gold);
   label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
-  rect(24, 111, 234, 34, "#100e11ed");
-  label(
-    bagState.items.some((q) => !q.equip)
-      ? "ЗАКАЗОВ В ПУТИ  " + new Set(bagState.items.filter((q) => !q.equip).map((q) => q.orderId)).size
-      : "ЗАКАЗ У ТЕРМИНАЛА",
-    39,
-    127,
-    17,
-    white,
-  );
+  const charge = scanCharge();
+  if (charge < 1) {
+    rect(35, 112, 221, 30, ink);
+    label("СКАНЕР", 45, 127, 16, ice);
+    bar(112, 121, 134, 12, charge, ice, 8);
+  }
   if (playState.run.coinTime > playState.time)
     holo("+" + playState.run.lastCoin + " КР", 322, 128, 114, 30, 17, gold);
   if (playState.fall <= 0) showWeakness();
+  g.save();
+  g.translate(sceneState.crossX - 640, 0);
   let y = sceneState.crossY,
     d = playState.brace ? 7 : 13 + sceneState.kick * 7;
   if (worldState.zone[cell(playState.player)] && playState.fall <= 0) {
     for (let i of [-1, 1]) {
+      rect(639 + i * d - (i < 0 ? 8 : 0), y - 2, 10, 4, ink);
+      rect(638, y + i * d - (i < 0 ? 8 : 0) - 1, 4, 10, ink);
       rect(640 + i * d - (i < 0 ? 8 : 0), y - 1, 8, 2, white);
       rect(639, y + i * d - (i < 0 ? 8 : 0), 2, 8, white);
     }
+    rect(638, y - 2, 5, 5, ink);
     rect(639, y - 1, 3, 3, gold);
   }
   if (sceneState.killMark > 0)
     for (let i of [-1, 1])
       for (let j of [-1, 1]) path([640 + 7 * i, y + 7 * j, 640 + 17 * i, y + 17 * j], red, g, 3);
 
+  g.restore();
   let loc = nearSite(),
     loot = nearbyLoot(),
     canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);
-  let localStation = worldState.stops.find(
-    (s) =>
-      s.level === worldState.level &&
-      worldState.arch.room[cell(playState.player)] === 1 &&
-      dist(s, playState.player) < 3.7 &&
-      clear(playState.player, s),
-  );
   if (atWarden()) {
     holo(
       "[" + keyName("G", "X") + "]  " + wardens[worldState.level].name.toUpperCase() + "   /   ТОРГ",
@@ -95,7 +92,7 @@ function hud() {
   if (withinReach("cartograph"))
     holo("[" + keyName("M", "X") + "]  КАРТА ВЫСОТ", 640, 486, 370, 42, 20, ice);
   let prompt = dest
-    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "СВЯЗЬ  /  ") + keepers[dest.name].name.toUpperCase()
+    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "") + keepers[dest.name].name.toUpperCase()
     : loc
       ? portalName(loc)
       : loot
@@ -109,23 +106,6 @@ function hud() {
   if (prompt && !sceneState.hitDirs.length && playState.fall <= 0) {
     holo("[" + keyName("E", "A") + "]  " + prompt, 640, 486, 560, 42, 20);
   }
-  let z = worldState.zone[cell(playState.player)];
-  rect(24, 149, 234, 37, "#100e11ed");
-  label(
-    localStation
-      ? "СТ. " + localStation.name.toUpperCase()
-      : worldState.arch.room[cell(playState.player)] === 2
-        ? "ЛИФТ"
-        : !z
-          ? "УБЕЖИЩЕ"
-          : playState.player.z >= RISE - 0.01
-            ? "ЭТАЖ 2  /  " + zones[z]
-            : zones[z],
-    39,
-    170,
-    16,
-    zoneCol[z],
-  );
   for (let h of sceneState.hitDirs) {
     let a = wrap(h.angle - playState.player.angle);
     g.save();
@@ -146,24 +126,30 @@ function hud() {
     holo(menuState.alert, 640, 134, 510, 36, 17);
   }
 
-  casing(24, 600, 323, 96);
-  rect(28, 618, 3, 60, red);
-  rect(49, 625, 26, 8, red);
-  rect(58, 616, 8, 26, red);
-  head(Math.ceil(playState.player.hp), 89, 630, 34, white);
-  path([175, 617, 199, 617, 197, 635, 187, 643, 177, 635], ice);
-  head(Math.ceil(playState.player.armor), 212, 630, 30, white);
-  bar(48, 655, 273, 9, playState.player.hp / 100, red, 10);
-  bar(48, 673, 273, 6, playState.player.stamina / 100, playState.exhausted ? red : ice, 10);
+  casing(24, 578, 323, 118);
+  rect(28, 596, 3, 60, red);
+  rect(49, 603, 26, 8, red);
+  rect(58, 594, 8, 26, red);
+  head(Math.ceil(playState.player.hp), 89, 608, 34, white);
+  path([175, 595, 199, 595, 197, 613, 187, 621, 177, 613], ice);
+  head(Math.ceil(playState.player.armor), 212, 608, 30, white);
+  bar(48, 627, 273, 27, playState.player.hp / 100, red, 10);
+  const unlimited = freeSprint(bagState.perks, omen);
+  bar(48, 661, unlimited ? 250 : 273, 18, playState.player.stamina / 100, "#93b28a", 10);
+  if (unlimited) {
+    rect(301, 661, 20, 18, ink);
+    rect(305, 669, 11, 3, "#93b28a");
+    rect(309, 665, 3, 11, "#93b28a");
+  }
   casing(931, 600, 323, 96);
   rect(1247, 618, 3, 60, amber);
-  label(
-    weapons[playState.player.gun] || "БЕЗ ОРУЖИЯ",
-    953,
-    629,
-    21,
-    gunCol[playState.player.gun] || grey,
-  );
+  const weapon = arms[playState.player.gun];
+  if (weapon) {
+    g.save();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(weapon, 955, 610, 108, 45);
+    g.restore();
+  } else label("—", 959, 629, 21, grey);
   head(
     playState.player.gun === weapons.length
       ? "—"
@@ -189,31 +175,33 @@ function hud() {
       "center",
     );
   }
-  casing(931, 528, 323, 62);
-  label(keyName("TAB", "Y") + "  РЮКЗАК", 953, 549, 17, white);
-  label(bagState.bagMass + " КГ", 1230, 549, 18, gold, "right");
+  const atRisk = playState.player.stability < 35;
+  casing(931, 511, 323, 79);
+  label(keyName("TAB", "Y"), 953, 534, 17, white);
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.drawImage(satchel, 0, 10, 46, 40, 997, 521, 30, 26);
+  g.restore();
+  label(bagState.bagMass + " КГ", 1230, 534, 18, gold, "right");
   bar(
     953,
-    568,
+    553,
     277,
-    7,
+    21,
     playState.player.stability / 100,
-    playState.player.stability < 35 ? red : gold,
+    atRisk ? red : gold,
     15,
   );
-  if (
-    (playState.player.stability < 35 || worldState.windHere) &&
-    playState.fall <= 0 &&
-    !sceneState.hitDirs.length
-  ) {
+  const takingDamage = sceneState.hitDirs.length > 0;
+  if (playState.fall <= 0 && (atRisk || (worldState.windHere && !takingDamage))) {
     holo(
       (worldState.windHere ? "БОКОВОЙ ВЕТЕР   /   " : "") + keyName("C / ПКМ", "LT") + "  БАЛАНС",
       640,
-      566,
-      500,
-      38,
-      19,
-      playState.brace ? ice : gold,
+      takingDamage ? 630 : 566,
+      570,
+      48,
+      24,
+      atRisk ? red : playState.brace ? ice : gold,
     );
   }
   let capture = !deviceState.usingPad && !document.pointerLockElement;

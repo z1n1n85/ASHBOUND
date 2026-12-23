@@ -27,11 +27,11 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
   playState.run = {
     seed,
+    pins: [],
     delivered: 0,
     accepted: 0,
     declined: 0,
     checkpoint: 0,
-    served: new Set([0]),
     quality: 0,
     kills: 0,
     deaths: 0,
@@ -71,6 +71,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     cd: 0,
   };
   sceneState.kick =
+    playState.lean =
     playState.aim =
     playState.walk =
     sceneState.flash =
@@ -110,15 +111,16 @@ function finishDelivery() {
   play();
   const station = worldState.stops[bagState.receiver];
   const a = bagState.items.filter((i) => i.to === station.id);
+  if (a.some((i) => i.heart != null)) station.request = null;
   const delta = payment(a, playState.run.coins);
   playState.run.coins += delta;
-  playState.run.receipt = credits(delta) + "   /   БАЛАНС " + playState.run.coins + " КР";
+  playState.run.receipt = credits(delta);
   for (let q of a) {
+    if (q.reply) (station.returns ??= []).push({ ...q.reply, orderId: q.orderId });
     playState.run.delivered++;
     playState.run.quality += q.hp;
   }
   bagState.items = bagState.items.filter((i) => !a.includes(i));
-  playState.run.served.add(station.id);
   playState.run.checkpoint = station.id;
   bagState.receiver = null;
   chime();
@@ -137,7 +139,7 @@ function respawn() {
   const cache = leaveRemains();
   bagState.focus = 0;
   playState.run.omen = null;
-  playState.run.shadow = playState.run.combatEnd = playState.run.noiseUntil = 0;
+  playState.run.shadow = playState.run.combatEnd = 0;
   let s = worldState.stops[playState.run.checkpoint];
   setLevel(s.level);
   playState.player.x = s.x;

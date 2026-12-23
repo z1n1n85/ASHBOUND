@@ -11,7 +11,7 @@ function shuffle(a) {
   return a;
 }
 function field(start, stop = -1) {
-  return geometry.flood(worldState.walls, N, D, worldState.arch?.ramp, start, stop);
+  return geometry.flood(worldState.walls, N, D, worldState.arch?.obstacles ?? worldState.arch?.ramp, start, stop);
 }
 function pathTo(o, q) {
   let u = cell(o),

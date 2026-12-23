@@ -25,4 +25,15 @@ function addEnemy(o, id) {
   });
 }
 
+// The layer and active world share this array. Keep the live boss and its quest state.
+export function replenishOnEntry(world, from, to) {
+  if (!world.zone[from] || world.zone[to] || world.arch.room[to] !== 1) return;
+  const { enemies, arch } = world;
+  const boss = enemies.find(e => e.boss);
+  enemies.length = 0;
+  if (boss) enemies.push(boss);
+  for (const spawn of arch.population) enemies.push({ ...spawn });
+  world.shots.length = 0;
+}
+
 export { addEnemy };

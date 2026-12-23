@@ -1,7 +1,8 @@
 import { tokens } from "../art/sovereigns.js";
 import { portraits } from "../art/knights.js";
 import { arms, cartridges } from "../art/weapons.js";
-import { wardens } from "../data/merchants.js";
+import { lootArt } from "../art/objects.js";
+import { medkit, stock, wardens } from "../data/merchants.js";
 import { weapons } from "../data/weapons.js";
 import { g } from "../engine/canvas.js";
 import { box, gold, grey, ice, ink, milk, path, rect, red, white } from "../engine/draw.js";
@@ -9,7 +10,6 @@ import { label } from "../engine/font.js";
 import { PI, min, round } from "../engine/math.js";
 import { play } from "../game/run.js";
 import { offer, shopKey, transact } from "../game/trade.js";
-import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
 import { holo } from "./hologram.js";
 import { playState } from "../state/play.js";
@@ -19,6 +19,7 @@ import { inscription } from "./frames.js";
 import { hot, keyName, simpleBtn } from "./widgets.js";
 
 function iconFor(q) {
+  if (q === medkit) return lootArt[1];
   if (q.equip === "relic") return tokens[q.relic];
   return q.equip === "ammo" ? cartridges[q.slot] : arms[q.slot];
 }
@@ -79,11 +80,8 @@ function shopScreen() {
   rect(479, 0, 1, 720, "#604f44");
   rect(27, 576, 418, 112, "#0a0b10ee");
   box(29, 578, 414, 108, milk, 2);
-  label(knight.vow, 47, 607, 16, tone);
-  inscription(knight.name.toUpperCase(), 47, 650, 30, white);
-  label("КРЕДИТЫ", 520, 49, 18, grey);
-  label(playState.run.coins + " КР", 764, 49, 25, gold, "right");
-  label("РЮКЗАК   " + bagState.bagMass + " / 48 КГ", 1230, 49, 18, milk, "right");
+  inscription(knight.name.toUpperCase(), 47, 630, 30, white);
+  label(playState.run.coins + " КР", 521, 49, 25, gold);
   rect(518, 78, 714, 1, "#604f44");
   for (let i = 0; i < 2; i++) label(lines[i], 521, 110 + 31 * i, 21, white);
   if (tradeState.discussion) {
@@ -102,16 +100,14 @@ function shopScreen() {
     return;
   }
   if (menuState.alertTime > 0) holo(menuState.alert, 827, 193, 610, 30, 17, gold);
-  else label("СНАРЯЖЕНИЕ", 521, 193, 17, grey);
-  label("ЦЕНА", 1210, 193, 16, grey, "right");
-  for (let j = 0; j < 3; j++) {
+  for (let j = 0; j < stock[worldState.level].length; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);
-    let y = 218 + j * 122,
+    let y = 216 + j * 103,
       lit = menuState.selection === j;
-    rect(518, y, 714, 112, lit ? "#493e39" : j % 2 ? "#12151d" : "#1c202b");
+    rect(518, y, 714, 94, lit ? "#493e39" : j % 2 ? "#12151d" : "#1c202b");
     if (lit) {
-      rect(518, y, 4, 112, gold);
-      path([530, y + 48, 540, y + 56, 530, y + 64], gold);
+      rect(518, y, 4, 94, gold);
+      path([530, y + 39, 540, y + 47, 530, y + 55], gold);
     }
     let img = iconFor(q);
     g.save();
@@ -120,13 +116,15 @@ function shopScreen() {
     g.drawImage(
       img,
       632 - (img.width * scale) / 2,
-      y + 56 - (img.height * scale) / 2,
+      y + 47 - (img.height * scale) / 2,
       img.width * scale,
       img.height * scale,
     );
     g.restore();
-    label(q.name, 745, y + 39, 23, lit ? white : milk);
-    let sub = repair
+    label(q.name, 745, y + 31, 23, lit ? white : milk);
+    let sub = q === medkit
+      ? unavailable ? "ЗДОРОВЬЕ ПОЛНОЕ" : "ЗДОРОВЬЕ   +" + amount
+      : repair
       ? "ПОЧИНКА  " + existing.hp + "%"
       : unavailable
         ? ammo
@@ -135,11 +133,11 @@ function shopScreen() {
         : ammo
           ? weapons[k] + "  +" + amount
           : q.w + " × 1    " + q.kg + " КГ";
-    label(sub, 745, y + 77, 17, repair ? ice : grey);
+    label(sub, 745, y + 65, 17, repair ? ice : grey);
     label(
-      unavailable ? "—" : price ? price + " КР" : "ДАР",
+      unavailable && q !== medkit ? "—" : price ? price + " КР" : "ДАР",
       1210,
-      y + 56,
+      y + 47,
       21,
       unavailable ? grey : price > playState.run.coins ? red : gold,
       "right",
@@ -148,7 +146,7 @@ function shopScreen() {
       518,
       y,
       714,
-      112,
+      94,
       () => {
         menuState.selection = j;
         transact(j);
@@ -156,29 +154,12 @@ function shopScreen() {
       j,
     );
   }
-  let q = offer(menuState.selection);
-  label(
-    q.repair
-      ? "Мастер вернёт вещи полную прочность."
-      : q.unavailable
-        ? q.ammo
-          ? "Подсумок полон."
-          : "Эта вещь уже у тебя."
-        : q.ammo && q.existing
-          ? "Пополнить подсумок в рюкзаке."
-          : q.ammo
-            ? "Подсумок займёт одну клетку."
-            : "Плата после укладки. Патроны приобретаются отдельно.",
-    521,
-    613,
-    16,
-    grey,
-  );
+  const selected = offer(menuState.selection);
   simpleBtn(
     518,
     644,
     227,
-    keyName("ENTER", "A") + (q.repair ? "  ЧИНИТЬ" : "  ВЫБРАТЬ"),
+    keyName("ENTER", "A") + (selected.q === medkit ? "  ЛЕЧИТЬСЯ" : selected.repair ? "  ЧИНИТЬ" : "  ВЫБРАТЬ"),
     () => transact(menuState.selection),
     true,
   );

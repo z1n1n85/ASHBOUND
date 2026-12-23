@@ -1,5 +1,5 @@
+import { activate } from "./machinery.js";
 import { recover } from "./remains.js";
-import { distract } from "./sovereigns.js";
 import { beginPlacement } from "./trade.js";
 import { ri } from "../engine/random.js";
 import { supply } from "./weapons.js";
@@ -31,8 +31,8 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["gear", "cliff", "lift", "cable", "relic", "cache"].includes(o.kind) ||
-          (o.kind === "monument" && !o.used)) &&
+        (["cliff", "lift", "heart", "relic", "cache"].includes(o.kind) ||
+          ((o.kind === "monument" || o.kind==="switch") && !o.used && !(o.action===5 && playState.run.relay.powered))) &&
         Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
         clear(playState.player, o) &&
@@ -41,24 +41,15 @@ function nearSite() {
     .sort((a, b) => dist(playState.player, a) - dist(playState.player, b))[0];
 }
 function portalName(o) {
+  if(o.kind==="switch")return o.name;
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
-  if (o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
+  if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
-  if (o.kind === "cable")
-    return worldState.hasGear ? "ПЕРЕПРАВИТЬСЯ ПО ТРОСУ" : "ДЛЯ ТРОСА НУЖЕН АЛЬПКОМПЛЕКТ";
-  return o === worldState.gear
-    ? "ВЗЯТЬ АЛЬПКОМПЛЕКТ"
-    : o === worldState.lift
-      ? !playState.run.relay.powered
-        ? "СНЯТЬ ПЕЧАТЬ ЛИФТА"
-        : worldState.level
-          ? "СПУСТИТЬСЯ В СКЛЕП"
-          : "К ЗАСТАВЕ"
-      : worldState.level === 2
-        ? "СПУСТИТЬСЯ ПО ТРОСУ"
-        : !worldState.hasGear
-          ? "НУЖЕН АЛЬПКОМПЛЕКТ"
-          : "ВЗОЙТИ НА ЗУБЦЫ";
+  if (o === worldState.lift) {
+    if (!playState.run.relay.powered) return "СНЯТЬ ПЕЧАТЬ ЛИФТА";
+    return worldState.level ? "СПУСТИТЬСЯ В СКЛЕП" : "К ЗАСТАВЕ";
+  }
+  return worldState.level === 2 ? "СПУСТИТЬСЯ СО СКАЛЫ" : "ВЗОЙТИ НА ЗУБЦЫ";
 }
 function visit() {
   if (playState.fall > 0) return;
@@ -69,12 +60,12 @@ function visit() {
     else takeLoot();
     return;
   }
+  if(o.kind==="switch"){message(activate(o),2.6);chime();return;}
   if (o.kind === "cache") return recover(o);
-  if (o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
+  if (o.kind === "heart" || o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
   if (o.kind === "monument") {
     if (o.id === 1 && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
     o.used = true;
-    distract(o);
     if (o.id === 0) {
       message("НА КЛИНКЕ ВАШЕ ИМЯ. ПОД НИМ ЕЩЁ ОДНО.", 3.8);
       sound(72, 2, "triangle", 0.13, 110);
@@ -93,36 +84,12 @@ function visit() {
     }
     return;
   }
-  if (o.kind === "cable") {
-    if (distract(o) && !worldState.hasGear) return message("ЗВОН ТРОСА   /   ОН ИДЁТ НА ЗВУК");
-    if (!worldState.hasGear) return message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
-    Object.assign(playState.player, o.end, {
-      z: 0,
-      angle: atan2(o.end.y - o.y, o.end.x - o.x),
-    });
-    sound(550, 0.65, "triangle", 0.14, 64);
-    rumble(300, 0.34);
-    sceneState.shake = 0.16;
-    message("ПЕРЕПРАВА   /   ТРОС ВЫДЕРЖАЛ");
-    return;
-  }
-  if (o === worldState.gear) {
-    worldState.hasGear = true;
-    worldState.objects.splice(worldState.objects.indexOf(worldState.gear), 1);
-    message("АЛЬПКОМПЛЕКТ ПОЛУЧЕН");
-    chime();
-    return;
-  }
   if (o === worldState.lift && !playState.run.relay.powered) {
     enterRelay();
     return;
   }
   if (o === worldState.lift || worldState.level === 2 || worldState.anchored) {
     travel(worldState.level === 1 ? (o === worldState.lift ? 0 : 2) : 1);
-    return;
-  }
-  if (!worldState.hasGear) {
-    message("НАЙДИТЕ КОМПЛЕКТ   /   К НА КАРТЕ");
     return;
   }
   transitState.climb =

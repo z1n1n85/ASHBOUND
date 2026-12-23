@@ -77,14 +77,6 @@ function mount(right, bottom, w, h, light) {
   sensor(c, 9, 8, 9, palette[light]);
   sensor(c, w + 1, 7, 8, palette[light]);
   sensor(c, 9, h + 1, 9, palette[light]);
-  if (!right && !bottom) {
-    plate([6, 48, 141, 48, 141, 84, 128, 98, 15, 98, -2, 111, -2, 67], 1, 7);
-    hose(165, 46, 149, 49, 135, 84);
-    hose(47, 93, 13, 97, -7, 112);
-    for (let i = 0; i < 7; i++) rib(c, 133, 91 - i * 5, 146, 58 - i, 177 - i * 3, 50, 4, i % 2 === 0);
-    rib(c, 15, 95, 101, 105, 145, 86, 3, true);
-    sensor(c, 137, 87, 9, palette[light]);
-  }
   return { image, right, bottom };
 }
 
@@ -93,8 +85,8 @@ export function visor() {
   mounts ??= [
     mount(false, false, 185, 54, 12),
 
-    mount(false, true, 174, 60, 11),
-    mount(true, true, 175, 96, 12),
+    mount(false, true, 174, 71, 11),
+    mount(true, true, 175, 105, 12),
   ];
   for (const { image, right, bottom } of mounts) {
     g.save();

@@ -1,6 +1,12 @@
+import { cameraTilt, hoverHeight, shotOffset } from "./aim.js";
+import { drawTowers } from "../art/spires.js";
+import { drawPosts } from "../art/signs.js";
+import { survey } from "./survey.js";
+import { drawWind } from "./wind.js";
 import { wardenFrame } from "../art/warden.js";
 import { terminalFrame } from "../art/terminals.js";
 import { beings } from "../art/load.js";
+import { doorTexture } from "../art/metal.js";
 import { guns } from "../art/weapons.js";
 import { H, W, buf, frame, v, view, zBuf } from "../art/world.js";
 import { focalLength } from "../state/view.js";
@@ -20,7 +26,12 @@ import { sceneState } from "../state/scene.js";
 import { transitState } from "../state/transit.js";
 import { worldState } from "../state/world.js";
 
+// Sky pixels normally retain the first wall's depth to hide distant sprites.
+// Towers need their own depth only above that wall's silhouette.
+const skylineY = new Uint16Array(W);
+const towerDepth = new Float32Array(W * H);
 function surfaces(dx, dy, eye, hor, F) {
+  let towers = worldState.level !== 0;
   function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
     let poly = [],
       a;
@@ -66,7 +77,7 @@ function surfaces(dx, dy, eye, hor, F) {
       R = max(R, x);
     }
     if (L >= W || R < 0) return;
-    let pixels = sceneState.tex[id];
+    const pixels = typeof id === "number" ? sceneState.tex[id] : id;
     for (let y = max(0, Math.ceil(lo)); y < min(H, hi); y++) {
       let x1 = 1e6,
         x2 = -1e6,
@@ -110,9 +121,18 @@ function surfaces(dx, dy, eye, hor, F) {
         v = v1 + (start - x1) * dv;
       for (let x = start, n = y * W + x; x < min(x2, W); x++, n++, z += dz, u += du, v += dv) {
         let d = 1 / z;
-        if (d > depthMap[n] + 0.0001) continue;
+        if (towers) {
+          if (y >= skylineY[x] || d > towerDepth[n]) continue;
+          towerDepth[n] = d;
+        } else {
+          if (d > depthMap[n] + 0.0001) continue;
+          depthMap[n] = d;
+        }
         let f = pixels[(floor(u * d) & 63) + ((floor(v * d) & 63) << 6)];
-        depthMap[n] = d;
+        if (towers) {
+          buf[n] = tint(f, brightness / (1 + d * .019), min(.62, d * .013));
+          continue;
+        }
         buf[n] = tint(
           f,
           ((f >> 8) & 255) > 198 ? 1.12 : brightness / (1 + 0.093 * d),
@@ -121,6 +141,12 @@ function surfaces(dx, dy, eye, hor, F) {
       }
     }
   }
+  if (towers) {
+    towerDepth.fill(Infinity);
+    drawTowers(quad, worldState.arch.sites, playState.player, dx, dy, W / (2 * F));
+    towers = false;
+  }
+  drawPosts(quad, worldState, playState, dx, dy, eye, W / (2 * F));
   for (let a of worldState.arch.rooms) {
     if (
       abs(a.x - playState.player.x) + abs(a.y - playState.player.y) > 31 ||
@@ -148,6 +174,9 @@ function surfaces(dx, dy, eye, hor, F) {
       function pt(t, h, q = 0) {
         return [d.x - uy * t + q * ux, d.y + ux * t + q * uy, h];
       }
+      // The door normal points away from the shelter, regardless of camera angle.
+      const outside = (playState.player.x - d.x) * ux + (playState.player.y - d.y) * uy > 0;
+      const texture = doorTexture(a, outside);
       let k = d.open * 0.5;
       for (let s of [-1, 1]) {
         let v = s * 0.5,
@@ -155,12 +184,18 @@ function surfaces(dx, dy, eye, hor, F) {
         if (k < 0.5)
           quad(
             [pt(v, 1.14), pt(u, 1.14), pt(u, 0), pt(v, 0)],
-            a.type === 2 ? 14 : 12,
+            texture,
             -s * (0.5 - k),
             1,
             s < 0 ? k : 1 - k,
             1.27,
           );
+        const roof = worldState.level === 0 ? 3.25 : 3;
+        const face = s * 0.495;
+        quad(
+          [pt(-0.5, roof, face), pt(0.5, roof, face), pt(0.5, 1.36, face), pt(-0.5, 1.36, face)],
+          a.type === 2 ? 13 : 10, 1, roof - 1.36,
+        );
         quad(
           [
             pt(-0.5, 1.36, s * 0.495),
@@ -187,12 +222,24 @@ function surfaces(dx, dy, eye, hor, F) {
     quad([pt(a, b, u), pt(b, b, u), pt(b, d, 0), pt(a, d, 0)], 19, 1, 3, 0, 1.33);
     for (let x of [a, b]) quad([pt(x, b, u), pt(x, d, 0), pt(x, d, -0.01), pt(x, b, 0)], 13, 4, 1);
     quad([pt(a, b, u), pt(b, b, u), pt(b, b, 0), pt(a, b, 0)], 13, 2, 1);
+    if (h.gallery) continue;
     for (let z of [u, u - 0.115])
       quad([pt(a, a, z), pt(-a, a, z), pt(-a, b, z), pt(a, b, z)], 20, 7, 2, 0, z === u ? 1.3 : 0.65);
     for (let y of [a, b])
       quad([pt(a, y, u), pt(-a, y, u), pt(-a, y, u - 0.115), pt(a, y, u - 0.115)], 21, 7, 1);
     for (let x of [a, -a])
       quad([pt(x, a, u), pt(x, b, u), pt(x, b, u - 0.115), pt(x, a, u - 0.115)], 21, 2, 1);
+  }
+  for (const { x, y, w, h } of worldState.arch.slabs) {
+    const rx = x + w / 2 - playState.player.x, ry = y + h / 2 - playState.player.y;
+    if (dx * rx + dy * ry < -(abs(dx) * w + abs(dy) * h) / 2) continue;
+    const top = RISE, low = top - 0.115;
+    const z = eye >= top ? top : low;
+    quad([[x,y,z], [x+w,y,z], [x+w,y+h,z], [x,y+h,z]], 20, w, h, 0, z === top ? 1.24 : 0.63);
+    for (const j of [y, y+h])
+      quad([[x,j,top], [x+w,j,top], [x+w,j,low], [x,j,low]], 21, w, 1);
+    for (const i of [x, x+w])
+      quad([[i,y,top], [i,y+h,top], [i,y+h,low], [i,y,low]], 21, h, 1);
   }
   if (worldState.arch.slab && dist(worldState.arch.slab, playState.player) < 16) {
     let { x, y } = worldState.arch.slab;
@@ -238,6 +285,7 @@ function windStreaks(dx, dy, hor) {
   }
 }
 
+const skyOffsets = new Int32Array(H);
 function renderWorld() {
   const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
@@ -249,18 +297,23 @@ function renderWorld() {
     cy = dx / F;
   let hor = round(
       H / 2 +
-        playState.aim -
+        F * Math.tan(playState.aim) -
         49 * down +
-        (playState.player.z || 0) * 26 +
         (ride ? sin(transitState.transit * 34) * 1.5 : 0) +
         sin(playState.walk * 2) * playState.moving * 1.8 +
         sceneState.kick * 3 +
         (sceneState.shake > 0 ? (Math.random() - 0.5) * sceneState.shake * 55 : 0),
     ),
     mid = W / 2;
-  let skyRow = round(1800 * (playState.player.angle / TAU + 1)),
+  const crypt = worldState.level === 0, vault = 3.25;
+  const skyRow = round(1800 * (playState.player.angle / TAU + 1)),
     boost = sceneState.flash > 0 ? 0.46 : 0;
-  for (let y = hor + 1; y < H; y++) {
+  if (!crypt) {
+    const skyline = worldState.level === 2 ? 204 : 230;
+    for (let y = 0; y < H; y++)
+      skyOffsets[y] = 1800 * clamp(round(skyline + (y - hor) * min(1, skyline / max(1, hor))), 0, 239);
+  }
+  for (let y = max(0, hor + 1); y < H; y++) {
     let d = (F * eye) / (y - hor),
       sx = cx * d,
       sy = cy * d,
@@ -274,6 +327,7 @@ function renderWorld() {
         l = ((y0 * 64) | 0) & 63;
       let f = sceneState.tex[worldState.ground[cellI] || 0][u + l * 64],
         occ =
+          worldState.arch.obstacles[cellI]?.arms ||
           (u < 8 && worldState.walls[cellI - 1]) ||
           (u > 55 && worldState.walls[cellI + 1]) ||
           (l < 8 && worldState.walls[cellI - N]) ||
@@ -300,29 +354,40 @@ function renderWorld() {
   for (let x = 0; x < W; x++) {
     let vx = dx + cx * (x - mid),
       vy = dy + cy * (x - mid);
-    let hit = cast(playState.player.x, playState.player.y, vx, vy, 100),
+    let hit = cast(playState.player.x, playState.player.y, vx, vy, N * Math.SQRT2),
       d = hit.d,
       size = F / d,
       idx =
         floor(playState.player.x + vx * (d + 0.00001)) +
         N * floor(playState.player.y + vy * (d + 0.00001)),
-      height = worldState.arch.high[idx] || 1,
+      // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
+      height = crypt ? vault : worldState.arch.high[idx] || 3,
       top = hor - size * (height - eye),
       bottom = hor + size * eye,
       y0 = clamp(Math.ceil(top), 0, H),
       y1 = min(H, Math.ceil(bottom));
     zBuf[x] = d;
-    let sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
-    for (let y = 0; y < y0; y++) {
-      let px = sceneState.skyData[sx + 1800 * max(0, (worldState.level === 2 ? 204 : 230) + y - hor)];
-      depthMap[x + y * W] = 1e5;
-      buf[x + y * W] =
-        worldState.level === 0
-          ? tint(sceneState.tex[8][((sx >> 2) & 63) + 64 * ((y >> 1) & 63)], 0.34, 0.04)
-          : worldState.level === 2
-            ? tint(px, 1.08, 0.06)
-            : px;
+    if (crypt) {
+      // Intersect each eye ray with the roof in world space, including on upper decks.
+      const ceiling = sceneState.tex[17];
+      for (let y = 0, i = x; y < y0; y++, i += W) {
+        const depth = (F * (vault - eye)) / (hor - y);
+        const u = (playState.player.x + vx * depth) * 32;
+        const v = (playState.player.y + vy * depth) * 32;
+        const edge = (u & 63) < 3 || (v & 63) < 3;
+        depthMap[i] = depth;
+        buf[i] = tint(ceiling[(u & 63) + 64 * (v & 63)],
+          ((edge ? 0.32 : 0.69) + boost) / (1 + depth * 0.09), min(0.65, depth * 0.033));
+      }
+    } else {
+      const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
+      for (let y = 0; y < y0; y++) {
+        const px = sceneState.skyData[sx + skyOffsets[y]];
+        depthMap[x + y * W] = d;
+        buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
+      }
     }
+    skylineY[x] = y0;
     let a = sceneState.tex[hit.id],
       u = floor(64 * hit.u) & 63,
       hz = min(0.8, d * 0.037),
@@ -333,7 +398,9 @@ function renderWorld() {
           floor(
             ((y - top) * 64) / size + (ride && hit.id === 13 ? sin(transitState.transit * PI) * 6 : 0),
           ) & 63,
-        f = a[u + l * 64],
+        f = crypt && worldState.arch.high[idx] === 3 && y < top + (vault - 3) * size
+          ? sceneState.tex[17][u + l * 64]
+          : a[u + l * 64],
         lit = (f & 255) > 202 || ((f >> 8) & 255) > 188;
       if (
         ride &&
@@ -349,6 +416,8 @@ function renderWorld() {
     }
   }
   surfaces(dx, dy, eye, hor, F);
+  drawWind(worldState.arch.windBands, playState.player, playState.gameTime,
+    dx, dy, eye, hor, F, W, buf, depthMap);
   v.putImageData(frame, 0, 0);
   v.imageSmoothingEnabled = false;
   let all = [];
@@ -368,9 +437,9 @@ function renderWorld() {
       d < 0.12 ||
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
-      (o.kind === "flora" && d < 0.48) ||
+      ((o.kind === "flora" || o.kind==="switch") && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
-      (["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind) && d < 0.49)
+      (["terminal", "cartograph", "cliff", "lift"].includes(o.kind) && d < 0.49)
     )
       continue;
     let scale = F / d,
@@ -385,7 +454,7 @@ function renderWorld() {
     }
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
-      terminal = ["terminal", "cartograph", "gear", "cliff", "lift"].includes(o.kind),
+      terminal = ["terminal", "cartograph", "cliff", "lift"].includes(o.kind),
       a = o.boss
         ? o.frames[o.attack > 0 ? 1 : 0]
         : enemy && o.frames
@@ -404,7 +473,7 @@ function renderWorld() {
               : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
-    const hover = o.boss?.z === 2 ? 0.1 + 0.055 * sin(playState.gameTime * 2.4) : 0;
+    const hover = enemy ? hoverHeight(o, playState.gameTime) : 0;
     let h = max(1, round(scale * o.size)),
       w = round((h * a.width) / a.height),
       left = x - (w >> 1),
@@ -509,10 +578,10 @@ function renderWorld() {
       }
     }
     if (enemy && !o.boss && (o.hurt > 0 || o.id === 3) && clear(playState.player, o)) {
-      let top = max(18, y - 5),
+      let top = max(18, y - 10),
         width = min(w * 0.76, 64);
-      rect(x - width / 2, top, width, 4, ink, v);
-      rect(x - width / 2 + 1, top + 1, ((width - 2) * o.hp) / o.maxHp, 2, red, v);
+      rect(x - width / 2, top, width, 8, ink, v);
+      rect(x - width / 2 + 1, top + 1, ((width - 2) * o.hp) / o.maxHp, 6, red, v);
     }
     if (o.kind === "loot" && d > 1.3 && d < 7) {
       let c = [gold, red, ice][o.id];
@@ -534,8 +603,11 @@ function renderWorld() {
         v,
       );
     }
+  survey(v, dx, dy, eye, hor, F, W, H);
   if (worldState.windHere) windStreaks(dx, dy, hor);
-  let x = round(W / 2 + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
+  const { roll, scale } = cameraTilt(playState.lean, W / H);
+  const offset = F * Math.tan(shotOffset(playState.lean));
+  let x = round(W / 2 + offset + sin(playState.walk) * playState.moving * 6 + bagState.bias * 10),
     y = round(
       H -
         111 +
@@ -564,7 +636,7 @@ function renderWorld() {
     x -= round(112 * sin(sceneState.kick * PI));
     y -= round(21 * sin(sceneState.kick * PI));
   }
-  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2, hor], gunCol[2], v, 3);
+  if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2 + offset, H / 2], gunCol[2], v, 3);
   if (playState.player.gun < 4)
     v.drawImage(
       guns[playState.player.gun],
@@ -578,12 +650,14 @@ function renderWorld() {
   g.save();
   g.imageSmoothingEnabled = false;
   g.translate(640, 360);
-  g.rotate(down * 0.35 * playState.fallSide);
+  g.rotate(roll + down * 0.35 * playState.fallSide);
+  g.scale(scale, scale);
   if (down > 0) g.scale(1.005 + 0.64 * down, 1.005 + 0.64 * down);
   g.drawImage(view, -640, -360, 1280, 720);
   g.restore();
 
-  sceneState.crossY = hor * 2.5;
+  sceneState.crossX = 640 + round(offset * 2.5 * scale * cos(roll));
+  sceneState.crossY = 360 + round(offset * 2.5 * scale * sin(roll));
 }
 
 export { renderWorld };

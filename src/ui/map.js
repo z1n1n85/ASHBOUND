@@ -1,13 +1,16 @@
+import { sealOf } from "../art/seals.js";
 import { themes } from "../art/world.js";
-import { floors, tiles, zoneCol, zones } from "../data/zones.js";
+import { floors, tiles } from "../data/zones.js";
 import { canvas, g } from "../engine/canvas.js";
 import { mapProjection } from "../engine/compass.js";
 import { amber, box, grey, ice, ink, milk, path, rect, white } from "../engine/draw.js";
 import { label } from "../engine/font.js";
 import { N } from "../engine/grid.js";
-import { PI, atan2, floor, round } from "../engine/math.js";
+import { PI, atan2, floor } from "../engine/math.js";
+import { togglePin } from "../game/pins.js";
 import { closeMap } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
+import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 import { sceneState } from "../state/scene.js";
@@ -15,23 +18,6 @@ import { worldState } from "../state/world.js";
 import { inscription, relief } from "./frames.js";
 import { backdrop, hot, keyName, simpleBtn } from "./widgets.js";
 
-const signs = [
-  ["00011000", "00111100", "01100110", "11000011", "11011011", "01100110", "00111100", "00011000"],
-  ["00011000", "01011010", "11011011", "11011011", "01111110", "00011000", "00011000", "00011000"],
-  ["00111100", "01100110", "11000011", "11000011", "01100110", "00111100", "00011000", "00111100"],
-  ["00011000", "00011000", "11111111", "01111110", "00100100", "01100110", "11000011", "10000001"],
-  ["11111111", "11000011", "01100110", "00111100", "00111100", "01100110", "11000011", "11111111"],
-];
-function sealOf(s, x, y, size = 2) {
-  let d = size * 4 + 6;
-  x = round(x);
-  y = round(y);
-  rect(x - d - 2, y - d - 2, 2 * d + 4, 2 * d + 4, ink);
-  box(x - d, y - d, 2 * d, 2 * d, amber, 2);
-  for (let [j, row] of signs[s.mapId - 1].entries())
-    for (let i = 0; i < 8; i++)
-      if (row[i] === "1") rect(x + (i - 4) * size, y + (j - 4) * size, size, size, white);
-}
 function floorImage(L) {
   let scale = 11,
     a = canvas(N * scale),
@@ -51,7 +37,7 @@ function floorImage(L) {
         c.restore();
       }
       if (L.arch.shutter[i]) rect(u + 1, v + 1, 9, 9, white, c);
-      if (L.wind[i]) path([u, v + scale, u + scale, v], "#e1e2ff55", c, 2);
+      if (L.wind[i] || L.arch.exposed[i]) path([u, v + scale, u + scale, v], "#e1e2ff55", c, 2);
     }
   return a;
 }
@@ -82,14 +68,7 @@ function mapView(x, y, cellSize) {
   g.drawImage((L.plan ??= floorImage(L)), -ox * scale, -oy * scale, N * scale, N * scale);
   g.restore();
   // Only marker positions rotate. Seals, letters and the courier stay upright.
-  for (const o of L.arch.cables) {
-    const u = screenX(o),
-      v = screenY(o);
-    rect(u - 10, v - 10, 20, 20, ink);
-    label("Т", u, v, 17, ice, "center");
-  }
   for (let o of L.arch.sites) {
-    if (o === worldState.gear && worldState.hasGear) continue;
     let X = screenX(o),
       Y = screenY(o);
     if (X < x - 20 || Y < y - 20 || X > x + w + 20 || Y > y + w + 20) continue;
@@ -99,7 +78,7 @@ function mapView(x, y, cellSize) {
     }
     rect(X - 12, Y - 12, 24, 24, ink);
     rect(X - 10, Y - 10, 20, 20, milk);
-    label(o === worldState.gear ? "К" : o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
+    label(o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
   }
   for (const o of L.objects)
     if (o.kind === "cache") {
@@ -109,6 +88,17 @@ function mapView(x, y, cellSize) {
       box(X - 12, Y - 12, 24, 24, amber, 2);
       label("×", X, Y, 22, amber, "center");
     }
+  for(const pin of playState.run.pins)if(pin.level===z){
+    const u=screenX(pin),t=screenY(pin);
+    path([u,t,u-10,t-10,u-10,t-26,u+10,t-26,u+10,t-10],ice);
+    label(pin.id,u,t-17,16,ink,"center");
+  }
+  hot(x,y,w,w,()=>{
+    menuState.cursorX=deviceState.mouseX-menuState.slideX;
+    menuState.cursorY=deviceState.mouseY-menuState.slideY;
+    togglePin();
+  });
+  box(menuState.cursorX-7,menuState.cursorY-7,14,14,ice,2);
   if (z === worldState.level) {
     g.translate(screenX(playState.player), screenY(playState.player));
     path([0, -14, -11, 11, 0, 7, 11, 11], ink);
@@ -123,12 +113,10 @@ function mapScreen() {
   relief(20, 24, 683, 672, "vault");
   relief(689, 13, 567, 687, "vault");
   rect(42, 4, 635, 28, ink);
-  rect(42, 685, 635, 30, ink);
   let L = worldState.layers[menuState.mapLevel];
   label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
 
   mapView(48, 46, 627 / N);
-  label("Т — трос с альпкомплектом. Стрелки — пандус.", 48, 699, 16, grey);
   inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
   label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
   for (let i = 0; i < 3; i++) {
@@ -145,7 +133,7 @@ function mapScreen() {
   let targets = worldState.stops
     .filter((s, j) => bagState.items.some((i) => i.to === j))
     .sort((a, b) => a.mapId - b.mapId);
-  if (!targets.length) label("Заказ можно взять у терминала станции.", 730, 282, 17, milk);
+  if (!targets.length) label(worldState.stops.some(s => s.returns?.length) ? "ОБР. — заберите обратный груз." : "Заказ можно взять у терминала станции.", 730, 282, 17, milk);
   targets.forEach((s, j) => {
     const x = 745 + (j % 2) * 249,
       y = 276 + Math.floor(j / 2) * 34;
@@ -161,22 +149,10 @@ function mapScreen() {
       let x = 745 + (j % 2) * 249,
         y = 407 + floor(j / 2) * 37;
       sealOf(o, x, y);
-      label(o.name, x + 26, y, 17, milk);
+      label(o.name, x + 26, y, 16, milk);
     });
-  label(
-    "К  Альпкомплект   " + (worldState.hasGear ? "ВЗЯТ" : "НА ЗАСТАВЕ"),
-    728,
-    478,
-    16,
-    worldState.hasGear ? ice : milk,
-  );
-  label("С  Скала    Л  Лифт    ///  Ветер", 728, 506, 16, milk);
-  for (let j = 0; j < 4; j++) {
-    let x = 730 + (j % 2) * 249,
-      y = 533 + floor(j / 2) * 33;
-    rect(x, y, 19, 19, tiles[j]);
-    label(zones[j], x + 30, y + 11, 16, zoneCol[j]);
-  }
+  label("С  Скала    Л  Лифт", 728, 510, 16, milk);
+  label(keyName("WASD / ЛКМ", "LS / A") + "   МАЯКИ  " + playState.run.pins.length + "/3   ПОВТОР — СНЯТЬ",728,575,16,ice);
   const lost = worldState.layers.flatMap((layer, z) =>
     layer.objects.filter((q) => q.kind === "cache").map((q) => ["−1", "0", "+1"][z] + " " + q.name),
   );

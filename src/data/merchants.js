@@ -29,11 +29,12 @@ const wardens = [
     after: ["Когда отдашь последнюю ношу,", "взвесь пустой рюкзак."],
   },
 ];
-// Each entry maps the three visible rows to equipment IDs.
+export const medkit = { equip: "medkit", name: "АПТЕЧКА", price: 82, healing: 36 };
+// Each merchant also carries three local equipment offers.
 export const stock = [
-  [2, 6, 0],
-  [1, 5, 3],
-  [0, 6, 4],
+  [2, 6, 0, medkit],
+  [1, 5, 3, medkit],
+  [0, 6, 4, medkit],
 ];
 const costs = [24, 38, 52, 0, 7, 9, 10];
 const ammoNames = ["КАРТЕЧЬ", "МАГАЗИН", "ИГЛЫ"];

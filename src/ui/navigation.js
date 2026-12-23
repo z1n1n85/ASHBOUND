@@ -8,14 +8,14 @@ import { relayKey } from "../game/lift.js";
 import { message, play, respawn, start } from "../game/run.js";
 import { atWarden, shopKey, shopOpen } from "../game/trade.js";
 import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
-import { nearSite, visit } from "../game/travel.js";
+import { togglePin } from "../game/pins.js";
+import { visit } from "../game/travel.js";
 import { swapGun, takeLoot } from "../game/weapons.js";
 import { bagState } from "../state/bag.js";
 import { deviceState } from "../state/device.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
 
-import { worldState } from "../state/world.js";
 
 function fullscreen() {
   try {
@@ -36,6 +36,7 @@ function release() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 function menu(m) {
+  menuState.clicks = [];
   menuState.sliderDrag = null;
   menuState.mode = m;
   menuState.selection = 0;
@@ -56,7 +57,7 @@ function opts() {
   if (menuState.mode === "cancelLoad")
     return [
       ["К ПОГРУЗКЕ", () => menu("bag")],
-      ["ОТКАЗАТЬСЯ ОТ ЗАКАЗА", declineOrder],
+      ["ОТКАЗАТЬСЯ", declineOrder],
     ];
   if (menuState.mode === "menu")
     return [
@@ -141,7 +142,6 @@ function act(k) {
     if (k === "extra") {
       if (deviceState.usingPad && openMap()) return;
       if (atWarden() && deviceState.usingPad) shopOpen();
-      else if (nearSite() === worldState.gear) visit();
       else takeLoot();
     }
     return;
@@ -180,7 +180,8 @@ function act(k) {
   }
   if (menuState.mode === "settings") return settingsKey(k, dx, dy);
   if (menuState.mode === "map") {
-    if (["yes", "map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
+    if(k==="yes")return togglePin();
+    if (["map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
       closeMap();
     if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
     return;

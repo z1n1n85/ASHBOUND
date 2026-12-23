@@ -1,4 +1,4 @@
-// Indexed output palette shared by every scene and all menus.
+// Each output frame uses one 16-colour palette.
 const palette = [
   "#0a0b10",
   "#1e1f29",
@@ -18,8 +18,12 @@ const palette = [
   "#93b28a",
 ];
 const lookup = new Uint32Array(32768);
+let fallenLookup;
 function preparePalette() {
-  const set = palette.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  fillLookup(lookup, palette);
+}
+function fillLookup(table, colors) {
+  const set = colors.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
   for (let i = 0; i < 32768; i++) {
     let r = 4 + (i & 31) * 8,
       g = 4 + ((i >> 5) & 31) * 8,
@@ -32,7 +36,7 @@ function preparePalette() {
         db = b - a[2],
         d = dr * dr * 0.88 + dg * dg * 1.34 + db * db * 0.78;
       if (d < dist) {
-        lookup[i] = (255 << 24) | (a[2] << 16) | (a[1] << 8) | a[0];
+        table[i] = (255 << 24) | (a[2] << 16) | (a[1] << 8) | a[0];
         dist = d;
       }
     }
@@ -40,16 +44,25 @@ function preparePalette() {
 }
 const rgb = palette.map((c) => parseInt(c.slice(1), 16));
 const packedPalette = rgb.map((n) => (0xff000000 | ((n & 255) << 16) | (n & 65280) | (n >>> 16)) >>> 0);
-function quantize(u) {
+function quantize(u, table = lookup) {
   for (let i = 0; i < u.length; i++) {
     let n = u[i];
-    u[i] = lookup[((n >> 3) & 31) | ((n >> 6) & 992) | ((n >> 9) & 31744)];
+    u[i] = table[((n >> 3) & 31) | ((n >> 6) & 992) | ((n >> 9) & 31744)];
   }
   return u;
 }
-function indexed(ctx, w, h) {
+function indexed(ctx, w, h, dead = false) {
+  if (dead && !fallenLookup) {
+    const colors = palette.slice();
+    colors[3] = "#171d2a";
+    colors[5] = "#313749";
+    colors[14] = "#071712";
+    colors[15] = "#0a241e";
+    fallenLookup = new Uint32Array(lookup.length);
+    fillLookup(fallenLookup, colors);
+  }
   let img = ctx.getImageData(0, 0, w, h);
-  quantize(new Uint32Array(img.data.buffer));
+  quantize(new Uint32Array(img.data.buffer), dead ? fallenLookup : lookup);
   ctx.putImageData(img, 0, 0);
 }
 

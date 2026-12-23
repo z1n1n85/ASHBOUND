@@ -1,3 +1,5 @@
+import { balanceBand } from "../engine/aim.js";
+import { hearts } from "../art/sovereigns.js";
 import { sockets } from "../game/pack.js";
 import { cargoArt } from "../art/load.js";
 import { goods } from "../data/freight.js";
@@ -6,7 +8,7 @@ import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "
 import { label } from "../engine/font.js";
 import { clamp, floor, max, min, round } from "../engine/math.js";
 import { GS, GX, GY, RX, pending, targetName, valid } from "../game/inventory.js";
-import { fee, payment, credits } from "../game/payment.js";
+import { deliveries, fee, payment, credits } from "../game/payment.js";
 import { condition } from "../game/run.js";
 import { endBag, packBonuses, pickFromGrid, rotate, selectItem } from "../game/transfer.js";
 import { bagState } from "../state/bag.js";
@@ -17,12 +19,13 @@ import { playState } from "../state/play.js";
 import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
 import { inscription, ironBoard, relief, seal, trim } from "./frames.js";
-import { act } from "./navigation.js";
+import { sealOf } from "./map.js";
+import { act, opts } from "./navigation.js";
 import { equipBox, iconFor } from "./trade.js";
-import { hot, keyName, simpleBtn } from "./widgets.js";
+import { actionButton, hot, keyName, simpleBtn } from "./widgets.js";
 
 function objectIcon(q, x, y, w, h) {
-  let img = q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
+  let img = q.heart != null ? hearts[q.heart] : q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
   if (!img) return;
   let rt = img.width / img.height,
     k = min(w / img.width, h / img.height, 1.68);
@@ -85,56 +88,97 @@ function gridBox(i, j, held = false) {
   marks(i, x, y);
   if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
 }
-function packGuide() {
-  inscription("СВЯЗИ В РЮКЗАКЕ", RX + 24, 211, 23, white);
-  const f = bagState.perks;
-  let notes = [
-    ["+  ЩИТ", "Груз и любая вещь с таким же знаком", "Урон посылке при падении −50%", f.safe.size],
-    ["=  КОНТУР", "Оружие и его патроны или груз", "Шанс сберечь выстрел 20%", f.guns.size],
-    ["+  ОПОРА", "Свяжите груз с предметом от 10 кг", "Потеря баланса при беге и ветре −25%", f.base],
+function packGuide(f) {
+  const notes = [
+    ["+ ЩИТ", "Груз и вещь с одним знаком", "Урон грузу при падении −50%", f.safe.size],
+    ["= КОНТУР", "Оружие и патроны или груз", "Шанс сберечь выстрел 20%", f.guns.size],
+    ["+ ОПОРА", "Груз и предмет от 10 кг", "Потеря баланса −25%", f.base],
   ];
-  for (let [j, [title, rule, bonus, on]] of notes.entries()) {
-    let y = 255 + j * 98;
-    rect(RX + 23, y - 13, 5, 72, on ? (j === 1 ? ice : gold) : "#493e39");
-    label(title, RX + 45, y, 18, on ? (j === 1 ? ice : gold) : milk);
-    label(on ? "ВКЛ" : "ВЫКЛ", RX + 494, y, 16, on ? milk : grey, "right");
-    label(rule, RX + 45, y + 25, 17, milk);
-    label(bonus, RX + 45, y + 49, 16, grey);
+  notes.forEach(([title, rule, bonus, on], j) => {
+    const x = 373 + j * 290, color = on ? (j === 1 ? ice : gold) : grey;
+    rect(x - 12, 36, 3, 54, on ? color : "#493e39");
+    label(title, x, 44, 16, on ? color : milk);
+    label(on ? "ВКЛ" : "ВЫКЛ", x + 256, 44, 14, color, "right");
+    label(rule, x, 64, 15, milk, "left", "", g, 259);
+    label(bonus, x, 82, 15, color, "left", "", g, 259);
+  });
+}
+function activeOrders() {
+  const stops = worldState.stops;
+  const groups = deliveries(bagState.items, stops, playState.run.coins);
+  const pickup = stops.find(s => s.returns?.length);
+  inscription("АКТИВНЫЕ ЗАКАЗЫ", RX + 2, 128, 20, white);
+  if (!groups.length && !pickup) {
+    label("Нет активных заказов", RX + 264, GY + 212, 19, grey, "center");
+    return;
+  }
+  // One header per station and one line per parcel. Reserve space for a return pickup.
+  const lines = groups.reduce((n, group) => n + group.cargo.length + 1, pickup ? 2 : 0);
+  const step = min(40, floor(416 / lines));
+  const size = min(18, step - 4);
+  let y = GY + 4 + floor(step / 2);
+  for (const { station, cargo, amount } of groups) {
+    rect(RX + 5, y - floor(step / 2), 518, step - 2, "#211f26");
+    if (step >= 26) sealOf(station, RX + 25, y, step >= 36 ? 2 : 1);
+    label(station.name.toUpperCase(), RX + 50, y, size, white);
+    label(["−1", "0", "+1"][station.level], RX + 315, y, size, ice, "right");
+    label(credits(amount), RX + 506, y, size, amount < 0 ? red : gold, "right");
+    y += step;
+    for (const q of cargo) {
+      const penalty = q.hp < 50;
+      objectIcon(q, RX + 8, y - step / 2 + 2, 34, step - 4);
+      label(q.name, RX + 50, y, size, milk, "left", "", g, 243);
+      label(q.hp + "%", RX + 365, y, size, penalty ? red : q.hp < 100 ? amber : grey, "right");
+      if (cargo.length > 1)
+        label(credits(fee(q)), RX + 506, y, size, penalty ? red : grey, "right");
+      else if (penalty) label("ШТРАФ", RX + 506, y, size, red, "right");
+      y += step;
+    }
+  }
+  if (pickup) {
+    const q = pickup.returns[0];
+    label("ЗАБРАТЬ   /   " + pickup.name.toUpperCase(), RX + 16, y, size, amber);
+    label(q.name + "   /   " + targetName(q), RX + 16, y + step, size, milk, "left", "", g, 370);
+    label(credits(fee(q)), RX + 506, y + step, size, gold, "right");
   }
 }
+
+function declineDialog() {
+  menuState.clicks = [];
+  rect(0, 0, 1280, 720, "#05070b85");
+  relief(361, 246, 558, 228, "vault");
+  rect(390, 275, 500, 170, ink);
+  inscription("ОТКАЗАТЬСЯ ОТ ЗАКАЗА?", 640, 302, 26, white, "center");
+  label("Вернётся прежняя укладка.", 640, 341, 18, milk, "center");
+  label("Остальные заказы сохранятся.", 640, 365, 18, milk, "center");
+  opts().forEach(([name, choose], i) =>
+    actionButton(403 + 244 * i, 389, 230, 46, name, choose, menuState.selection === i, i),
+  );
+}
+
 function bag() {
   ironBoard();
   let todo = pending(),
-    i = bagState.hand || bagState.items[bagState.focus],
     next = worldState.stops[bagState.receiver];
   seal(84, 65, 21, amber);
-  inscription(
-    bagState.dropping ? "ПЕРЕДАЧА ГРУЗА" : bagState.loadout ? "ПОГРУЗКА" : "СНАРЯЖЕНИЕ",
-    126,
-    64,
-    33,
-    white,
-  );
-
+  inscription("РЮКЗАК", 126, 64, 33, white);
   rect(45, 98, 1190, 2, "#80664d");
-  relief(513, 82, 254, 34, "wing");
-  inscription("РЮКЗАК", GX + 6, 128, 22, white);
   label(bagState.bagMass + " / 48 КГ", GX + 524, 128, 18, amber, "right");
-  inscription(
+  if (bagState.dropping || bagState.loadout) inscription(
     bagState.dropping
       ? "ПРИЁМ  /  " + next.name.toUpperCase()
-      : bagState.loadout
-        ? "СКЛАД  /  " + playState.run.contact.station.name.toUpperCase()
-        : "СТОЛ ДЛЯ УКЛАДКИ",
+      : "СКЛАД  /  " + playState.run.contact.station.name.toUpperCase(),
     RX + 2,
     128,
     20,
     white,
   );
-  label("ОСТАЛОСЬ " + todo.length, 1223, 128, 16, todo.length ? amber : ice, "right");
+  if (todo.length) label("ОСТАЛОСЬ " + todo.length, 1223, 128, 16, amber, "right");
+  const showOrders = !todo.length && !bagState.dropping && !bagState.loadout && !tradeState.purchase;
   for (let X of [GX, RX]) {
-    relief(X - 26, GY - 26, 580, 428, "vault");
-    rect(X - 2, GY - 2, 532, 380, "#09090b");
+    const extension = X === RX && showOrders ? 48 : 0;
+    relief(X - 26, GY - 26, 580, 428 + extension, "vault");
+    rect(X - 2, GY - 2, 532, 380 + extension, "#09090b");
     if (X === RX && !bagState.dropping) continue;
     for (let x = 0; x < 7; x++)
       for (let y = 0; y < 5; y++) {
@@ -145,6 +189,7 @@ function bag() {
         rect(u - 2, v - 2, 4, 4, "#604f44");
       }
   }
+  if (showOrders) activeOrders();
   let toRight = bagState.hand ? bagState.hand.right : bagState.dropping;
   g.save();
   g.translate(639, 362);
@@ -154,9 +199,6 @@ function bag() {
   g.restore();
   rect(625, 413, 29, 25, ink);
   label(keyName("F", "X"), 639, 426, 16, milk, "center");
-  if (!bagState.dropping && !todo.length && !bagState.hand) {
-    packGuide();
-  }
   let k = 0,
     rowH = min(74, floor(370 / max(1, todo.length)));
   bagState.items.forEach((q, j) => {
@@ -178,46 +220,20 @@ function bag() {
   if (bagState.hand && (!bagState.hand.right || bagState.dropping))
     gridBox(bagState.hand, bagState.focus, true);
   if (bagState.hand && bagState.hand.right && !bagState.dropping) trim(RX - 6, GY - 6, 540, 388, ice);
-  label("БАЛАНС", GX, 585, 16, grey);
-  rect(130, 581, 155, 8, "#52513e");
-  rect(180, 581, 55, 8, ice);
-  rect(204 + bagState.bias * 75, 574, 7, 22, white);
-  label(
-    "СКОРОСТЬ " + round((100 * (4.22 - bagState.bagMass * 0.027)) / 4.22) + "%",
-    GX + 528,
-    585,
-    16,
-    grey,
-    "right",
-  );
-  if (i)
-    label(
-      i.name +
-        "   " +
-        (i.fragile ? "ХРУПКОЕ   " : "") +
-        "ЦЕЛОСТЬ " +
-        i.hp +
-        "%   /   " +
-        targetName(i) +
-        (i.equip ? "" : "   " + credits(fee(i))),
-      RX,
-      585,
-      16,
-      amber,
-      "left",
-      "",
-      g,
-      532,
-    );
+  const center = GX + 264, halfWidth = 236;
+  label("БАЛАНС", center, 592, 17, grey, "center");
+  rect(center - halfWidth, 622, halfWidth * 2, 10, "#584941");
+  rect(center - halfWidth * balanceBand, 622, 2 * halfWidth * balanceBand, 10, ice);
+  rect(center + bagState.bias * halfWidth - 10, 614, 20, 26, white);
   let msg = deviceState.usingPad
     ? "Крестовина — выбор и движение. X — сменить сторону."
     : "Перетащите ящики в рюкзак. Тяжёлые лучше класть вниз.";
   if (bagState.dropping && !bagState.hand)
-    msg = "Перенесите вправо посылки для пункта «" + next.name + "». Остальные оставьте в рюкзаке.";
+    msg = "Перенесите вправо грузы для пункта «" + next.name + "».";
   if (!todo.length && !bagState.hand)
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
-      : "Карта — у синего экрана в углу убежища. Заказы — у центрального терминала.";
+      : "";
   let prevPack = bagState.perks;
   if (bagState.hand) {
     const preview = bagState.items.slice();
@@ -231,22 +247,20 @@ function bag() {
       c = glyph === "+" ? ice : gold;
     box(X - (dx ? 16 : 9), Y - (dx ? 9 : 16), dx ? 32 : 18, dx ? 18 : 32, c, 2);
   }
-  label("ОПОРА", 49, 611, 15, prevPack.base ? gold : grey);
-  label("ЗАЩИТА ×" + prevPack.safe.size, 150, 611, 15, prevPack.safe.size ? ice : grey);
-  label("КОНТУР", 302, 611, 15, prevPack.guns.size ? gold : grey);
+  packGuide(prevPack);
   if (bagState.dropping) {
     let a = bagState.items.filter((q) => q.to === bagState.receiver),
       f = condition(a);
     label(
       credits(payment(a, playState.run.coins)) + "   /   БОЕЗАПАС " + round(f * 100) + "%",
-      RX,
-      611,
-      15,
+      RX + 264,
+      590,
+      16,
       amber,
+      "center",
     );
   } else if (bagState.hand) {
     msg = "Совместите знаки на гранях. Поворот — " + keyName("R", "Y") + ".";
-    label("+ ЩИТ И ОПОРА   /   = ЭКОНОМИЯ", RX, 611, 14, grey);
   }
   if (tradeState.purchase)
     msg = bagState.hand
@@ -262,18 +276,18 @@ function bag() {
             : "Дар рыцаря") +
         "     /     " +
         keyName("ESC", "B") +
-        " — отменить и вернуть вещи на свои места.";
+        " — отменить.";
   else if (bagState.hand?.equip && !bagState.dropping)
-    msg = "Совместите = оружия и его патронов или груза. Пустой подсумок не даёт бонусов.";
+    msg = "Совместите знаки = на оружии и боеприпасах или грузе.";
   if (bagState.loadout && bagState.items.reduce((cells, q) => cells + q.w * q.h, 0) > 35)
     msg =
       "Не хватает ячеек. " +
       keyName("Esc", "B") +
       " — " +
-      (bagState.hand ? "отпустить предмет, затем нажать ещё раз и " : "") +
-      "отказаться от нового заказа.";
-  if (menuState.alertTime > 0) holo(menuState.alert, 640, 633, 1180, 28, 16, red);
-  else label(msg, 48, 634, 16, milk);
+      (bagState.hand ? "отпустить, ещё раз — отказаться." : "отказаться от заказа.");
+  const hintY = showOrders ? 636 : 622;
+  if (menuState.alertTime > 0) holo(menuState.alert, RX + 264, hintY, 528, 26, 15, red);
+  else if (msg) label(msg, RX + 264, hintY, 16, milk, "center", "", g, 524);
   simpleBtn(
     47,
     650,
@@ -311,6 +325,7 @@ function bag() {
     () => act("go"),
     !todo.length && !bagState.hand,
   );
+  if (menuState.mode === "cancelLoad") declineDialog();
 }
 
 export { bag };

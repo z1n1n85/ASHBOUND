@@ -51,3 +51,7 @@ export function evaluatePack(pack, ammo = []) {
   }
   return { relics, safe, guns, seams, base };
 }
+
+export function freeSprint(perks, omen) {
+  return perks.relics.has(1) || omen === "grace";
+}
