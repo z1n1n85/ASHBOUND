@@ -4,6 +4,7 @@ const imageFiles = {
   courtStatue: "assets/monuments/statue.png",
   courtWreck: "assets/monuments/wreck.png",
   courtFountain: "assets/monuments/fountain.png",
+  fists: "assets/items/fists.png",
   sovereigns: "assets/characters/sovereigns.png",
   bastion: "assets/items/bastion.png",
   bellringer: "assets/characters/bellringer.png",
@@ -28,6 +29,7 @@ function imageResource(key) {
 }
 export const wreck = imageResource("wreck");
 export const monumentImages = ["courtStatue", "courtFountain", "courtWreck"].map(imageResource);
+export const fistSheet = imageResource("fists");
 export const fallen = imageResource("fallen");
 const cover = imageResource("cover");
 const atlases = [

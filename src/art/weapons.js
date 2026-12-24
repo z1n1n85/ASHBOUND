@@ -1,5 +1,7 @@
 import { art, dust, steel } from "./drawing.js";
 import { sprite } from "./sprites.js";
+import { fistSheet } from "./assets.js";
+import { canvas } from "../engine/canvas.js";
 import { amber, gold, ice, ink, red, white } from "../engine/draw.js";
 const guns = [],
   arms = [];
@@ -102,9 +104,17 @@ function profile(i) {
 }
 export function prepareWeapons() {
   for (let i = 0; i < 3; i++) guns.push(sprite(7, i % 2, i >> 1, 2, 2, 128, 200));
-  guns.push(sickle());
+  for (let frame = 0; frame < 6; frame++) {
+    const image = canvas(224, 128), ctx = image.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const pose = frame < 3 ? 0 : 1, col = frame % 3;
+    ctx.drawImage(fistSheet, (col * 2 + pose) * 112, pose * 112, 112, 112, 0, 16, 112, 112);
+    ctx.drawImage(fistSheet, (col * 2 + 1 - pose) * 112, pose * 112, 112, 112, 112, 16, 112, 112);
+    guns.push(image);
+  }
   for (let i = 0; i < 3; i++) cartridges.push(sprite(8, i, 3, 4, 4, 58));
-  for (let i = 0; i < 4; i++) arms.push(profile(i));
+  for (let i = 0; i < 3; i++) arms.push(profile(i));
+  arms.push(guns[3]);
 }
 export { arms };
 const cartridges = [];

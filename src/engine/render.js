@@ -633,13 +633,13 @@ function renderWorld() {
     }
   }
   if (playState.player.gun === 3) {
-    x -= round(112 * sin(sceneState.kick * PI));
-    y -= round(21 * sin(sceneState.kick * PI));
+    x -= round(22 * sin(sceneState.kick * PI));
+    y -= round(18 * sin(sceneState.kick * PI));
   }
   if (playState.player.gun === 2 && sceneState.flash > 0) path([x, y + 8, W / 2 + offset, H / 2], gunCol[2], v, 3);
   if (playState.player.gun < 4)
     v.drawImage(
-      guns[playState.player.gun],
+      guns[playState.player.gun === 3 ? 3 + Math.min(5, Math.floor(sceneState.kick * 6)) : playState.player.gun],
       round(x - (guns[playState.player.gun].width / 2) * zoom),
       y,
       round(guns[playState.player.gun].width * zoom),

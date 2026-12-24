@@ -13,9 +13,10 @@ import { tradeState } from "../state/trade.js";
 import { worldState } from "../state/world.js";
 import { menu } from "../ui/navigation.js";
 
-const weaponItem = (k) => bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
+const weaponItem = (k) => k === 3 ? { equip: "fists", slot: 3, hp: 100 } : bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
 const ammoItem = (k) => bagState.items.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
 function equipment(row) {
+  if (row === 3) return { equip: "fists", slot: 3, name: weapons[3], hp: 100, kg: 0, w: 0, h: 0 };
   let ammo = row >= weapons.length,
     k = ammo ? row - weapons.length : row;
   return {
@@ -33,7 +34,7 @@ function equipment(row) {
 }
 function normalizeGun() {
   if (weaponItem(playState.player.gun)) return;
-  playState.player.gun = [0, 1, 2, 3].find((k) => weaponItem(k)) ?? weapons.length;
+  playState.player.gun = [0, 1, 2].find((k) => weaponItem(k)) ?? 3;
 }
 function breakGear() {
   let gone = bagState.items.filter((q) => q.equip && q.hp <= 0);

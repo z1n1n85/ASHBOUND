@@ -42,7 +42,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   bagState.beforeOrder = bagState.receiver = null;
   bagState.items = [
     { ...equipment(0), x: 2, y: 4, right: false },
-    { ...equipment(3), x: 0, y: 4, right: false },
     { ...equipment(4), x: 6, y: 4, right: false },
   ];
   tradeState.purchase = null;

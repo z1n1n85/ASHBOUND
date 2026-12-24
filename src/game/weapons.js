@@ -145,11 +145,6 @@ function fireWeapon() {
     playState.player.cd = 0.25;
     return;
   }
-  if (playState.player.gun === weapons.length) {
-    message("НЕТ ОРУЖИЯ   /   ЗАБЕРИТЕ СЕРП НА ЗАСТАВЕ");
-    playState.player.cd = 0.35;
-    return;
-  }
   let a = playState.player.gun,
     melee = a === 3;
   if (!melee && !playState.player.ammo[a]) {
@@ -198,9 +193,9 @@ function fireWeapon() {
       candidates.push({ e, d, diff });
   }
   candidates.sort((a, b) => a.diff + a.d * 0.013 - b.diff - b.d * 0.013);
-  const hits = candidates.slice(0, [2, 1, 7, 6][a]);
+  const hits = candidates.slice(0, [2, 1, 7, 1][a]);
   for (let { e, d, diff } of hits) {
-    let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 76][a];
+    let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 38][a];
     e.hp -= weaponDamage(damage, a, e) * (bagState.perks.relics.has(2) ? 1.25 : 1);
     e.hurt = 0.16;
     e.active = 9;

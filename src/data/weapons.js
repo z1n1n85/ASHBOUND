@@ -4,7 +4,7 @@ const ammoPack = [10, 40, 8],
   ammoCaps = [40, 150, 30],
   lootNames = ["БОЕПРИПАСЫ", "АПТЕЧКА", "БРОНЯ"];
 
-const weapons = ["ДРОБОВИК", "КАРАБИН", "ИГЛОМЁТ", "СЕРП"],
+const weapons = ["ДРОБОВИК", "КАРАБИН", "ПРОБОЙНИК", "КУЛАКИ"],
   gunCol = [gold, ice, amber, milk];
 
 export { ammoCaps, ammoPack, gunCol, lootNames, weapons };
