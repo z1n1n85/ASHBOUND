@@ -8,7 +8,7 @@ import { N, cell, center } from "../engine/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../engine/math.js";
 import { pick, rand } from "../engine/random.js";
 import { clear } from "../engine/visibility.js";
-import { RISE } from "./architecture.js";
+import { RISE } from "../content/world/constants.js";
 import { evaluatePack } from "./pack.js";
 import { field } from "./routes.js";
 import { breakGear } from "./trade.js";

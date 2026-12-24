@@ -1,9 +1,9 @@
 import { hiss, sound } from "./audio.js";
 import { N } from "./grid.js";
 import { abs, clamp, dist, floor } from "./math.js";
-import { free } from "./visibility.js";
+import { free } from "./space.js";
 import { postRadius } from "../game/junctions.js";
-import { RISE } from "../game/architecture.js";
+import { RISE } from "../content/world/constants.js";
 import { playState } from "../state/play.js";
 import { worldState } from "../state/world.js";
 
@@ -33,7 +33,7 @@ export function hitsPost(x, y, height, radius = 0) {
   return abs(x - post.x) < extent && abs(y - post.y) < extent;
 }
 function spaceFree(x, y, r) {
-  if (!free(x, y, r) || hitsPost(x, y, null, r)) return false;
+  if (!free(worldState.walls, N, x, y, r) || hitsPost(x, y, null, r)) return false;
   for (let u of [-r, r])
     for (let v of [-r, r]) {
       let door = worldState.arch.shutter[floor(x + u) + N * floor(y + v)];

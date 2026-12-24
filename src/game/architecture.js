@@ -16,7 +16,7 @@ import { shuffle } from "./routes.js";
 import { ammoType, supply } from "./weapons.js";
 import { worldState } from "../state/world.js";
 
-const RISE = 1.22;
+import { RISE } from "../content/world/constants.js";
 
 function buildArchitecture(z, nodes, sites, roads) {
   const len = N * N,

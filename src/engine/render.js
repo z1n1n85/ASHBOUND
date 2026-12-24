@@ -18,7 +18,7 @@ import { N, cell } from "./grid.js";
 import { PI, TAU, abs, clamp, cos, dist, floor, max, min, round, sin } from "./math.js";
 import { depthMap, tint } from "./raster.js";
 import { cast, clear } from "./visibility.js";
-import { RISE } from "../game/architecture.js";
+import { RISE } from "../content/world/constants.js";
 import { bagState } from "../state/bag.js";
 import { menuState } from "../state/menu.js";
 import { playState } from "../state/play.js";
