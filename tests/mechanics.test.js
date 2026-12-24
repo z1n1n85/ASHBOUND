@@ -34,8 +34,8 @@ test("Ray distance and flood-fill predecessor", () => {
   assert.equal(geometry.trace(walls, 4, 1.5, 1.5, 1, 0).d, 1.5);
   assert.equal(geometry.flood(walls, 4, [1, -1, 4, -4], null, 5)[6], 5);
 });
-test("The final palette contains 16 fixed colours", () => {
-  assert.equal(new Set(palette).size, 16);
+test("The final palette contains 24 fixed colours", () => {
+  assert.equal(new Set(palette).size, 24);
   preparePalette();
   assert.deepEqual([...quantize(Uint32Array.from(packedPalette))], packedPalette);
   const swatches = Uint32Array.from(

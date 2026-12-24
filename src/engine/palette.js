@@ -1,4 +1,4 @@
-// Each output frame uses one 16-colour palette.
+// Each output frame uses one 24-colour palette.
 const palette = [
   "#0a0b10",
   "#1e1f29",
@@ -16,6 +16,14 @@ const palette = [
   "#78c2d1",
   "#405548",
   "#93b28a",
+  "#12151d",
+  "#292833",
+  "#493e39",
+  "#6b5750",
+  "#ad8a68",
+  "#d4cabb",
+  "#a85d43",
+  "#557080",
 ];
 const lookup = new Uint32Array(32768);
 let fallenLookup;
