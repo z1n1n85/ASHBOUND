@@ -1,5 +1,5 @@
 import { vigil, patina } from "./vigil.js";
-import { wreck } from "./assets.js";
+import { monumentImages } from "./assets.js";
 import { pool } from "./pool.js";
 import { art, steel } from "./drawing.js";
 const cyan = "#76c1cd",
@@ -14,9 +14,12 @@ const lamp = art(12, 48, (b, p, k) => {
 });
 export const beacon = lamp;
 const statues = [];
-const remains = [wreck];
+const remains = [monumentImages[2]];
 let fountain;
 export function prepareMonuments(extract) {
+  for (let level = 0; level < 3; level++) statues[level] = [monumentImages[0]];
+  fountain = [monumentImages[1]];
+  return;
   const demon = extract(3, 7, 2, 320),
     hood = extract(3, 1, 2, 320),
     tank = extract(0, 3, 2, 320);
