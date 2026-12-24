@@ -52,7 +52,7 @@ function move(o, x, y, r = 0.21) {
   function tryAt(a, b) {
     if (!spaceFree(a, b, r)) return;
     let n = floor(a) + floor(b) * N;
-    if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n] || (worldState.arch.arena && worldState.arch.arena[n] !== worldState.arch.arena[floor(o.x)+N*floor(o.y)]))) return;
+    if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n])) return;
     let h = elevation(a, b, o.z || 0);
     if (!worldState.arch.terrain && abs(h - (o.z || 0)) > 0.21) return;
     o.x = a;

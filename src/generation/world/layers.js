@@ -2,15 +2,16 @@ import { addEnemy } from "../../features/enemies/bestiary.js";
 import { appoint } from "../../features/enemies/sovereigns.js";
 import { supply, ammoType } from "../../features/combat/weapons.js";
 import { windBands } from "../../features/world/wind.js";
+import { courtArt } from "../artwork/monuments.js";
 import { cartograph } from "../artwork/cartograph.js";
 import { knightIcons } from "../artwork/knights.js";
 import { housing } from "../artwork/terminals.js";
 import { heavens, themes } from "../artwork/world.js";
 import { clients } from "../../content/items/freight.js";
 import { N, blocks } from "../../features/world/grid.js";
-import { dist, floor, min } from "../../shared/math.js";
-import { rand, reseed, ri } from "../../shared/random.js";
-import { buildWasteland } from "./wasteland.js";
+import { floor } from "../../shared/math.js";
+import { reseed } from "../../shared/random.js";
+import { labyrinthSites, buildWasteland } from "./wasteland.js";
 import { makeMap } from "./map.js";
 import { shuffle } from "../../features/navigation/routes.js";
 import { playState } from "../../features/player/play.js";
@@ -23,23 +24,8 @@ import { requestHearts } from "../../features/contracts/hearts.js";
 function makeLayers() {
   worldState.layers = [];
   reseed(playState.run.seed);
-  let nodes = Array.from({ length: blocks ** 2 }, (_, i) => ({
-    x: 4.5 + 8 * (i % blocks),
-    y: 4.5 + 8 * floor(i / blocks),
-  }));
-  // Spread five addresses across the same wasteland.
-  let corners = shuffle(
-    [0, blocks - 1, blocks * (blocks - 1), blocks ** 2 - 1].map(
-      (i) => nodes[i + (i % blocks ? -1 : 1) * ri(2) + (i >= blocks ? -blocks : blocks) * ri(2)],
-    ),
-  );
-  let addresses = corners.slice();
-  function farFrom(blocked, score) {
-    let pool = nodes.filter((o) => blocked.every((s) => dist(o, s) > 6));
-    return pool.map((n) => ({ n, value: score(n) + rand() * 3 })).sort((a, b) => b.value - a.value)[0].n;
-  }
-  let middle = farFrom(corners, (n) => min(...corners.map((q) => dist(q, n))));
-  addresses.splice(2, 0, middle);
+  const nodes = Array.from({length:blocks**2},(_,i)=>({x:4.5+8*(i%blocks),y:4.5+8*floor(i/blocks)}));
+  const addresses = labyrinthSites();
   let names = shuffle([...clients]),
     ids = shuffle([1, 2, 3, 4, 5]);
   worldState.stops = addresses.map((o, i) => ({
@@ -59,6 +45,7 @@ function makeLayers() {
     const sites = worldState.stops;
     worldState.objects.push(...sites);
     worldState.arch = buildWasteland(nodes, sites, {addEnemy, appoint, supply, ammoType});
+    for(const o of worldState.arch.pointsOfInterest??[]){const frames=courtArt(1)[o.id];worldState.objects.push({...o,kind:"monument",frames,art:frames[0],size:2});}
     worldState.arch.windBands = windBands(worldState.wind, worldState.walls, N);
     for (let room of worldState.arch.rooms)
       if (room.type === 1) {

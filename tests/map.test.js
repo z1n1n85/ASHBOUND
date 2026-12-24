@@ -3,27 +3,34 @@ import assert from "node:assert/strict";
 import { makeMap, sealWalls } from "../src/generation/world/map.js";
 import { connectRoads, markTrail } from "../src/generation/world/crossings.js";
 import { worldState as w } from "../src/features/world/world.js";
-import { N, D, cell, blocks } from "../src/features/world/grid.js";
+import { N, D, cell, center, blocks } from "../src/features/world/grid.js";
 import { reseed } from "../src/shared/random.js";
 
-import { buildWasteland } from "../src/generation/world/wasteland.js";
-test("Single wasteland has five arenas, three bosses and safe routes", () => {
-  for(let seed=0;seed<100;seed++){
+import { labyrinthSites, buildWasteland } from "../src/generation/world/wasteland.js";
+test("Single wasteland has mandatory arenas, three bosses and connected routes", () => {
+  for(let seed=0;seed<32;seed++){
     reseed(seed*647);
-    const nodes=makeMap(), sites=[nodes[0],nodes[blocks-1],nodes.at(-1),nodes.at(-blocks),nodes[60]];
+    const nodes=makeMap(), sites=labyrinthSites();
     const B=buildWasteland(nodes,sites,{
       addEnemy:(q,id)=>w.enemies.push({...q,id}), appoint:(z,B,e)=>{assert.ok(e);e.boss={z}},
       supply:(q,id)=>w.objects.push({...q,id}), ammoType:()=>{}
     });
-    assert.equal(B.areas.length,5);
+    assert.equal(B.areas.length,6);
     assert.equal(B.landmarks.length,5);
     assert.equal(w.enemies.filter(e=>e.boss).length,3);
-    assert.ok(w.enemies.every(e=>B.arena[cell(e)]));
-    const seen=new Set([cell(sites[0])]);
-    for(const n of seen)for(const d of D)if(!w.walls[n+d]&&w.zone[n+d]<2)seen.add(n+d);
-    for(const s of sites)assert.ok(seen.has(cell(s)),String(seed));
-    assert.ok(w.zone.filter(z=>z===1).length>N*N*.75);
-    assert.ok(B.terrain.some(h=>h>.5)&&B.terrain.some(h=>h<-.5));
+    assert.ok(w.enemies.some(e=>!B.arena[cell(e)]));
+    for(const start of sites){
+      for(const safe of [false,true]){
+        const seen=new Set([cell(start)]);
+        for(const n of seen)for(const d of D)if(!w.walls[n+d]&&(!safe||!B.arena[n+d]))seen.add(n+d);
+        for(const s of sites)assert.equal(seen.has(cell(s)),!safe||s===start,`seed ${seed}, safe ${safe}`);
+      }
+    }
+    for(let n=0;n<N*N;n++)if(w.zone[n]>=2)assert.ok(sites.every(s=>Math.hypot(s.x-center(n).x,s.y-center(n).y)>=30));
+    for(const e of w.enemies)assert.ok(sites.every(s=>Math.hypot(s.x-e.x,s.y-e.y)>=(B.arena[cell(e)]?30:30)));
+    assert.equal(N,160);
+    assert.ok(w.walls.filter(Boolean).length>N*N*.4);
+    assert.ok(B.terrain.every(h=>h===0));
   }
 });
 

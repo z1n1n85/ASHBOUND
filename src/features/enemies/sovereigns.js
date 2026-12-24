@@ -114,7 +114,7 @@ export function behaviour(e, d, dt, visible) {
     if (e.active <= 0 && (!visible || d > 10)) {
       if (!e.goal || dist(e, e.goal) < 0.65 || t > e.change) {
         const points = w.arch.courts
-          .filter((o) => w.arch.spawnClear[cell(o)] && dist(e, o) > 4);
+          .filter((o) => w.arch.spawnClear[cell(o)] && (!w.arch.arena || w.arch.arena[cell(o)] === e.arenaId) && dist(e, o) > 4);
         e.goal = points.length ? points[Math.floor(e.phase++) % points.length] : null;
         e.change = t + 18;
       }
