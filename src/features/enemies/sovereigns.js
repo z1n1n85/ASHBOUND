@@ -49,6 +49,8 @@ export function legacy(e) {
       name: relic,
       effect,
       equip: "relic",
+      ports: [{side:"right",color:z === 1 ? "blue" : "red"}],
+      affinity: {requires: {[z === 1 ? "blue" : "red"]:1}, effect:"relic"},
       relic: z,
       w: 1,
       h: 1,

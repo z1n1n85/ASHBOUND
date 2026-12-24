@@ -3,6 +3,8 @@ const bagState = {
   bias: 0,
   sway: 0,
   items: null,
+  equipment: [],
+  dropped: null,
   focus: 0,
   hand: null,
   loadout: false,

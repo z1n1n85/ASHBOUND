@@ -72,20 +72,7 @@ function takeLoot(o = nearbyLoot()) {
     let n = min(ammoCaps[i] - playState.player.ammo[i], ammoPack[i]);
     if (!ammoItem(i)) {
       const q = equipment(weapons.length + i);
-      if (!inCombat()) return beginPlacement(q, 0, n, o);
-      q.right = false;
-      let best = Infinity,
-        spot;
-      for (let y = 4; y >= 0; y--)
-        for (let x = 0; x < 7; x++) {
-          const score = abs(x - 3 + bagState.bias * bagState.bagMass * 3) + (4 - y) * 0.25;
-          if (score < best && valid(q, { ...q, x, y })) {
-            best = score;
-            spot = { x, y };
-          }
-        }
-      if (!spot || bagState.bagMass + q.kg > 48) return message("НЕТ МЕСТА ДЛЯ ПАТРОНОВ", 0.6);
-      bagState.items.push(Object.assign(q, spot));
+      return beginPlacement(q, 0, n, o);
     }
     const wasEmpty = playState.player.ammo[i] === 0;
     playState.player.ammo[i] += n;
@@ -107,7 +94,7 @@ function takeLoot(o = nearbyLoot()) {
   sound(660, 0.1, "sine", 0.12, 1080);
 }
 function swapGun(step = 1, index = (playState.player.gun + step + weapons.length) % weapons.length) {
-  if (step === 0 && !weaponItem(index)) return message("НЕТ В РЮКЗАКЕ   /   " + weapons[index]);
+  if (step === 0 && !weaponItem(index)) return message("НЕТ В СНАРЯЖЕНИИ   /   " + weapons[index]);
   for (let j = 0; j < weapons.length && !weaponItem(index); j++)
     index = (index + step + weapons.length) % weapons.length;
   if (!weaponItem(index) || playState.player.gun === index) return;
@@ -156,7 +143,7 @@ function fireWeapon() {
   playState.run.combatEnd = playState.gameTime + 7;
   playState.player.cd = [0.68, 0.112, 0.82, 0.43][a];
   if (!melee) {
-    if (!bagState.perks.guns.has(a) || rand() >= 0.2) playState.player.ammo[a]--;
+    playState.player.ammo[a]--;
     if (playState.player.ammo[a] === 0) weigh();
   }
   sceneState.kick = 1;

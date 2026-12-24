@@ -13,8 +13,8 @@ import { tradeState } from "./trade.state.js";
 import { worldState } from "../world/world.js";
 import { menu } from "../../ui/navigation.js";
 
-const weaponItem = (k) => k === 3 ? { equip: "fists", slot: 3, hp: 100 } : bagState.items.find((q) => q.equip === "gun" && q.slot === k && !q.right);
-const ammoItem = (k) => bagState.items.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
+const weaponItem = (k) => k === 3 ? { equip: "fists", slot: 3, hp: 100 } : bagState.equipment.find((q) => q.equip === "gun" && q.slot === k && !q.right);
+const ammoItem = (k) => bagState.equipment.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
 function equipment(row) {
   if (row === 3) return { equip: "fists", slot: 3, name: weapons[3], hp: 100, kg: 0, w: 0, h: 0 };
   let ammo = row >= weapons.length,
@@ -35,18 +35,6 @@ function equipment(row) {
 function normalizeGun() {
   if (weaponItem(playState.player.gun)) return;
   playState.player.gun = [0, 1, 2].find((k) => weaponItem(k)) ?? 3;
-}
-function breakGear() {
-  let gone = bagState.items.filter((q) => q.equip && q.hp <= 0);
-  if (!gone.length) return;
-  for (let q of gone) if (q.equip === "ammo") playState.player.ammo[q.slot] = 0;
-  bagState.items = bagState.items.filter((q) => !gone.includes(q));
-  normalizeGun();
-  weigh();
-  bagState.focus = 0;
-
-  sceneState.flash = 0;
-  sound(145, 0.42, "sawtooth", 0.09, 33);
 }
 function atWarden() {
   return withinReach("warden");
@@ -69,7 +57,7 @@ function offer(index) {
     k = q.slot,
     existing = ammo ? ammoItem(k) : weaponItem(k);
   let amount = ammo ? min(ammoCaps[k] - playState.player.ammo[k], ammoPack[k]) : 0;
-  let repair = existing && (!ammo || !amount) && existing.hp < 100;
+  let repair = false;
   let unavailable = existing && !repair && !amount;
   let price = repair
     ? max(1, Math.ceil((100 - existing.hp) * 0.09))
@@ -82,7 +70,7 @@ function offer(index) {
 function transact(row) {
   let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(row);
   if (q === medkit && unavailable) return message("ЗДОРОВЬЕ ПОЛНОЕ");
-  if (unavailable) return message(ammo ? "ПОДСУМОК ПОЛОН" : "УЖЕ В РЮКЗАКЕ");
+  if (unavailable) return message(ammo ? "ПОДСУМОК ПОЛОН" : "УЖЕ В СНАРЯЖЕНИИ");
   if (price > playState.run.coins)
     return message("НЕ ХВАТАЕТ  " + (price - playState.run.coins) + "  КР");
   if (q === medkit) {
@@ -107,6 +95,21 @@ function transact(row) {
   beginPlacement(q, price, amount, null);
 }
 function beginPlacement(q, price, amount, loot) {
+  if (q.equip === "gun" || q.equip === "ammo") {
+    bagState.equipment.push({ ...q, right: false });
+    playState.run.coins -= price;
+    if (q.equip === "ammo") playState.player.ammo[q.slot] += amount;
+    else playState.player.gun = q.slot;
+    if (loot) {
+      const index = worldState.objects.indexOf(loot);
+      if (index >= 0) worldState.objects.splice(index, 1);
+    }
+    weigh();
+    chime();
+    message(q.name + " / СНАРЯЖЕНИЕ");
+    return;
+  }
+  if (bagState.dropped) return message("СНАЧАЛА ВЕРНИТЕ РЮКЗАК");
   tradeState.purchase = { q, price, amount, loot, snapshot: bagState.items.map((i) => ({ ...i })) };
   bagState.items.push(q);
   bagState.focus = bagState.items.length - 1;
@@ -168,7 +171,6 @@ export {
   ammoItem,
   atWarden,
   beginPlacement,
-  breakGear,
   equipment,
   normalizeGun,
   offer,

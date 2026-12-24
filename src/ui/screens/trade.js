@@ -31,7 +31,7 @@ function equipBox(i, x, y, w, h) {
         ? tradeState.purchase.amount
         : playState.player.ammo[i.slot]
       : 0;
-  let narrow = w < 100;
+  let narrow = w < 100 && h > 90;
   g.save();
   g.imageSmoothingEnabled = false;
   if (i.equip === "relic") {
@@ -44,7 +44,7 @@ function equipBox(i, x, y, w, h) {
     g.restore();
   } else {
     let iw = ammo ? 40 : min(w - 12, 112);
-    g.drawImage(img, x + round((w - iw) / 2), y + 7, iw, ammo ? 35 : 39);
+    g.drawImage(img, x + round((w - iw) / 2), y + 7, iw, ammo ? 30 : 35);
     g.restore();
   }
   label(
@@ -55,12 +55,7 @@ function equipBox(i, x, y, w, h) {
     ammo ? gold : milk,
     "center",
   );
-  if (i.hp < 100) {
-    rect(x + 4, y + 3, 42, 17, ink);
-    label(i.hp + "%", x + 6, y + 12, 14, red);
-  }
-  rect(x + 4, y + h - 5, w - 8, 3, "#492727");
-  rect(x + 4, y + h - 5, ((w - 8) * i.hp) / 100, 3, i.hp > 40 ? ice : red);
+
 }
 function shopScreen() {
   let knight = wardens[worldState.level],

@@ -83,7 +83,7 @@ function update(dt) {
   const previousTile = cell(playState.player);
   movePlayer(dt);
   replenishOnEntry(worldState, previousTile, cell(playState.player));
-  if (deviceState.mouseFire || key("Space") || btn(7)) fireWeapon();
+  if (deviceState.mouseFire || deviceState.keys.has("Space") || btn(7)) fireWeapon();
   fight(dt);
   if (menuState.mode === "play") collectAmmo();
 }

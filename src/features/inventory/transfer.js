@@ -3,7 +3,7 @@ import { contact, nearbyStation } from "../contracts/contact.js";
 import { sound } from "../audio/audio.js";
 import { clamp, floor, max, min } from "../../shared/math.js";
 
-import { GS, GX, GY, RX, pending, targetName, valid } from "./inventory.js";
+import { COLS, ROWS, GS, GX, GY, RX, pending, targetName, valid } from "./inventory.js";
 import { evaluatePack } from "./pack.js";
 import { finishDelivery, message, play } from "../../core/session.js";
 import { settle } from "../trading/trade.js";
@@ -16,20 +16,14 @@ import { worldState } from "../world/world.js";
 import { menu } from "../../ui/navigation.js";
 
 export function packBonuses(items) {
-  const purchase = tradeState.purchase;
-  const ammo = playState.player.ammo;
-  if (purchase?.q.equip !== "ammo") return evaluatePack(items, ammo);
-  // A new pouch has stock on the packing table, before the transaction settles.
-  const preview = ammo.slice();
-  preview[purchase.q.slot] += purchase.amount;
-  return evaluatePack(items, preview);
+  return evaluatePack(items);
 }
 function weigh() {
-  bagState.perks = packBonuses(bagState.items);
-  let a = bagState.items.filter((o) => !o.right);
+  bagState.perks = packBonuses(bagState.dropped ? [] : bagState.items);
+  let a = (bagState.dropped ? [] : bagState.items).filter((o) => !o.right);
   bagState.bagMass = a.reduce((n, i) => n + i.kg, 0);
-  bagState.bias = a.reduce((n, i) => n + i.kg * (i.x + i.w / 2 - 3.5), 0) / max(1, bagState.bagMass) / 3;
-  bagState.sway = a.reduce((n, i) => n + i.kg * (5 - i.y - i.h / 2), 0) / max(1, bagState.bagMass) / 5;
+  bagState.bias = a.reduce((n, i) => n + i.kg * (i.x + i.w / 2 - COLS / 2), 0) / max(1, bagState.bagMass) / (COLS / 2);
+  bagState.sway = a.reduce((n, i) => n + i.kg * (ROWS - i.y - i.h / 2), 0) / max(1, bagState.bagMass) / ROWS;
 }
 function selectItem() {
   if (!bagState.hand) {
@@ -71,19 +65,19 @@ function rotate() {
   if (!bagState.hand) return;
   bagState.hand.turn = ((bagState.hand.turn || 0) + 1) % 4;
   [bagState.hand.w, bagState.hand.h] = [bagState.hand.h, bagState.hand.w];
-  bagState.hand.x = min(7 - bagState.hand.w, bagState.hand.x);
-  bagState.hand.y = min(5 - bagState.hand.h, bagState.hand.y);
+  bagState.hand.x = min(COLS - bagState.hand.w, bagState.hand.x);
+  bagState.hand.y = min(ROWS - bagState.hand.h, bagState.hand.y);
 }
 function pointGrid(x, y) {
   y -= menuState.slideY;
-  if (!bagState.hand || y < GY || y >= GY + 5 * GS) return false;
+  if (!bagState.hand || y < GY || y >= GY + ROWS * GS) return false;
   let X = x >= RX ? RX : GX;
-  if (x < X || x >= X + GS * 7) return false;
+  if (x < X || x >= X + (X === RX && !bagState.dropping ? 532 : COLS * GS)) return false;
   bagState.hand.right = X === RX;
   let u = (x - X) / GS,
     v = (y - GY) / GS;
-  bagState.hand.x = clamp(floor(u - (bagState.drag?.dx || 0)), 0, 7 - bagState.hand.w);
-  bagState.hand.y = clamp(floor(v - (bagState.drag?.dy || 0)), 0, 5 - bagState.hand.h);
+  bagState.hand.x = clamp(floor(u - (bagState.drag?.dx || 0)), 0, COLS - bagState.hand.w);
+  bagState.hand.y = clamp(floor(v - (bagState.drag?.dy || 0)), 0, ROWS - bagState.hand.h);
   return true;
 }
 function pickFromGrid(j, x, y) {
@@ -152,6 +146,7 @@ export function declineOrder() {
 }
 function openTerminal() {
   const station = nearbyStation();
+  if (station && bagState.dropped) { message("СНАЧАЛА ВЕРНИТЕ РЮКЗАК"); return true; }
   if (!station) return false;
   const k = station.id;
   playState.run.checkpoint = k;

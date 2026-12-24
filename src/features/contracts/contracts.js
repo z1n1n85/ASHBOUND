@@ -1,8 +1,8 @@
-import { goods } from "../../content/items/freight.js";
+import { goods, affinities } from "../../content/items/freight.js";
 import { rng } from "../../shared/random.js";
 
 function parcel([name, w, h, kg, fragile], to) {
-  return { name, w, h, kg, fragile, hp: 100, x: 0, y: 0, right: true, to };
+  return { ...affinities[name], name, w, h, kg, fragile, hp: 100, x: 0, y: 0, right: true, to };
 }
 
 // Station-local randomness keeps the manifest stable across visits and cancellations.

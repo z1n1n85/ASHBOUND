@@ -7,7 +7,7 @@ import { g } from "../../engine/rendering/canvas.js";
 import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
 import { clamp, floor, max, min, round } from "../../shared/math.js";
-import { GS, GX, GY, RX, pending, targetName, valid } from "../../features/inventory/inventory.js";
+import { COLS, ROWS, GS, GX, GY, RX, pending, targetName, valid } from "../../features/inventory/inventory.js";
 import { deliveries, fee, payment, credits } from "../../features/contracts/payment.js";
 import { condition } from "../../core/session.js";
 import { endBag, packBonuses, pickFromGrid, rotate, selectItem } from "../../features/inventory/transfer.js";
@@ -41,10 +41,22 @@ function marks(i, x, y) {
     let X = x + (p.x - i.x) * GS - 2 - p.dx * 8,
       Y = y + (p.y - i.y) * GS - 2 - p.dy * 8;
     rect(X - 7, Y - 7, 14, 14, ink);
-    label(p.glyph, X, Y, 14, p.glyph === "+" ? ice : gold, "center");
+    rect(X - 5, Y - 5, 10, 10, p.glyph === "red" ? red : ice);
   }
 }
-function gridBox(i, j, held = false) {
+function affinityText(i, x, y, w, active = false) {
+  if (!i.affinity) return;
+  const needs = Object.entries(i.affinity.requires);
+  const width = needs.length * 22;
+  rect(x+3,y-17,w-6,32,ink);
+  label(i.affinity.effect === "shield" ? "ПАДЕНИЕ -50%" : i.effect || i.affinity.effect, x+w/2,y-9,12,active ? ice : milk,"center","",g,w-8);
+  needs.forEach(([color,n],j)=>{
+    const u=x+w/2-width/2+j*22;
+    rect(u,y+1,9,9,color === "red" ? red : ice);
+    label(n,u+11,y+5,11,milk);
+  });
+}
+function gridBox(i, j, held = false, perks = bagState.perks) {
   let x = (i.right ? RX : GX) + i.x * GS,
     y = GY + i.y * GS,
     w = i.w * GS - 4,
@@ -58,26 +70,31 @@ function gridBox(i, j, held = false) {
     box(x + 1, y + 1, w - 2, h - 2, red, 2);
   }
   if (i.equip) {
-    equipBox(i, x, y, w, h);
+    equipBox(i, x, y, w, h - (i.affinity ? 32 : 0));
+    affinityText(i,x,y+h-22,w,perks.active?.has(i));
     marks(i, x, y);
     if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
     return;
   }
   let to = targetName(i).toUpperCase();
+  const artH = h - (i.affinity ? 32 : 0);
   if (w >= 140 && h >= 140) {
-    objectIcon(i, x + 12, y + 8, w - 24, h - 61);
-    label(i.name + "  " + i.kg + " кг", x + w / 2, y + h - 39, 15, milk, "center");
-    label(to, x + w / 2, y + h - 17, min(18, floor((w - 10) / (0.61 * to.length))), a, "center");
+    objectIcon(i, x + 12, y + 8, w - 24, artH - 61);
+    label(i.name + "  " + i.kg + " кг", x + w / 2, y + artH - 39, 15, milk, "center");
+    label(to, x + w / 2, y + artH - 17, min(18, floor((w - 10) / (0.61 * to.length))), a, "center");
+  } else if (w < 100 && h < 100) {
+    objectIcon(i,x+5,y+5,w-10,artH-32);
+    label(i.kg+" кг",x+w/2,y+artH-20,13,milk,"center");
   } else if (h > 100) {
-    objectIcon(i, x + 7, y + 19, w - 14, h - 62);
-    label(i.kg + " кг", x + w / 2, y + h - 35, 14, milk, "center");
-    label(to, x + w / 2, y + h - 15, 14, a, "center", "", g, w - 7);
+    objectIcon(i, x + 7, y + 19, w - 14, artH - 62);
+    label(i.kg + " кг", x + w / 2, y + artH - 35, 14, milk, "center");
+    label(to, x + w / 2, y + artH - 15, 14, a, "center", "", g, w - 7);
   } else {
     let tw = clamp(w * 0.56, 85, 139),
       area = w - tw - 12;
-    objectIcon(i, x + 8, y + 7, area, h - 14);
+    objectIcon(i, x + 8, y + 7, area, artH - 14);
     label(i.kg + " кг", x + w - tw * 0.5 - 6, y + 23, 15, milk, "center");
-    label(to, x + w - tw * 0.5 - 6, y + 47, 16, a, "center", "", g, tw);
+    label(to, x + w - tw * 0.5 - 6, y + 42, 16, a, "center", "", g, tw);
   }
   rect(x + 5, y + h - 5, w - 10, 3, "#492727");
   rect(x + 5, y + h - 5, ((w - 10) * i.hp) / 100, 3, i.hp < 60 ? red : ice);
@@ -85,23 +102,16 @@ function gridBox(i, j, held = false) {
     rect(x + 4, y + 4, 45, 18, ink);
     label(i.hp + "%", x + 7, y + 13, 14, red);
   }
+  if (i.affinity) {
+    const on = perks.active?.has(i);
+    affinityText(i,x,y+h-22,w,on);
+  }
   marks(i, x, y);
   if (!bagState.hand) hot(x, y, w, h, () => pickFromGrid(j, x, y));
 }
 function packGuide(f) {
-  const notes = [
-    ["+ ЩИТ", "Груз и вещь с одним знаком", "Урон грузу при падении −50%", f.safe.size],
-    ["= КОНТУР", "Оружие и патроны или груз", "Шанс сберечь выстрел 20%", f.guns.size],
-    ["+ ОПОРА", "Груз и предмет от 10 кг", "Потеря баланса −25%", f.base],
-  ];
-  notes.forEach(([title, rule, bonus, on], j) => {
-    const x = 373 + j * 290, color = on ? (j === 1 ? ice : gold) : grey;
-    rect(x - 12, 36, 3, 54, on ? color : "#493e39");
-    label(title, x, 44, 16, on ? color : milk);
-    label(on ? "ВКЛ" : "ВЫКЛ", x + 256, 44, 14, color, "right");
-    label(rule, x, 64, 15, milk, "left", "", g, 259);
-    label(bonus, x, 82, 15, color, "left", "", g, 259);
-  });
+  label("ЦВЕТОВЫЕ СВЯЗИ  /  " + f.seams.length + "  /  БОНУСЫ  " + f.active.size, 450, 64, 18, milk);
+
 }
 function activeOrders() {
   const stops = worldState.stops;
@@ -163,7 +173,7 @@ function bag() {
   seal(84, 65, 21, amber);
   inscription("РЮКЗАК", 126, 64, 33, white);
   rect(45, 98, 1190, 2, "#80664d");
-  label(bagState.bagMass + " / 48 КГ", GX + 524, 128, 18, amber, "right");
+  label(bagState.bagMass + " / 48 КГ", GX + COLS * GS, 128, 18, amber, "right");
   if (bagState.dropping || bagState.loadout) inscription(
     bagState.dropping
       ? "ПРИЁМ  /  " + next.name.toUpperCase()
@@ -177,18 +187,24 @@ function bag() {
   const showOrders = !todo.length && !bagState.dropping && !bagState.loadout && !tradeState.purchase;
   for (let X of [GX, RX]) {
     const extension = X === RX && showOrders ? 48 : 0;
-    relief(X - 26, GY - 26, 580, 428 + extension, "vault");
-    rect(X - 2, GY - 2, 532, 380 + extension, "#09090b");
+    relief(X - 26, GY - 26, X === GX ? COLS * GS + 52 : 580, (X === GX ? ROWS * GS + 52 : 428) + extension, "vault");
+    rect(X - 2, GY - 2, X === GX ? COLS * GS + 4 : 532, (X === GX ? ROWS * GS + 4 : 380) + extension, "#09090b");
     if (X === RX && !bagState.dropping) continue;
-    for (let x = 0; x < 7; x++)
-      for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < COLS; x++)
+      for (let y = 0; y < ROWS; y++) {
         let u = X + x * GS,
           v = GY + y * GS;
         rect(u, v, GS - 4, GS - 4, "#0b0a0d");
-        box(u, v, 74, 74, "#352d29", 2);
+        box(u, v, GS - 2, GS - 2, "#352d29", 2);
         rect(u - 2, v - 2, 4, 4, "#604f44");
       }
   }
+  inscription("СНАРЯЖЕНИЕ", GX, 507, 20, white);
+  bagState.equipment.forEach((q,j) => {
+    const x=GX+j*88, y=524;
+    relief(x,y,84,66,"slot");
+    equipBox(q,x,y,84,66);
+  });
   if (showOrders) activeOrders();
   let toRight = bagState.hand ? bagState.hand.right : bagState.dropping;
   g.save();
@@ -199,11 +215,18 @@ function bag() {
   g.restore();
   rect(625, 413, 29, 25, ink);
   label(keyName("F", "X"), 639, 426, 16, milk, "center");
+  let prevPack = bagState.perks;
+  if (bagState.hand) {
+    const preview = bagState.items.slice();
+    if (valid(preview[bagState.focus], bagState.hand)) preview[bagState.focus] = bagState.hand;
+    else preview.splice(bagState.focus, 1);
+    prevPack = packBonuses(preview);
+  }
   let k = 0,
     rowH = min(74, floor(370 / max(1, todo.length)));
   bagState.items.forEach((q, j) => {
     if (!q.right || bagState.dropping) {
-      if (!bagState.hand || bagState.focus !== j) gridBox(q, j);
+      if (!bagState.hand || bagState.focus !== j) gridBox(q, j, false, prevPack);
       return;
     }
     let x = RX + 5,
@@ -214,14 +237,16 @@ function bag() {
     label(q.name + (q.fragile ? " *" : ""), x + 94, y + rowH * 0.29, 18, milk);
     label(targetName(q).toUpperCase(), x + 94, y + rowH * 0.65, 16, a);
     label(q.w + " × " + q.h, x + 307, y + 33, 17, grey);
-    label(q.kg + " кг", x + 497, y + 33, 19, milk, "right");
+    label(q.kg + " кг", x + 497, y + 17, 16, milk, "right");
+    if(q.affinity) affinityText(q,x+365,y+rowH-22,140);
+    (q.ports || []).forEach((p,n)=>rect(x+80+n*12,y+rowH-14,9,9,p.color === "red" ? red : ice));
     if (!bagState.hand) hot(x, y, 517, rowH - 5, () => pickFromGrid(j, x, y));
   });
   if (bagState.hand && (!bagState.hand.right || bagState.dropping))
-    gridBox(bagState.hand, bagState.focus, true);
+    gridBox(bagState.hand, bagState.focus, true, prevPack);
   if (bagState.hand && bagState.hand.right && !bagState.dropping) trim(RX - 6, GY - 6, 540, 388, ice);
   const center = GX + 264, halfWidth = 236;
-  label("БАЛАНС", center, 592, 17, grey, "center");
+  label("БАЛАНС", center, 605, 17, grey, "center");
   rect(center - halfWidth, 622, halfWidth * 2, 10, "#584941");
   rect(center - halfWidth * balanceBand, 622, 2 * halfWidth * balanceBand, 10, ice);
   rect(center + bagState.bias * halfWidth - 10, 614, 20, 26, white);
@@ -234,17 +259,10 @@ function bag() {
     msg = bagState.dropping
       ? "Подтвердите передачу, чтобы получить награду."
       : "";
-  let prevPack = bagState.perks;
-  if (bagState.hand) {
-    const preview = bagState.items.slice();
-    if (valid(preview[bagState.focus], bagState.hand)) preview[bagState.focus] = bagState.hand;
-    else preview.splice(bagState.focus, 1);
-    prevPack = packBonuses(preview);
-  }
   for (const { x, y, dx, glyph } of prevPack.seams) {
     const X = GX + x * GS - 2,
       Y = GY + y * GS - 2,
-      c = glyph === "+" ? ice : gold;
+      c = glyph === "red" ? red : ice;
     box(X - (dx ? 16 : 9), Y - (dx ? 9 : 16), dx ? 32 : 18, dx ? 18 : 32, c, 2);
   }
   packGuide(prevPack);
@@ -278,8 +296,8 @@ function bag() {
         keyName("ESC", "B") +
         " — отменить.";
   else if (bagState.hand?.equip && !bagState.dropping)
-    msg = "Совместите знаки = на оружии и боеприпасах или грузе.";
-  if (bagState.loadout && bagState.items.reduce((cells, q) => cells + q.w * q.h, 0) > 35)
+    msg = "Совместите цветные печати соседних предметов.";
+  if (bagState.loadout && bagState.items.reduce((cells, q) => cells + q.w * q.h, 0) > 12)
     msg =
       "Не хватает ячеек. " +
       keyName("Esc", "B") +

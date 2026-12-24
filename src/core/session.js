@@ -40,9 +40,11 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     relay: makeRelay(seed),
   };
   bagState.beforeOrder = bagState.receiver = null;
-  bagState.items = [
-    { ...equipment(0), x: 2, y: 4, right: false },
-    { ...equipment(4), x: 6, y: 4, right: false },
+  bagState.items = [];
+  bagState.dropped = null;
+  bagState.equipment = [
+    { ...equipment(0), right: false },
+    { ...equipment(4), right: false },
   ];
   tradeState.purchase = null;
   reseed(seed);

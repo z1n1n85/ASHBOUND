@@ -94,7 +94,7 @@ function loop(now) {
               menuState.alertTime > 0 ? menuState.alert : "",
               menuState.alertTime > 0 ? floor(playState.time * 16) : 0,
               bagState.hand ? JSON.stringify(bagState.hand) : "",
-              menuState.mode === "bag" ? JSON.stringify(bagState.items) : "",
+              menuState.mode === "bag" ? JSON.stringify([bagState.items, bagState.equipment]) : "",
               bagState.loadout,
               bagState.dropping,
             ].join("|");

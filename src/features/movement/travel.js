@@ -1,3 +1,4 @@
+import { togglePack } from "../inventory/drop.js";
 import { activate } from "../interaction/machinery.js";
 import { recover } from "../exploration/remains.js";
 import { beginPlacement } from "../trading/trade.js";
@@ -31,7 +32,7 @@ function nearSite() {
   return worldState.objects
     .filter(
       (o) =>
-        (["cliff", "lift", "heart", "relic", "cache"].includes(o.kind) ||
+        (["cliff", "lift", "heart", "relic", "cache", "backpack"].includes(o.kind) ||
           ((o.kind === "monument" || o.kind==="switch") && !o.used && !(o.action===5 && playState.run.relay.powered))) &&
         Math.abs((o.z || 0) - (playState.player.z || 0)) < 0.55 &&
         dist(o, playState.player) < (o === worldState.lift ? 1.48 : 1.72) &&
@@ -42,6 +43,7 @@ function nearSite() {
 }
 function portalName(o) {
   if(o.kind==="switch")return o.name;
+  if (o.kind === "backpack") return "НАДЕТЬ РЮКЗАК";
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
   if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
   if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
@@ -61,6 +63,7 @@ function visit() {
     return;
   }
   if(o.kind==="switch"){message(activate(o),2.6);chime();return;}
+  if (o.kind === "backpack") return togglePack();
   if (o.kind === "cache") return recover(o);
   if (o.kind === "heart" || o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
   if (o.kind === "monument") {

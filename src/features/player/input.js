@@ -1,3 +1,4 @@
+import { togglePack } from "../inventory/drop.js";
 import { scanButton } from "../navigation/scan.js";
 import { pitchAfter } from "../movement/aim.js";
 import { initSound, sound, toggleSound } from "../audio/audio.js";
@@ -51,6 +52,7 @@ window.addEventListener("keydown", (e) => {
   )
     return;
   initSound();
+  if (e.code === "KeyB" && menuState.mode === "play") return togglePack();
   if (e.code === "KeyZ" && menuState.mode === "play") return scanButton(true);
   if (e.code === "F11") return;
   if (e.code === "KeyV") toggleSound();

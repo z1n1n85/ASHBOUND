@@ -6,9 +6,10 @@ import { tradeState } from "../trading/trade.state.js";
 import { worldState } from "../world/world.js";
 import { menu } from "../../ui/navigation.js";
 
+const COLS = 4, ROWS = 3;
 const GX = 48,
   GY = 174,
-  GS = 76,
+  GS = 99,
   RX = 700;
 const pending = () =>
   bagState.items.filter((q) => (bagState.dropping ? q.to === bagState.receiver && !q.right : q.right));
@@ -41,8 +42,8 @@ function valid(o, b) {
     (!b.right || o.to === bagState.receiver) &&
     b.x >= 0 &&
     b.y >= 0 &&
-    b.x + b.w <= 7 &&
-    b.y + b.h <= 5 &&
+    b.x + b.w <= COLS &&
+    b.y + b.h <= ROWS &&
     !bagState.items.some(
       (i) =>
         i !== o &&
@@ -55,4 +56,4 @@ function valid(o, b) {
   );
 }
 
-export { GS, GX, GY, RX, order, pending, targetName, valid };
+export { COLS, ROWS, GS, GX, GY, RX, order, pending, targetName, valid };

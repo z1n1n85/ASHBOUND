@@ -72,7 +72,7 @@ export function survey(v, dx, dy, eye, hor, F, W, H) {
     rect(u-10,t-20,20,20,ice,v);
     label(pin.id,u,t-10,15,ink,"center","",v);
   }
-  const glyphs={switch:"!",monument:"?",cache:"×",heart:"+",relic:"+"};
+  const glyphs={switch:"!",monument:"?",cache:"×",backpack:"×",heart:"+",relic:"+"};
   for(const o of world.objects){
     if(o.used || !glyphs[o.kind]) continue;
     const p=project(o,0.82,true);

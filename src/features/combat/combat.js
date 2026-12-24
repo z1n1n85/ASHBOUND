@@ -11,7 +11,6 @@ import { clear } from "../world/visibility.js";
 import { RISE } from "../../content/world/constants.js";
 import { evaluatePack } from "../inventory/pack.js";
 import { field } from "../navigation/routes.js";
-import { breakGear } from "../trading/trade.js";
 import { bagState } from "../inventory/bag.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
@@ -58,20 +57,14 @@ function hurt(n, origin) {
   checkDeath();
 }
 function damageCargo(v, crash = v >= 6) {
-  let carried = bagState.items.filter((q) => !q.right && q.hp > 0);
+  let carried = (bagState.dropped ? [] : bagState.items).filter((q) => !q.right && !q.equip && q.hp > 0);
   let affected = crash
     ? carried
-    : [pick(carried.filter((q) => !q.equip)), pick(carried.filter((q) => q.equip))];
+    : [pick(carried)];
   for (let q of affected)
     if (q) {
-      let loss = q.equip
-        ? crash
-          ? 2 * v
-          : v === 1
-            ? 4
-            : 11
-        : Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
-      if (!q.equip && bagState.perks.relics.has(0)) loss = Math.ceil(loss * 0.5);
+      let loss = Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
+      if (bagState.perks.relics.has(0)) loss = Math.ceil(loss * 0.5);
       const before = q.hp;
       q.hp = max(0, q.hp - loss);
       const notices = (playState.run.damageNotices ??= []);
@@ -81,8 +74,7 @@ function damageCargo(v, crash = v >= 6) {
         old.until = playState.time + 3;
       } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
     }
-  breakGear();
-  bagState.perks = evaluatePack(bagState.items, playState.player.ammo);
+  bagState.perks = evaluatePack(bagState.dropped ? [] : bagState.items, playState.player.ammo);
 }
 
 function makePatrol(e) {

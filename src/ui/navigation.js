@@ -1,3 +1,4 @@
+import { COLS, ROWS } from "../features/inventory/inventory.js";
 import { sound } from "../features/audio/audio.js";
 import { contactKey } from "../features/contracts/contact.js";
 import { settingsKey } from "./screens/settings.js";
@@ -127,6 +128,7 @@ function act(k) {
   }
   if (menuState.mode === "play") {
     if (k === "bag") {
+      if (bagState.dropped) return message("СНАЧАЛА ВЕРНИТЕ РЮКЗАК");
       bagState.loadout = false;
       bagState.focus = 0;
       bagState.hand = null;
@@ -165,13 +167,13 @@ function act(k) {
         let x = bagState.hand.x + dx;
         if (x < 0 && bagState.hand.right) {
           bagState.hand.right = false;
-          x = 7 - bagState.hand.w;
-        } else if (x > 7 - bagState.hand.w && !bagState.hand.right) {
+          x = COLS - bagState.hand.w;
+        } else if (x > COLS - bagState.hand.w && !bagState.hand.right) {
           bagState.hand.right = true;
           x = 0;
         }
-        bagState.hand.x = clamp(x, 0, 7 - bagState.hand.w);
-        bagState.hand.y = clamp(bagState.hand.y + dy, 0, 5 - bagState.hand.h);
+        bagState.hand.x = clamp(x, 0, COLS - bagState.hand.w);
+        bagState.hand.y = clamp(bagState.hand.y + dy, 0, ROWS - bagState.hand.h);
       } else if (bagState.items.length)
         bagState.focus = (bagState.focus + dx + dy + bagState.items.length) % bagState.items.length;
     }

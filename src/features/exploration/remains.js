@@ -14,7 +14,7 @@ import { message } from "../../core/session.js";
 export function leaveRemains() {
   const p = game.player;
   const protectedSlot = weaponItem(3) ? 3 : p.gun;
-  const gear = bag.items.filter(
+  const gear = [...bag.equipment, ...(bag.dropped ? [] : bag.items)].filter(
     (q) => q.equip && q.slot !== protectedSlot && (q.equip !== "ammo" || p.ammo[q.slot]),
   );
   const item = pick(gear),
@@ -22,7 +22,10 @@ export function leaveRemains() {
   if (!item && !coins) return;
   const count = item?.equip === "ammo" ? p.ammo[item.slot] : 0;
   if (count) p.ammo[item.slot] = 0;
-  if (item) bag.items.splice(bag.items.indexOf(item), 1);
+  if (item) {
+    const source = bag.equipment.includes(item) ? bag.equipment : bag.items;
+    source.splice(source.indexOf(item), 1);
+  }
   game.run.coins -= coins;
   const cache = {
     kind: "cache",
