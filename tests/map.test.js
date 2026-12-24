@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeMap, districts, sealWalls } from "../src/game/map.js";
-import { connectRoads, markTrail } from "../src/game/crossings.js";
-import { worldState as w } from "../src/state/world.js";
-import { N, D, cell, blocks } from "../src/engine/grid.js";
-import { reseed } from "../src/engine/random.js";
+import { makeMap, districts, sealWalls } from "../src/generation/world/map.js";
+import { connectRoads, markTrail } from "../src/generation/world/crossings.js";
+import { worldState as w } from "../src/features/world/world.js";
+import { N, D, cell, blocks } from "../src/features/world/grid.js";
+import { reseed } from "../src/shared/random.js";
 
 test("Expanded floors keep corners, crossings and bypasses connected without entering hostile districts", () => {
   assert.equal(N, 89);

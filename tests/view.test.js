@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { focalLength, setFov, viewState } from "../src/state/view.js";
+import { focalLength, setFov, viewState } from "../src/core/state/view.js";
 
 test("Horizontal FOV preserves the original lens and widens up to 110 degrees", () => {
   setFov(-10);

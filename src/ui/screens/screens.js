@@ -1,0 +1,116 @@
+import { fallen } from "../../engine/assets/images.js";
+import { canvas, g } from "../../engine/rendering/canvas.js";
+import { themes } from "../../generation/artwork/world.js";
+import { amber, gold, grey, ice, milk, rect, red, white } from "../../engine/rendering/draw.js";
+import { head, label } from "../../engine/rendering/font.js";
+import { round } from "../../shared/math.js";
+import { score } from "../../core/profile.js";
+import { menuState } from "../menu.js";
+import { playState } from "../../features/player/play.js";
+import { profileState } from "../../core/state/profile.js";
+import { worldState } from "../../features/world/world.js";
+import { inscription } from "../components/frames.js";
+import { backdrop, logo, options } from "../components/widgets.js";
+
+function controlsTable() {
+  let rows = [
+    ["Движение и обзор", "WASD + мышь / PgUp PgDn", "Левый и правый стики"],
+    ["Стрелять / сменить оружие", "ЛКМ / Q или 1–4", "RT / LB и RB"],
+    ["Бег / держать баланс", "Shift / C или ПКМ", "LS или B / LT"],
+    ["Терминал, лифт / подбор", "E / F", "A / X"],
+    ["Рюкзак / карта в углу / пауза", "Tab / M / Esc", "Y / X / Menu"],
+    ["Ящик или ячейка / поворот", "Стрелки / R", "Крестовина / Y"],
+    ["Взять, положить / сменить сторону", "Пробел / F", "A / X"],
+    ["Закончить передачу / отменить", "Enter / Esc", "Menu / B"],
+    ["Торг / спросить рыцаря", "G / R", "X / Y"],
+    ["Импульс / радар", "Z / удерживать Z", "View / держать View"],
+    ["Слой / курсор / маяк", "↑ ↓ / WASD / пробел", "↑ ↓ / LS / A"],
+  ];
+  ["ДЕЙСТВИЕ", "КЛАВИАТУРА И МЫШЬ", "XBOX"].forEach((s, j) =>
+    label(s, [69, 527, 930][j], 179, 18, amber),
+  );
+  rows.forEach((row, i) => {
+    let y = 210 + i * 32;
+    rect(56, y - 15, 1168, 30, i % 2 ? "#1b1718" : "#252227");
+    row.forEach((s, j) => label(s, [69, 527, 930][j], y, 19, j === 2 ? ice : milk));
+  });
+  label(
+    "На скале нажимайте A или пробел в зелёной зоне.",
+    56,
+    574,
+    18,
+    white,
+  );
+  label(
+    "Рюкзак. Вращайте вещи и совмещайте одинаковые печати на краях. Связи видны до укладки.",
+    56,
+    605,
+    16,
+    white,
+  );
+}
+let deathArt;
+function deathBackdrop() {
+  if (!deathArt) {
+    deathArt = canvas(640, 360);
+    deathArt.getContext("2d").drawImage(fallen, 0, 0, 640, 360);
+  }
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.drawImage(deathArt, 0, 0, 1280, 720);
+  rect(0, 0, 1280, 720, "rgba(3,8,11,0.71)");
+  g.restore();
+}
+function result() {
+  let dead = menuState.mode === "dead" || menuState.mode === "confirmDead",
+    pause = menuState.mode === "pause",
+    ask = menuState.mode.startsWith("confirm"),
+    end = menuState.mode === "done";
+  if (dead) deathBackdrop();
+  else backdrop(0.71);
+  logo(73, 72);
+  inscription(
+    ask
+      ? "ЗАВЕРШИТЬ РЕЙС?"
+      : dead
+        ? "СВЯЗЬ ПОТЕРЯНА"
+        : pause
+          ? "МЕНЮ"
+          : "ПЕЧАТЬ СНЯТА",
+    70,
+    166,
+    46,
+    dead ? red : milk,
+  );
+  label(
+    ask
+      ? "Прогресс рейса будет потерян."
+      : dead
+        ? "Возврат к терминалу. Ищите потерянное у знака ×."
+        : end
+          ? "ИТОГ   " +
+            score() +
+            " ОЧКОВ     /     РЕКОРД   " +
+            profileState.best +
+            "    /    " +
+            playState.run.receipt
+          : themes[worldState.level].name.toUpperCase() + "   /   " + playState.run.coins + " КР",
+    74,
+    226,
+    21,
+    gold,
+  );
+  [
+    ["ПОСЫЛКИ", playState.run.delivered],
+    ["УБИТО", playState.run.kills],
+    ["ПОТЕРИ", playState.run.deaths],
+  ].forEach(([key, value], i) => {
+    let x = 74 + i * 151;
+    label(key, x, 303, 16, grey);
+    head(value, x, 343, 32, milk);
+  });
+  if (end) label("Пустой рюкзак весит ровно столько, сколько ты.", 73, 384, 18, grey);
+  options(73, pause ? 398 : 425, 414, 48);
+}
+
+export { controlsTable, result };

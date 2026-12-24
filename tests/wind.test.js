@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { drawWind, windBands } from "../src/engine/wind.js";
+import { drawWind, windBands } from "../src/features/world/wind.js";
 
 test("Wind lanes split at walls, row boundaries and direction changes", () => {
   const bands = windBands([1,1,1,1,1,-1,0,0], [0,1,0,0,0,0,0,0], 4);

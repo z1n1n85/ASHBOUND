@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { N, D, cell, center } from "../src/engine/grid.js";
-import { geometry } from "../src/engine/geometry.js";
-import { junctions, postRadius } from "../src/game/junctions.js";
+import { N, D, cell, center } from "../src/features/world/grid.js";
+import { geometry } from "../src/engine/physics/geometry.js";
+import { junctions, postRadius } from "../src/generation/world/junctions.js";
 
 function crossing() {
   const n = 8 * N + 8;

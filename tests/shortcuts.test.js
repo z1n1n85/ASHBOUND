@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { N, center } from "../src/engine/grid.js";
-import { cuts } from "../src/game/shortcuts.js";
+import { N, center } from "../src/features/world/grid.js";
+import { cuts } from "../src/generation/world/shortcuts.js";
 
 test("Controls face the long side of a detour and cannot breach shelters",()=>{
   const walls=new Uint8Array(N*N).fill(2), zone=new Uint8Array(N*N).fill(1);

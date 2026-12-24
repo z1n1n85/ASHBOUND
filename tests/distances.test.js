@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { measureRoutes } from "../src/game/distances.js";
-import { N } from "../src/engine/grid.js";
+import { measureRoutes } from "../src/features/navigation/distances.js";
+import { N } from "../src/features/world/grid.js";
 
 test("Nearest is measured along walkable routes with both floor changes", () => {
   const layers = [0,1,2].map(() => {

@@ -1,7 +1,7 @@
-import { battleScore } from "../src/engine/battle.js";
+import { battleScore } from "../src/features/audio/battle.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { musicId } from "../src/engine/ambience.js";
+import { musicId } from "../src/features/audio/ambience.js";
 test("Four three-minute ambiences loop independently of combat and mute", () => {
   const id = (time) => musicId(true, false, time);
   assert.deepEqual([0, 179.99, 180, 360, 540, 720].map(id), [0, 0, 2, 3, 4, 0]);

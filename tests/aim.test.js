@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aimHeight, pitchAfter, updateLean, cameraTilt, shotOffset, balanceBand } from "../src/engine/aim.js";
+import { aimHeight, pitchAfter, updateLean, cameraTilt, shotOffset, balanceBand } from "../src/features/movement/aim.js";
 
 test("Pitch stays where released and stops at 40 degrees either way", () => {
   const max = 40 * Math.PI / 180;

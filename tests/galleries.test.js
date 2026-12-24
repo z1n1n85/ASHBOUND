@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cell, N, D } from "../src/engine/grid.js";
-import { gallery } from "../src/game/galleries.js";
+import { cell, N, D } from "../src/features/world/grid.js";
+import { gallery } from "../src/generation/world/galleries.js";
 
 test("All gallery patterns join both ramps above a traversable lower floor", () => {
   for (const w of [15, 23]) for (const h of [15, 23])

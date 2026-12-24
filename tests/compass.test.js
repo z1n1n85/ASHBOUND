@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { followHeading, mapProjection } from "../src/engine/compass.js";
+import { followHeading, mapProjection } from "../src/shared/compass.js";
 
 test("Heading starts aligned, follows the shortest arc and settles independently of frame rate", () => {
   assert.equal(followHeading(null, 1, 0), 1);

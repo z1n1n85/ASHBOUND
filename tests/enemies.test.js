@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enemyPools, species } from "../src/data/enemies.js";
+import { enemyPools, species } from "../src/content/enemies/enemies.js";
 
 test("Ground, balcony and reserve spawns respect each floor's bestiary", () => {
   const expected = [

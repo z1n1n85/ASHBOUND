@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { replenishOnEntry } from "../src/game/bestiary.js";
+import { replenishOnEntry } from "../src/features/enemies/bestiary.js";
 
 test("Only entering a shelter refreshes the floor, without healing or reviving bosses", () => {
   const boss = { boss: {}, hp: 77 };

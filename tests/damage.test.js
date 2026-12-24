@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enemyDamage, species, weaponDamage } from "../src/data/enemies.js";
+import { enemyDamage, species, weaponDamage } from "../src/content/enemies/enemies.js";
 
 test("All enemy and boss hits deal 75% of their previous damage in every zone", () => {
   for (const type of [...species, { damage: 29 }, { damage: 25 }, { damage: 17 }]) {

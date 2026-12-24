@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gaze, idlePose } from "../src/game/warden-motion.js";
+import { gaze, idlePose } from "../src/features/enemies/warden-motion.js";
 
 test("Door-relative gaze eases between sides and ignores camera rotation", () => {
   for (const [rightX, rightY] of [

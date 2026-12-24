@@ -1,20 +1,20 @@
-import { sound } from "../engine/audio.js";
-import { contactKey } from "../game/contact.js";
-import { settingsKey } from "./settings.js";
-import { el } from "../engine/canvas.js";
-import { clamp } from "../engine/math.js";
-import { climbTap } from "../game/climbing.js";
-import { relayKey } from "../game/lift.js";
-import { message, play, respawn, start } from "../game/run.js";
-import { atWarden, shopKey, shopOpen } from "../game/trade.js";
-import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../game/transfer.js";
-import { togglePin } from "../game/pins.js";
-import { visit } from "../game/travel.js";
-import { swapGun, takeLoot } from "../game/weapons.js";
-import { bagState } from "../state/bag.js";
-import { deviceState } from "../state/device.js";
-import { menuState } from "../state/menu.js";
-import { playState } from "../state/play.js";
+import { sound } from "../features/audio/audio.js";
+import { contactKey } from "../features/contracts/contact.js";
+import { settingsKey } from "./screens/settings.js";
+import { el } from "../engine/rendering/canvas.js";
+import { clamp } from "../shared/math.js";
+import { climbTap } from "../features/movement/climbing.js";
+import { relayKey } from "../generation/world/lift.js";
+import { message, play, respawn, start } from "../core/session.js";
+import { atWarden, shopKey, shopOpen } from "../features/trading/trade.js";
+import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../features/inventory/transfer.js";
+import { togglePin } from "../features/navigation/pins.js";
+import { visit } from "../features/movement/travel.js";
+import { swapGun, takeLoot } from "../features/combat/weapons.js";
+import { bagState } from "../features/inventory/bag.js";
+import { deviceState } from "../features/player/device.js";
+import { menuState } from "./menu.js";
+import { playState } from "../features/player/play.js";
 
 
 function fullscreen() {

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requestHearts } from "../src/game/hearts.js";
-import { fee } from "../src/game/payment.js";
+import { requestHearts } from "../src/features/contracts/hearts.js";
+import { fee } from "../src/features/contracts/payment.js";
 
 test("Each floor has a single keeper requesting its boss heart", () => {
   for (let seed = 0; seed < 9; seed++) {

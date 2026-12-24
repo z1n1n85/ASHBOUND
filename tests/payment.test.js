@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { goods } from "../src/data/freight.js";
-import { bounty, species } from "../src/data/enemies.js";
-import { contracts } from "../src/game/contracts.js";
-import { deliveries, fee, payment } from "../src/game/payment.js";
+import { goods } from "../src/content/items/freight.js";
+import { bounty, species } from "../src/content/enemies/enemies.js";
+import { contracts } from "../src/features/contracts/contracts.js";
+import { deliveries, fee, payment } from "../src/features/contracts/payment.js";
 test("Every freight type pays at half integrity and incurs a penalty below it", () => {
   for (let [name] of goods) {
     assert.ok(fee({ name, hp: 50 }) > 0);

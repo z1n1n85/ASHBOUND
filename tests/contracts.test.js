@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clients } from "../src/data/freight.js";
-import { keepers, reaction } from "../src/data/keepers.js";
-import { contracts } from "../src/game/contracts.js";
+import { clients } from "../src/content/items/freight.js";
+import { keepers, reaction } from "../src/content/stations/keepers.js";
+import { contracts } from "../src/features/contracts/contracts.js";
 
 test("Every station keeps its own identity and responds to the actual handover", () => {
   for (const field of ["face", "name", "greeting", "thanks", "loss"]) {

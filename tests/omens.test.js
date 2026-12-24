@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stepOmen } from "../src/game/omens.js";
+import { stepOmen } from "../src/features/exploration/omens.js";
 test("Omens wait outside, expire, never repeat and stop in shelters", () => {
   const r = {},
     step = (dt, out = true) => stepOmen(r, dt, out, () => 0);

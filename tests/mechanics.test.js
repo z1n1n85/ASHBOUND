@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evaluatePack } from "../src/game/pack.js";
-import { geometry } from "../src/engine/geometry.js";
-import { palette, packedPalette, quantize, preparePalette } from "../src/engine/palette.js";
-import { makeRelay, traceRelay, relayRoutes, turnPort } from "../src/game/relay.js";
+import { evaluatePack } from "../src/features/inventory/pack.js";
+import { geometry } from "../src/engine/physics/geometry.js";
+import { palette, packedPalette, quantize, preparePalette } from "../src/engine/rendering/palette.js";
+import { makeRelay, traceRelay, relayRoutes, turnPort } from "../src/generation/world/relay.js";
 
 test("Only aligned sockets conduct across an edge, including after square rotation", () => {
   const a = { x: 0, y: 0, w: 2, h: 2, hp: 100, kg: 11 },
