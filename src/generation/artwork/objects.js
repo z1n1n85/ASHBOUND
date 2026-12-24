@@ -41,45 +41,4 @@ const blooms = Array.from({ length: 2 }, (_, j) =>
   ),
 );
 
-const gateArt = ["cliff", "lift"].map((type) =>
-  art(
-    76,
-    92,
-    (b, p, k, m, c) => {
-      if (type === "cliff") {
-        let R = rng(90);
-        for (let y = 0; y < 92; y += 12)
-          for (let x = 0; x < 70; x += 16) {
-            let d = floor(R() * 6);
-            p(
-              [x, y + 3, x + 4, y - 2, x + 16, y, x + 15, y + 14, x, y + 14],
-              ["#192132", "#313453", "#48486a"][d % 3],
-            );
-            b(x + 3, y, 10, 2, "#777c8c");
-            b(x + 5, y + 2, 6, 2, "#6d9760");
-          }
-        for (let j = 0; j < 5; j++) {
-          let x = 16 + (j % 2) * 18;
-          k(x, 76 - 16 * j, 17, 6, dust, gold);
-        }
-        b(55, 0, 3, 88, gold);
-        b(58, 0, 2, 88, "#894321");
-        p([49, 25, 57, 14, 66, 25], lit);
-      }
-      if (type === "lift") {
-        k(0, 83, 76, 9, steel);
-        k(4, 4, 68, 80, "#152131");
-        m(() => {
-          k(5, 9, 12, 74, "#45655d");
-          b(9, 13, 3, 62, ice);
-          b(25, 23, 2, 55, "#385055");
-        });
-        k(12, 2, 52, 9, dust);
-        for (let y of [31, 47]) p([22, y, 38, y + 10, 54, y, 54, y + 7, 38, y + 18, 22, y + 7], gold);
-      }
-    },
-    23,
-  ),
-);
-
-export { blooms, gateArt, lootArt, orb };
+export { blooms, lootArt, orb };

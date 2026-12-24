@@ -12,7 +12,7 @@ import { head, label } from "../../engine/rendering/font.js";
 import { cell } from "../../features/world/grid.js";
 import { PI, cos, min, round, sin, wrap } from "../../shared/math.js";
 
-import { atWarden, weaponItem } from "../../features/trading/trade.js";
+import { merchantIndex, atWarden, weaponItem } from "../../features/trading/trade.js";
 import { nearSite, portalName } from "../../features/movement/travel.js";
 import { nearbyLoot } from "../../features/combat/weapons.js";
 import { bagState } from "../../features/inventory/bag.js";
@@ -46,7 +46,7 @@ function hud() {
   const dest = nearbyStation();
   casing(24, 24, 345, 84);
   rect(28, 42, 3, 48, gold);
-  label(floors[worldState.level] + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
+  label("ПУСТОШЬ" + "     " + playState.run.coins + " КР", 44, 46, 16, grey);
   inscription(themes[worldState.level].name.toUpperCase(), 44, 80, 21);
   const charge = scanCharge();
   if (charge < 1) {
@@ -81,7 +81,7 @@ function hud() {
     canDeliver = dest && bagState.items.some((q) => worldState.stops[q.to] === dest);
   if (atWarden()) {
     holo(
-      "[" + keyName("G", "X") + "]  " + wardens[worldState.level].name.toUpperCase() + "   /   ТОРГ",
+      "[" + keyName("G", "X") + "]  " + wardens[merchantIndex()].name.toUpperCase() + "   /   ТОРГ",
       640,
       415,
       468,

@@ -10,7 +10,6 @@ import { reseed } from "../shared/random.js";
 import { contact } from "../features/contracts/contact.js";
 import { makeLayers, setLevel } from "../generation/world/layers.js";
 import { saveBest } from "./profile.js";
-import { makeRelay } from "../generation/world/relay.js";
 import { ammoItem, equipment, normalizeGun } from "../features/trading/trade.js";
 import { weigh } from "../features/inventory/transfer.js";
 import { facingExit } from "../features/movement/travel.js";
@@ -37,7 +36,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     deaths: 0,
     coins: 0,
     heard: [false, false, false],
-    relay: makeRelay(seed),
   };
   bagState.beforeOrder = bagState.receiver = null;
   bagState.items = [];
@@ -48,7 +46,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   ];
   tradeState.purchase = null;
   reseed(seed);
-  for (let z = 0; z < 3; z++) {
+  for (let z of [1]) {
     worldArt(z);
     heavens[z] = sceneState.skyData;
   }

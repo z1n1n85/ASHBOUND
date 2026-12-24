@@ -12,9 +12,6 @@ const worldState = {
   arch: null,
   layers: [],
   level: 1,
-  cliff: null,
-  lift: null,
-  anchored: false,
   navAge: 0,
   nav: null,
 };

@@ -1,38 +1,19 @@
 import { cell, N, D } from "../world/grid.js";
 
-// Walking routes include both transitions.
-export function measureRoutes({ layers, stops, lift, cliff }) {
-  const size = N * N;
-  const index = (s) => s.level * size + cell(s);
-  const links = new Map();
-  for (const [site, z] of [[lift, 0], [cliff, 2]]) {
-    const n = cell(site);
-    links.set(n + size, n + z * size);
-    links.set(n + z * size, n + size);
-  }
-  const queue = new Int32Array(3 * size);
-  const distance = new Int32Array(3 * size);
-  for (const from of stops) {
-    distance.fill(-1);
-    let tail = 1;
-    queue[0] = index(from);
-    distance[queue[0]] = 0;
-    for (let head = 0; head < tail; head++) {
-      const n = queue[head], i = n % size;
-      const { walls, arch } = layers[Math.floor(n / size)];
-      for (const d of D) {
-        if (walls[i + d] || arch.ramp[i + d] || distance[n + d] !== -1) continue;
-        distance[n + d] = distance[n] + 1;
-        queue[tail++] = n + d;
-      }
-      const other = links.get(n);
-      if (other !== undefined && distance[other] === -1) {
-        distance[other] = distance[n] + 1;
-        queue[tail++] = other;
-      }
+// Orders use walking distances on the single map, avoiding hostile arenas.
+export function measureRoutes({ layers, stops }) {
+  const { walls, zone } = layers[1];
+  const size=N*N;
+  for(const from of stops){
+    const distance=new Int32Array(size).fill(-1), queue=[cell(from)];
+    distance[queue[0]]=0;
+    for(let head=0;head<queue.length;head++){
+      const n=queue[head];
+      for(const d of D){const i=n+d;if(i<0||i>=size||walls[i]||zone?.[i]>=2||distance[i]!==-1)continue;
+        distance[i]=distance[n]+1;queue.push(i);}
     }
-    const reachable = stops.filter(s => distance[index(s)] > 0);
-    const nearest = Math.min(...reachable.map(s => distance[index(s)]));
-    from.routes = reachable.filter(s => distance[index(s)] > nearest).map(s => s.id);
+    const reachable=stops.filter(s=>distance[cell(s)]>0);
+    const nearest=Math.min(...reachable.map(s=>distance[cell(s)]));
+    from.routes=reachable.filter(s=>distance[cell(s)]>nearest).map(s=>s.id);
   }
 }

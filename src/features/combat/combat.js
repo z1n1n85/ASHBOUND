@@ -145,7 +145,7 @@ function fight(dt) {
     e.attack = (e.attack || 0) - dt;
     let d = dist(playState.player, e),
       type = e.boss || species[e.id];
-    if (!worldState.zone[cell(playState.player)]) {
+    if (!worldState.zone[cell(playState.player)] || (worldState.arch.arena && worldState.arch.arena[cell(e)] !== worldState.arch.arena[cell(playState.player)])) {
       e.jump = null;
       e.air = 0;
       e.active = 0;
@@ -237,6 +237,7 @@ function fight(dt) {
       worldState.walls[cell(o)] ||
       hitsPost(o.x, o.y, o.z + 0.5) ||
       !worldState.zone[cell(o)] ||
+      (worldState.arch.arena && !worldState.arch.arena[cell(o)]) ||
       (worldState.arch.ramp[cell(o)] && o.z + 0.5 < elevation(o.x, o.y)) ||
       (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - RISE) < 0.1)
     )

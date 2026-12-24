@@ -4,8 +4,6 @@ import { contactKey } from "../features/contracts/contact.js";
 import { settingsKey } from "./screens/settings.js";
 import { el } from "../engine/rendering/canvas.js";
 import { clamp } from "../shared/math.js";
-import { climbTap } from "../features/movement/climbing.js";
-import { relayKey } from "../generation/world/lift.js";
 import { message, play, respawn, start } from "../core/session.js";
 import { atWarden, shopKey, shopOpen } from "../features/trading/trade.js";
 import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../features/inventory/transfer.js";
@@ -116,16 +114,6 @@ function act(k) {
     shopKey(k, dx, dy);
     return;
   }
-  if (menuState.mode === "relay") {
-    relayKey(k, dx, dy);
-    return;
-  }
-  if (menuState.mode === "transit") return;
-  if (menuState.mode === "climb") {
-    if (k === "yes" || k === "go") climbTap();
-    if (k === "back" || k === "pause") play();
-    return;
-  }
   if (menuState.mode === "play") {
     if (k === "bag") {
       if (bagState.dropped) return message("СНАЧАЛА ВЕРНИТЕ РЮКЗАК");
@@ -185,7 +173,6 @@ function act(k) {
     if(k==="yes")return togglePin();
     if (["map", "back", "pause", "go"].includes(k) || (deviceState.usingPad && k === "extra"))
       closeMap();
-    if (dy) menuState.mapLevel = clamp(menuState.mapLevel - dy, 0, 2);
     return;
   }
   let a = opts();

@@ -12,10 +12,10 @@ const profiles = [
   ["ПОСЛЕДНИЙ ВСАДНИК", 1920, 1.55, 1.9, 0, 25, 1.65, "Стремя", "Бег без усталости"],
   ["СЕРАФИМ ЧЁРНОГО СОЛНЦА", 1650, 1.04, 2.4, 4.2, 17, 12, "Осколок солнца", "Урон оружия +25%"],
 ];
-export function appoint(z, B) {
+export function appoint(z, B, candidate) {
   const [name, hp, speed, period, shot, damage, reach, relic, effect] = profiles[z];
   const street = w.enemies.filter((e) => !e.sentry && e.tier === 1);
-  const e =
+  const e = candidate ||
     street.sort((a, b) => dist(a, B.areas[0].rooms[0]) - dist(b, B.areas[0].rooms[0]))[0] ||
     w.enemies.find((e) => e.id !== 3 && !e.sentry);
   if (!e) return;

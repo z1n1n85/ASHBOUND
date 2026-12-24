@@ -20,13 +20,11 @@ import { soundState } from "./state/sound.js";
 import { viewState } from "./state/view.js";
 import { tradeState } from "../features/trading/trade.state.js";
 import { worldState } from "../features/world/world.js";
-import { climbScreen } from "../ui/screens/climb.js";
 import { radar } from "../ui/hud/radar.js";
 import { hud } from "../ui/hud/hud.js";
 import { bag } from "../ui/screens/inventory.js";
 import { mapScreen } from "../ui/screens/map.js";
 import { title } from "../ui/screens/menu.js";
-import { relayScreen } from "../ui/screens/relay.js";
 import { result } from "../ui/screens/screens.js";
 import { settingsScreen } from "../ui/screens/settings.js";
 import { shopScreen } from "../ui/screens/trade.js";
@@ -67,7 +65,7 @@ function loop(now) {
       ? [menuState.mode, menuState.selection, soundState.enabled, floor(playState.time * 16)].join("|")
       : menuState.mode === "intro"
         ? "intro/" + floor(menuState.introTime * 24)
-        : ["play", "transit", "climb"].includes(menuState.mode)
+        : ["play"].includes(menuState.mode)
           ? ""
           : [
               menuState.mode,
@@ -82,7 +80,6 @@ function loop(now) {
               menuState.mapLevel,
               menuState.mode==="map" ? [Math.round(menuState.cursorX), Math.round(menuState.cursorY),playState.run.pins.length] : "",
               menuState.mode === "map" ? sceneState.mapHeading : "",
-              menuState.mode === "relay" ? playState.run.relay.turns : 0,
               deviceState.usingPad,
               soundState.enabled,
               soundState.volume,
@@ -112,7 +109,7 @@ function loop(now) {
     renderWorld();
     radar();
     hud();
-  } else if (menuState.mode === "climb" || menuState.mode === "transit") climbScreen();
+  }
   else if (menuState.mode === "cancelLoad") bag();
   else if (menuState.mode === "bag" || menuState.mode === "map") {
     g.save();
@@ -128,9 +125,8 @@ function loop(now) {
     g.restore();
   } else if (menuState.mode === "settings") settingsScreen();
   else if (menuState.mode === "shop") shopScreen();
-  else if (menuState.mode === "relay") relayScreen();
   else result();
-  if (["play", "climb", "transit"].includes(menuState.mode)) damageNotices();
+  if (["play"].includes(menuState.mode)) damageNotices();
   // One final conversion includes illumination, translucent HUD, transitions and screen shake.
   indexed(g, 1280, 720, menuState.mode === "dead" || menuState.mode === "confirmDead");
   if (menuState.mode !== "play") el.style.cursor = under() ? "pointer" : "default";

@@ -13,14 +13,12 @@ import { axis, btn, controller } from "../player/input.js";
 import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../../shared/math.js";
 import { checkDeath, damageCargo, fight } from "../combat/combat.js";
 import { message, start } from "../../core/session.js";
-import { arrive, travel } from "./travel.js";
 import { collectAmmo, fireWeapon } from "../combat/weapons.js";
 import { bagState } from "../inventory/bag.js";
 import { deviceState } from "../player/device.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
-import { transitState } from "./transit.js";
 import { worldState } from "../world/world.js";
 import { menu } from "../../ui/navigation.js";
 

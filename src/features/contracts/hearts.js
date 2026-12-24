@@ -3,6 +3,7 @@ export const heartNames = ["Сердце Настоятеля", "Сердце В
 export function requestHearts(stops, seed) {
   for (const [heart, name] of heartNames.entries()) {
     const choices = stops.filter((s) => s.level === heart);
+    if (!choices.length || stops.every(s => s.level === stops[0].level)) choices.splice(0, choices.length, ...stops.filter(s => !s.request));
     const recipient = choices[seed % choices.length];
     recipient.request = {
       ports: [{side:"left",color:"red"},{side:"top",color:"blue"}], affinity:{requires:{red:1,blue:1},effect:"shield"},

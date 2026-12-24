@@ -29,9 +29,9 @@ function addEnemy(o, id) {
 export function replenishOnEntry(world, from, to) {
   if (!world.zone[from] || world.zone[to] || world.arch.room[to] !== 1) return;
   const { enemies, arch } = world;
-  const boss = enemies.find(e => e.boss);
+  const bosses = enemies.filter(e => e.boss);
   enemies.length = 0;
-  if (boss) enemies.push(boss);
+  enemies.push(...bosses);
   for (const spawn of arch.population) enemies.push({ ...spawn });
   world.shots.length = 0;
 }

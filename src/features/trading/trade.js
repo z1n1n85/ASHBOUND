@@ -36,6 +36,10 @@ function normalizeGun() {
   if (weaponItem(playState.player.gun)) return;
   playState.player.gun = [0, 1, 2].find((k) => weaponItem(k)) ?? 3;
 }
+export function merchantIndex() {
+  const p=playState.player;
+  return worldState.objects?.filter(o=>o.kind==="warden").sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]?.figure ?? 1;
+}
 function atWarden() {
   return withinReach("warden");
 }
@@ -47,7 +51,7 @@ function shopOpen(row = 0) {
   sound(130, 0.6, "triangle", 0.08, 80);
 }
 function offer(index) {
-  const row = stock[worldState.level][index];
+  const row = stock[merchantIndex()][index];
   if (row === medkit) {
     const amount = min(medkit.healing, 100 - playState.player.hp);
     return { q: medkit, price: medkit.price, amount, unavailable: amount <= 0 };
@@ -64,7 +68,7 @@ function offer(index) {
     : ammo
       ? Math.ceil((costs[row] * amount) / ammoPack[k])
       : costs[row];
-  if (!repair && [2, 1, 0][worldState.level] === row) price = floor(price * 0.8);
+  if (!repair && [2, 1, 0][merchantIndex()] === row) price = floor(price * 0.8);
   return { q, ammo, k, existing, amount, repair, unavailable, price };
 }
 function transact(row) {
@@ -152,7 +156,7 @@ function shopKey(k, dx, dy) {
   if (k === "swap") {
     tradeState.discussion = !tradeState.discussion;
     menuState.alertTime = 0;
-    if (tradeState.discussion) playState.run.heard[worldState.level] = true;
+    if (tradeState.discussion) playState.run.heard[merchantIndex()] = true;
     return;
   }
   if (tradeState.discussion) {
@@ -160,7 +164,7 @@ function shopKey(k, dx, dy) {
     return;
   }
   if (dx || dy) {
-    const rows = stock[worldState.level].length;
+    const rows = stock[merchantIndex()].length;
     menuState.selection = (menuState.selection + dy + dx + rows) % rows;
     menuState.alertTime = 0;
   }

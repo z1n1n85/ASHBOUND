@@ -76,9 +76,12 @@ function mapView(x, y, cellSize) {
       sealOf(o, X, Y, 3);
       continue;
     }
-    rect(X - 12, Y - 12, 24, 24, ink);
-    rect(X - 10, Y - 10, 20, 20, milk);
-    label(o === worldState.cliff ? "С" : "Л", X, Y + 1, 17, ink, "center");
+
+  }
+  for (const o of L.arch.landmarks || []) {
+    const X=screenX(o), Y=screenY(o);
+    box(X-7,Y-7,14,14,amber,2);
+    label("◆",X,Y,14,amber,"center");
   }
   for (const o of L.objects)
     if (o.kind === "cache") {
@@ -114,21 +117,10 @@ function mapScreen() {
   relief(689, 13, 567, 687, "vault");
   rect(42, 4, 635, 28, ink);
   let L = worldState.layers[menuState.mapLevel];
-  label(themes[menuState.mapLevel].name.toUpperCase(), 49, 18, 16, milk);
+  label("ПУСТОШЬ", 49, 18, 16, milk);
 
   mapView(48, 46, 627 / N);
-  inscription("КАРТА ВЫСОТ", 722, 53, 31, white);
-  label(keyName("↑ ↓", "КРЕСТОВИНА ↑ ↓"), 1222, 53, 17, ice, "right");
-  for (let i = 0; i < 3; i++) {
-    let z = 2 - i,
-      y = 93 + i * 41;
-    relief(723, y, 500, 37, z === menuState.mapLevel ? "chosen" : "slot");
-    label(floors[z], 740, y + 19, 18, z === menuState.mapLevel ? "#eacf9b" : grey);
-    label(z === worldState.level ? "ВЫ ЗДЕСЬ" : "", 1206, y + 19, 15, milk, "right");
-    hot(723, y, 500, 37, () => {
-      menuState.mapLevel = z;
-    });
-  }
+  inscription("КАРТА ПУСТОШИ", 722, 53, 31, white);
   label("АДРЕСА ГРУЗА", 730, 244, 18, amber);
   let targets = worldState.stops
     .filter((s, j) => bagState.items.some((i) => i.to === j))
@@ -139,9 +131,9 @@ function mapScreen() {
       y = 276 + Math.floor(j / 2) * 34;
     sealOf(s, x, y);
     label(s.name, x + 24, y, 16, milk);
-    label(["−1", "0", "+1"][s.level], x + 206, y, 16, ice, "right");
+
   });
-  label("СТАНЦИИ СЛОЯ", 730, 372, 16, amber);
+  label("СТАНЦИИ", 730, 372, 16, amber);
   L.arch.sites
     .filter((o) => o.kind === "terminal")
     .sort((a, b) => a.mapId - b.mapId)

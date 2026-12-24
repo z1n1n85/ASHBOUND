@@ -9,7 +9,7 @@ import { box, gold, grey, ice, ink, milk, path, rect, red, white } from "../../e
 import { label } from "../../engine/rendering/font.js";
 import { PI, min, round } from "../../shared/math.js";
 import { play } from "../../core/session.js";
-import { offer, shopKey, transact } from "../../features/trading/trade.js";
+import { merchantIndex, offer, shopKey, transact } from "../../features/trading/trade.js";
 import { menuState } from "../menu.js";
 import { holo } from "../components/hologram.js";
 import { playState } from "../../features/player/play.js";
@@ -58,17 +58,17 @@ function equipBox(i, x, y, w, h) {
 
 }
 function shopScreen() {
-  let knight = wardens[worldState.level],
+  let knight = wardens[merchantIndex()],
     tone = knight.tone,
     lines = tradeState.discussion
       ? knight.intro
-      : playState.run.heard[worldState.level]
+      : playState.run.heard[merchantIndex()]
         ? knight.after
         : knight.intro;
   rect(0, 0, 1280, 720, ink);
   g.save();
   g.imageSmoothingEnabled = false;
-  g.drawImage(portraits[worldState.level], 0, 0, 472, 720);
+  g.drawImage(portraits[merchantIndex()], 0, 0, 472, 720);
   g.restore();
   for (let y = 0; y < 720; y += 3) rect(0, y, 472, 1, "#0a0b1030");
   rect(470, 0, 4, 720, tone);
@@ -84,7 +84,7 @@ function shopScreen() {
       ["Сними шлем. Приложи ухо к камню.", "Слышишь? Он остановился вместе с тобой."],
       ["Ищи мой след там, где растут корни.", "На обратном пути пересчитай двери."],
       ["Мы хоронили тебя на рассвете.", "В ящике вместо тела лежало имя."],
-    ][worldState.level];
+    ][merchantIndex()];
     label("— " + knight.question, 521, 223, 22, gold);
     for (let i = 0; i < 2; i++) {
       label(knight.answer[i], 521, 292 + 34 * i, 21, milk);
@@ -95,7 +95,7 @@ function shopScreen() {
     return;
   }
   if (menuState.alertTime > 0) holo(menuState.alert, 827, 193, 610, 30, 17, gold);
-  for (let j = 0; j < stock[worldState.level].length; j++) {
+  for (let j = 0; j < stock[merchantIndex()].length; j++) {
     let { q, ammo, k, existing, amount, repair, unavailable, price } = offer(j);
     let y = 216 + j * 103,
       lit = menuState.selection === j;

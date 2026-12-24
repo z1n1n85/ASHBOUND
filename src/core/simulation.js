@@ -14,14 +14,12 @@ import { axis, btn, controller } from "../features/player/input.js";
 import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../shared/math.js";
 import { checkDeath, damageCargo, fight } from "../features/combat/combat.js";
 import { message, start } from "./session.js";
-import { arrive, travel } from "../features/movement/travel.js";
 import { collectAmmo, fireWeapon } from "../features/combat/weapons.js";
 import { bagState } from "../features/inventory/bag.js";
 import { deviceState } from "../features/player/device.js";
 import { menuState } from "../ui/menu.js";
 import { playState } from "../features/player/play.js";
 import { sceneState } from "../features/world/scene.js";
-import { transitState } from "../features/movement/transit.js";
 import { worldState } from "../features/world/world.js";
 import { menu } from "../ui/navigation.js";
 
@@ -34,24 +32,6 @@ function update(dt) {
   if (menuState.mode === "intro") {
     menuState.introTime += dt;
     if (menuState.introTime >= 15) start();
-    return;
-  }
-  if (menuState.mode === "relay") {
-    if (playState.run.relay.powered && (playState.run.relay.delay -= dt) <= 0)
-      travel(worldState.level ? 0 : 1);
-    return;
-  }
-  if (menuState.mode === "climb") {
-    transitState.climbTime += dt;
-    transitState.climbPhase +=
-      (dt * TAU) / (2.9 - transitState.climb * 0.1 + min(2, transitState.misses) * 0.22);
-    return;
-  }
-  if (menuState.mode === "transit") {
-    doorStep(dt, true);
-    transitState.transit +=
-      dt * (min(transitState.transitFrom, transitState.transitTo) === 0 ? 0.43 : 0.85);
-    if (transitState.transit >= 1) arrive();
     return;
   }
   if(menuState.mode==="map"){

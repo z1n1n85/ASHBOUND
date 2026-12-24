@@ -7,9 +7,16 @@ import { RISE } from "../../content/world/constants.js";
 import { playState } from "../player/play.js";
 import { worldState } from "../world/world.js";
 
+export function terrainHeight(x,y) {
+  const t=worldState.arch.terrain;
+  if(!t)return 0;
+  const a=clamp(x-.5,0,N-2), b=clamp(y-.5,0,N-2), i=floor(a),j=floor(b),u=a-i,v=b-j;
+  return (t[i+j*N]*(1-u)+t[i+1+j*N]*u)*(1-v)+(t[i+(j+1)*N]*(1-u)+t[i+1+(j+1)*N]*u)*v;
+}
 function elevation(x, y, from = 0) {
   let i = floor(x) + N * floor(y),
     r = worldState.arch.ramp[i];
+  if (worldState.arch.terrain) return terrainHeight(x,y);
   if (r) return clamp((2.5 - (x - r.x) * r.vx - (y - r.y) * r.vy) / 4, 0, 1) * RISE;
   return worldState.arch.deck[i] && from > RISE * 0.55 ? RISE : 0;
 }
@@ -45,9 +52,9 @@ function move(o, x, y, r = 0.21) {
   function tryAt(a, b) {
     if (!spaceFree(a, b, r)) return;
     let n = floor(a) + floor(b) * N;
-    if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n])) return;
+    if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n] || (worldState.arch.arena && worldState.arch.arena[n] !== worldState.arch.arena[floor(o.x)+N*floor(o.y)]))) return;
     let h = elevation(a, b, o.z || 0);
-    if (abs(h - (o.z || 0)) > 0.21) return;
+    if (!worldState.arch.terrain && abs(h - (o.z || 0)) > 0.21) return;
     o.x = a;
     o.y = b;
     o.z = h;

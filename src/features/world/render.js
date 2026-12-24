@@ -1,3 +1,4 @@
+import { terrainHeight } from "../movement/collision.js";
 import { cameraTilt, hoverHeight, shotOffset } from "../movement/aim.js";
 import { drawTowers } from "../../generation/artwork/spires.js";
 import { drawPosts } from "../../generation/artwork/signs.js";
@@ -23,7 +24,6 @@ import { bagState } from "../inventory/bag.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "./scene.js";
-import { transitState } from "../movement/transit.js";
 import { worldState } from "./world.js";
 
 // Sky pixels normally retain the first wall's depth to hide distant sprites.
@@ -145,6 +145,15 @@ function surfaces(dx, dy, eye, hor, F) {
     towerDepth.fill(Infinity);
     drawTowers(quad, worldState.arch.sites, playState.player, dx, dy, W / (2 * F));
     towers = false;
+  }
+  if(worldState.arch.terrain){
+    const px=playState.player.x,py=playState.player.y;
+    for(let y=max(0,floor(py)-28);y<min(N-1,floor(py)+29);y++)for(let x=max(0,floor(px)-28);x<min(N-1,floor(px)+29);x++){
+      const n=x+y*N;
+      if(worldState.walls[n] || (x+.5-px)*dx+(y+.5-py)*dy < -2)continue;
+      const pt=(a,b)=>[a,b,terrainHeight(a,b)];
+      quad([pt(x,y),pt(x+1,y),pt(x+1,y+1),pt(x,y+1)],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+    }
   }
   drawPosts(quad, worldState, playState, dx, dy, eye, W / (2 * F));
   for (let a of worldState.arch.rooms) {
@@ -289,8 +298,7 @@ const skyOffsets = new Int32Array(H);
 function renderWorld() {
   const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
-    eye = 0.51 + (playState.player.z || 0) - 0.32 * down,
-    ride = menuState.mode === "transit" && min(transitState.transitTo, transitState.transitFrom) === 0;
+    eye = 0.51 + (playState.player.z || 0) - 0.32 * down;
   let dx = cos(playState.player.angle),
     dy = sin(playState.player.angle),
     cx = -dy / F,
@@ -299,7 +307,6 @@ function renderWorld() {
       H / 2 +
         F * Math.tan(playState.aim) -
         49 * down +
-        (ride ? sin(transitState.transit * 34) * 1.5 : 0) +
         sin(playState.walk * 2) * playState.moving * 1.8 +
         sceneState.kick * 3 +
         (sceneState.shake > 0 ? (Math.random() - 0.5) * sceneState.shake * 55 : 0),
@@ -314,7 +321,7 @@ function renderWorld() {
       skyOffsets[y] = 1800 * clamp(round(skyline + (y - hor) * min(1, skyline / max(1, hor))), 0, 239);
   }
   for (let y = max(0, hor + 1); y < H; y++) {
-    let d = (F * eye) / (y - hor),
+    let d = (F * max(.05,eye)) / (y - hor),
       sx = cx * d,
       sy = cy * d,
       x0 = playState.player.x + dx * d - sx * mid,
@@ -347,7 +354,7 @@ function renderWorld() {
               : 0x324072
           : ((f >> 1) & 0x7f7f7f) + (z === 0 ? 0x2a4010 : z === 2 ? 0x16202a : 0x141427);
       }
-      depthMap[i] = d;
+      depthMap[i] = worldState.arch.terrain ? Infinity : d;
       buf[i] = tint(f, occ ? light * 0.55 : light, hz);
     }
   }
@@ -362,8 +369,8 @@ function renderWorld() {
         N * floor(playState.player.y + vy * (d + 0.00001)),
       // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
       height = crypt ? vault : worldState.arch.high[idx] || 3,
-      top = hor - size * (height - eye),
-      bottom = hor + size * eye,
+      top = hor - size * (height + (worldState.arch.terrain?.[idx] || 0) - eye),
+      bottom = hor + size * (eye - (worldState.arch.terrain?.[idx] || 0)),
       y0 = clamp(Math.ceil(top), 0, H),
       y1 = min(H, Math.ceil(bottom));
     zBuf[x] = d;
@@ -383,7 +390,7 @@ function renderWorld() {
       const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
       for (let y = 0; y < y0; y++) {
         const px = sceneState.skyData[sx + skyOffsets[y]];
-        depthMap[x + y * W] = d;
+        depthMap[x + y * W] = worldState.arch.terrain ? Infinity : d;
         buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
       }
     }
@@ -396,22 +403,12 @@ function renderWorld() {
       depthMap[x + y * W] = d;
       let l =
           floor(
-            ((y - top) * 64) / size + (ride && hit.id === 13 ? sin(transitState.transit * PI) * 6 : 0),
+            ((y - top) * 64) / size,
           ) & 63,
         f = crypt && worldState.arch.high[idx] === 3 && y < top + (vault - 3) * size
           ? sceneState.tex[17][u + l * 64]
           : a[u + l * 64],
         lit = (f & 255) > 202 || ((f >> 8) & 255) > 188;
-      if (
-        ride &&
-        hit.id === 13 &&
-        abs(
-          ((l + 256 + floor(256 * (transitState.transitTo === 0 ? -1 : 1) * transitState.transit)) &
-            63) -
-            28,
-        ) < 3
-      )
-        f = 0x65eaff;
       buf[x + y * W] = tint(f, lit ? 1.17 : light * (l > 59 ? 0.79 : 1), hz);
     }
   }
@@ -439,13 +436,13 @@ function renderWorld() {
       (o.kind === "loot" && d < 0.57) ||
       ((o.kind === "flora" || o.kind==="switch") && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
-      (["terminal", "cartograph", "cliff", "lift"].includes(o.kind) && d < 0.49)
+      (["terminal", "cartograph"].includes(o.kind) && d < 0.49)
     )
       continue;
     let scale = F / d,
       x = round(mid + o.proj * scale),
       base = hor + scale * (eye - (o.kind ? o.z || 0 : 0));
-    if (o === worldState.cliff || (o.kind === "warden" && d < 0.48)) continue;
+    if (o.kind === "warden" && d < 0.48) continue;
     if (!o.kind) {
       let py = round(base - scale * o.z);
       if (x >= 0 && x < W && py >= 0 && py < H && d < depthMap[x + W * py])
@@ -454,7 +451,7 @@ function renderWorld() {
     }
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
-      terminal = ["terminal", "cartograph", "cliff", "lift"].includes(o.kind),
+      terminal = ["terminal", "cartograph"].includes(o.kind),
       a = o.boss
         ? o.frames[o.attack > 0 ? 1 : 0]
         : enemy && o.frames
