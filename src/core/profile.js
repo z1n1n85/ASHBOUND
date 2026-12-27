@@ -28,7 +28,7 @@ function score() {
 function saveBest() {
   profileState.best = max(profileState.best, score());
   try {
-    localStorage.setItem("mgBestUntimed", profileState.best);
+    localStorage.setItem("mgBestUntimed", String(profileState.best));
   } catch {}
 }
 

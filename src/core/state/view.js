@@ -11,6 +11,6 @@ export function setFov(degrees) {
   if (!Number.isFinite(degrees)) return;
   viewState.fov = Math.max(normalFov, Math.min(maxFov, Math.round(degrees)));
   try {
-    localStorage.setItem("ashFov", viewState.fov);
+    localStorage.setItem("ashFov", String(viewState.fov));
   } catch {}
 }

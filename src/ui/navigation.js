@@ -25,6 +25,7 @@ function settings() {
   menuState.settingsTab = 0;
   menu("settings");
 }
+/** @returns {Array<[string, () => void]>} */
 function opts() {
   if (menuState.mode === "cancelLoad")
     return [
@@ -80,8 +81,8 @@ function act(k) {
     return;
   }
   sound(k === "yes" ? 460 : 270, 0.06, "triangle", 0.07);
-  let dx = +(k === "right") - (k === "left"),
-    dy = +(k === "down") - (k === "up");
+  let dx = +(k === "right") - +(k === "left"),
+    dy = +(k === "down") - +(k === "up");
   if (menuState.mode === "contact") return contactKey(k, dx || dy);
   if (menuState.mode === "shop") {
     shopKey(k, dx, dy);

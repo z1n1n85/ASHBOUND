@@ -10,7 +10,7 @@ export function courts(B, nodes, level) {
     nodes.filter((o) => w.zone[cell(o)] === 1 && excluded.every((q) => dist(o, q) > 6)),
   );
   B.courts = [];
-  for (const [id, frames] of courtArt(level).entries()) {
+  for (const [id, frames] of courtArt().entries()) {
     const o = free
       .sort(
         (a, b) =>

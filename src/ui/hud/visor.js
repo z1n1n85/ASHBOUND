@@ -19,13 +19,15 @@ function mount(right, bottom, w, h, light) {
     c.beginPath();
     c.moveTo(x, y);
     c.bezierCurveTo(u, y, u, v, a, b);
-    for (const [width, col, dash] of [
+    /** @type {Array<[number,number,number[]]>} */
+    const strokes=[
       [10, 0, []],
       [8, 4, []],
       [7, 2, [2, 2]],
       [4, 7, [2, 2]],
       [2, 8, [1, 7]],
-    ]) {
+    ];
+    for (const [width,col,dash] of strokes) {
       c.lineWidth = width;
       c.strokeStyle = palette[col];
       c.setLineDash(dash);

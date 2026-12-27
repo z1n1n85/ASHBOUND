@@ -19,7 +19,7 @@ export function movePlayer(dt) {
     m = max(1, hypot(x, y));
   x /= m;
   y /= m;
-  playState.brace = deviceState.mouseAim || key("KeyC") || btn(6);
+  playState.brace = deviceState.mouseAim || !!key("KeyC") || btn(6);
   playState.lean = updateLean(playState.lean, bagState.bias, playState.brace, dt);
   let turn = axis(2);
   playState.player.angle = wrap(

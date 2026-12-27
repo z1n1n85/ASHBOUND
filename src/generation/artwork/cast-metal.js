@@ -70,7 +70,7 @@ export function castMetal(w, h, draw) {
   const pixels = new Uint32Array(bytes.buffer);
   const mask = new Uint8Array(pixels.length);
   for (let i = 0; i < pixels.length; i++) {
-    mask[i] = bytes[4 * i + 3] >= 128;
+    mask[i] = bytes[4 * i + 3] >= 128 ? 1 : 0;
     const grit = (random() - 0.5) * 23 + (((i % w) ^ Math.floor(i / w)) & 1 ? 7 : -7);
     for (let j = 0; j < 3; j++) bytes[4 * i + j] += grit;
   }

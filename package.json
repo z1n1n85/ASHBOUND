@@ -10,12 +10,21 @@
     "build": "node tools/build.mjs",
     "test": "node --test",
     "assets:build": "node tools/atlases.mjs",
-    "assets:check": "node tools/atlases.mjs --check"
+    "assets:check": "node tools/atlases.mjs --check",
+    "lint": "eslint src tools tests eslint.config.js --max-warnings 0",
+    "typecheck": "tsc -p jsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run assets:check",
+    "smoke": "node tools/smoke.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "pngjs": "7.0.0"
+    "@eslint/js": "9.39.2",
+    "eslint": "9.39.2",
+    "globals": "16.4.0",
+    "playwright-core": "1.65.1",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
   }
 }

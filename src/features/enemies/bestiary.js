@@ -5,6 +5,7 @@ import { abs, dist, round } from "../../shared/math.js";
 import { rand } from "../../shared/random.js";
 import { worldState } from "../world/world.js";
 
+/** @param {{zone: Uint8Array, enemies: Array<{x:number,y:number,z?:number,[key:string]:unknown}>}} target */
 function addEnemy(o, id, target = worldState, random = rand) {
   let tier = target.zone[cell(o)],
     type = species[id];

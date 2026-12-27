@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 const root = new URL("../", import.meta.url);
 const read = (file) => readFile(new URL(file, root));
 export const output = "dist/atlases/";
-const order = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+const order = ({ meta: a }, { meta: b }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 // One-pixel transparent gutters. Copy RGBA bytes directly, including RGB under zero alpha.
 export function pack(frames) {

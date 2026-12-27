@@ -51,5 +51,5 @@ export function damageCargo(v, crash = v >= 6) {
         old.until = playState.time + 3;
       } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
     }
-  bagState.perks = evaluatePack(bagState.dropped ? [] : bagState.items, playState.player.ammo);
+  bagState.perks = evaluatePack(bagState.dropped ? [] : bagState.items);
 }

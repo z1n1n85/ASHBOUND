@@ -200,7 +200,7 @@ export function setVolume(value) {
   scoreMusic();
   try {
     localStorage.setItem("mgSound", soundState.enabled ? "1" : "0");
-    localStorage.setItem("ashVolume", soundState.volume);
+    localStorage.setItem("ashVolume", String(soundState.volume));
   } catch {}
 }
 export function toggleMusic() {
