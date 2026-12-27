@@ -103,7 +103,7 @@ export function installInput() {
       if (k === "go" && menuState.mode !== "bag") k = "yes";
       let old = menuState.mode;
       act(k);
-      if (old !== "play" && menuState.mode === "play" && deviceState.unlockOnNext) lock();
+      if (old !== "play" && menuState.mode === "play" && deviceState.unlockOnNext) lock(el);
     }
   });
   window.addEventListener("keyup", (e) => {
@@ -160,7 +160,7 @@ export function installInput() {
     deviceState.usingPad = false;
     if (menuState.mode === "play") {
       if (document.pointerLockElement !== el) {
-        lock();
+        lock(el);
         return;
       }
       if (e.button === 0) deviceState.mouseFire = true;
@@ -181,7 +181,7 @@ export function installInput() {
     if (a) {
       sound(430, 0.075);
       a.f();
-      if (menuState.mode === "play") lock();
+      if (menuState.mode === "play") lock(el);
     }
   };
   window.addEventListener("mouseup", (e) => {

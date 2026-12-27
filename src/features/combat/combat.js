@@ -1,9 +1,8 @@
 import { behaviour, leap } from "../enemies/sovereigns.js";
-import { orb } from "../../generation/artwork/load.js";
 import { enemyDamage, species } from "../../content/enemies/enemies.js";
 import { sound } from "../audio/audio.js";
 import { elevation, hitsPost, move, spaceFree } from "../movement/collision.js";
-import { amber } from "../../engine/rendering/draw.js";
+import { amber } from "../../engine/rendering/colors.js";
 import { N, cell, center } from "../world/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../../shared/math.js";
 import { rand } from "../../shared/random.js";
@@ -111,9 +110,7 @@ function fight(dt) {
       e.saw = false;
       continue;
     }
-    let seen =
-      d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) &&
-      clear(playState.player, e);
+    let seen = d < (e.boss ? 13 : dark ? 14 : e.tier === 1 ? 7.2 : 10.8) && clear(playState.player, e);
     if (seen) {
       if (!e.saw) e.cd = max(e.cd, 0.6 + 0.08 * e.id);
       e.active = 6;
@@ -151,7 +148,6 @@ function fight(dt) {
           damage: enemyDamage(type, e.tier, true),
           vx: cos(a) * type.shot,
           vy: sin(a) * type.shot,
-          art: orb,
           size: e.id === 3 ? 0.41 : 0.23,
           kind: "ball",
           life: 3,
@@ -175,9 +171,17 @@ function fight(dt) {
       move(e, cos(a) * speed, sin(a) * speed, 0.23);
     }
     for (let f of worldState.enemies)
-      if (!f.sentry && f !== e && abs((e.z || 0) - (f.z || 0)) < 0.6 && abs(f.x - e.x) < 0.55 && abs(f.y - e.y) < 0.55 && dist(f, e) < 0.56)
+      if (
+        !f.sentry &&
+        f !== e &&
+        abs((e.z || 0) - (f.z || 0)) < 0.6 &&
+        abs(f.x - e.x) < 0.55 &&
+        abs(f.y - e.y) < 0.55 &&
+        dist(f, e) < 0.56
+      )
         move(e, (e.x - f.x) * dt * 3, (e.y - f.y) * dt * 3);
-    if (d < 0.58 && abs((e.z || 0) - (playState.player.z || 0)) < 0.6) move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
+    if (d < 0.58 && abs((e.z || 0) - (playState.player.z || 0)) < 0.6)
+      move(e, (e.x - playState.player.x) * dt * 5, (e.y - playState.player.y) * dt * 5);
   }
   for (let o of worldState.shots) {
     o.x += dt * o.vx;

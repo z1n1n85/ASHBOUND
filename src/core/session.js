@@ -1,6 +1,4 @@
 import { leaveRemains } from "../features/exploration/remains.js";
-import { stationArt } from "../generation/artwork/metal.js";
-import { heavens, worldArt } from "../generation/artwork/world.js";
 import { max } from "../shared/math.js";
 import { makeLayers } from "../generation/world/layers.js";
 import { ammoItem, equipment, normalizeGun } from "../features/trading/trade.js";
@@ -40,11 +38,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   ];
   tradeState.purchase = null;
 
-  for (let z of [1]) {
-    worldArt(z);
-    heavens[z] = sceneState.skyData;
-  }
-  stationArt();
   installWorld(makeLayers(seed));
   const o = worldState.stops[0],
     angle = facingExit(o);

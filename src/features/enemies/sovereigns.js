@@ -1,4 +1,3 @@
-import { hearts, tokens } from "../../generation/artwork/load.js";
 import { cell, center, D, N } from "../world/grid.js";
 import { geometry } from "../../engine/physics/geometry.js";
 import { sound } from "../audio/audio.js";
@@ -11,22 +10,25 @@ export function legacy(e) {
   const { z, relic, effect } = e.boss;
   const item = w.stops.find((s) => s.request?.heart === z).request;
   w.objects.push({
-    x: e.x, y: e.y, z: e.z || 0, kind: "heart", size: 0.6, art: hearts[z], item,
+    x: e.x,
+    y: e.y,
+    z: e.z || 0,
+    kind: "heart",
+    size: 0.6,
+    item,
   });
-  const offset = D.map((d) => cell(e) + d).find((n) =>
-    !w.walls[n] && w.zone[n] && !w.arch.ramp[n]);
+  const offset = D.map((d) => cell(e) + d).find((n) => !w.walls[n] && w.zone[n] && !w.arch.ramp[n]);
   w.objects.push({
     ...(offset ? center(offset) : { x: e.x, y: e.y }),
     z: e.z || 0,
     kind: "relic",
     size: 0.53,
-    art: tokens[z],
     item: {
       name: relic,
       effect,
       equip: "relic",
-      ports: [{side:"right",color:z === 1 ? "blue" : "red"}],
-      affinity: {requires: {[z === 1 ? "blue" : "red"]:1}, effect:"relic"},
+      ports: [{ side: "right", color: z === 1 ? "blue" : "red" }],
+      affinity: { requires: { [z === 1 ? "blue" : "red"]: 1 }, effect: "relic" },
       relic: z,
       w: 1,
       h: 1,
@@ -54,9 +56,12 @@ export function leap(e, goal, dt) {
     const distance = Math.hypot(goal.x - e.x, goal.y - e.y);
     const length = Math.min(4.4, Math.max(0, distance - 0.6));
     const duration = Math.max(0.31, length / e.boss.speed);
-    e.jump = { age: -0.22, duration,
-      vx: (goal.x - e.x) * length / (duration * (distance || 1)),
-      vy: (goal.y - e.y) * length / (duration * (distance || 1)) };
+    e.jump = {
+      age: -0.22,
+      duration,
+      vx: ((goal.x - e.x) * length) / (duration * (distance || 1)),
+      vy: ((goal.y - e.y) * length) / (duration * (distance || 1)),
+    };
     sound(88, 0.22, "sawtooth", 0.08, 155);
   }
   const j = e.jump;
@@ -89,8 +94,12 @@ export function behaviour(e, d, dt, visible) {
     }
     if (e.active <= 0 && (!visible || d > 10)) {
       if (!e.goal || dist(e, e.goal) < 0.65 || t > e.change) {
-        const points = w.arch.courts
-          .filter((o) => w.arch.spawnClear[cell(o)] && (!w.arch.arena || w.arch.arena[cell(o)] === e.arenaId) && dist(e, o) > 4);
+        const points = w.arch.courts.filter(
+          (o) =>
+            w.arch.spawnClear[cell(o)] &&
+            (!w.arch.arena || w.arch.arena[cell(o)] === e.arenaId) &&
+            dist(e, o) > 4,
+        );
         e.goal = points.length ? points[Math.floor(e.phase++) % points.length] : null;
         e.change = t + 18;
       }

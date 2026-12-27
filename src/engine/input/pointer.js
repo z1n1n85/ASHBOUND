@@ -1,5 +1,3 @@
-import { el } from "../rendering/canvas.js";
-
 function fullscreen() {
   try {
     (document.fullscreenElement
@@ -8,15 +6,15 @@ function fullscreen() {
     ).catch(() => {});
   } catch {}
 }
-function lock() {
+function lock(el) {
   try {
     el.requestPointerLock()?.catch(() => {});
   } catch {}
 }
 export function releasePointer() {
-  if (document.pointerLockElement) document.exitPointerLock();
+  if (globalThis.document?.pointerLockElement) document.exitPointerLock();
 }
 export function captured() {
-  return !!document.pointerLockElement;
+  return !!globalThis.document?.pointerLockElement;
 }
 export { fullscreen, lock };

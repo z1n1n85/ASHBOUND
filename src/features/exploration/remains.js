@@ -1,4 +1,3 @@
-import { echo, satchel } from "../../generation/artwork/load.js";
 import { center } from "../world/grid.js";
 import { dist } from "../../shared/math.js";
 import { rand, pick } from "../../shared/random.js";
@@ -29,7 +28,6 @@ export function leaveRemains() {
   game.run.coins -= coins;
   const cache = {
     kind: "cache",
-    art: satchel,
     size: 0.72,
     x: p.x,
     y: p.y,
@@ -49,7 +47,7 @@ export function leaveRemains() {
         dist(p, center(i)) <= 5 &&
         !w.enemies.some((e) => dist(e, center(i)) < 1.2),
     );
-    if (n >= 0) addEnemy({ ...center(n), frames: echo, echo: true }, 1);
+    if (n >= 0) addEnemy({ ...center(n), echo: true }, 1);
   }
   return cache;
 }

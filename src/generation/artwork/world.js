@@ -14,7 +14,6 @@ const W = 512,
   buf = new Uint32Array(frame.data.buffer),
   zBuf = new Float32Array(W);
 
-const heavens = [];
 function worldArt(stage) {
   const th = themes[stage],
     r = rng(711 + stage),
@@ -89,4 +88,4 @@ function worldArt(stage) {
 
 // Small pixel sprites are drawn in mirrored halves, with separate walking frames.
 
-export { H, W, buf, frame, heavens, v, view, worldArt, zBuf };
+export { H, W, buf, frame, v, view, worldArt, zBuf };

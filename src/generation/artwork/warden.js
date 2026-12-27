@@ -150,8 +150,8 @@ function helmet(original, figure, turn) {
   return ctx.canvas;
 }
 
-export function wardenFrame(warden, player, time) {
-  const { art, figure } = warden;
+export function wardenFrame(warden, player, time, art) {
+  const { figure } = warden;
   const rig = rigs.get(art) ?? makeRig(art, figure);
   const { base, frame, weight, joint, heads } = rig;
   const turn = gaze(warden, player, time);

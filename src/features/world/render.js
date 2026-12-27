@@ -3,7 +3,21 @@ import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../../generation/artwork/warden.js";
 import { terminalFrame } from "../../generation/artwork/terminals.js";
-import { beings, lords, lootArt, cartridges } from "../../generation/artwork/load.js";
+import {
+  beings,
+  lords,
+  lootArt,
+  cartridges,
+  echo,
+  orb,
+  satchel,
+  tokens,
+  hearts,
+  cartograph,
+  housings,
+  knightIcons,
+  monumentImages,
+} from "../../generation/artwork/load.js";
 import { H, W, buf, frame, v, zBuf } from "../../generation/artwork/world.js";
 import { focalLength } from "../../core/state/view.js";
 import { species } from "../../content/enemies/enemies.js";
@@ -18,6 +32,40 @@ import { worldState } from "./world.js";
 import { surfaces, skylineY } from "./surfaces.js";
 import { foreground } from "./foreground.js";
 
+// Only rendering resolves game objects into canvas frames.
+function objectFrame(o, d, time) {
+  switch (o.kind) {
+    case "mob": {
+      if (o.boss) return lords[o.boss.z][o.attack > 0 ? 1 : 0];
+      const reacting = o.attack > 0 || o.hurt > 0;
+      if (o.echo) return echo[reacting ? 1 : floor(time * 3) % 2];
+      const walking = o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2));
+      const step = walking && o.id < 3 ? floor(time * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1 : 0;
+      return beings[o.id * 2 + (reacting ? 1 : step)];
+    }
+    case "ball":
+      return orb;
+    case "warden":
+      return knightIcons[o.figure];
+    case "cartograph":
+      return cartograph[floor(time * 5) % cartograph.length];
+    case "terminal":
+      return housings[0];
+    case "monument":
+      return monumentImages[o.id];
+    case "cache":
+    case "backpack":
+      return satchel;
+    case "relic":
+      return tokens[o.item.relic];
+    case "heart":
+      return hearts[o.item.heart];
+    case "loot":
+      return o.id === 0 ? cartridges[o.ammo] : lootArt[o.id];
+    default:
+      return o.frames ? o.frames[floor(time * 5) % o.frames.length] : o.art;
+  }
+}
 function windStreaks(dx, dy, hor) {
   const t = playState.gameTime,
     drift = worldState.windHere;
@@ -206,26 +254,7 @@ function renderWorld() {
     let enemy = o.kind === "mob",
       ball = o.kind === "ball",
       terminal = ["terminal", "cartograph"].includes(o.kind),
-      a = o.boss
-        ? lords[o.boss.z][o.attack > 0 ? 1 : 0]
-        : enemy && o.frames
-          ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]
-          : enemy
-            ? beings[
-                o.id * 2 +
-                  (o.attack > 0 || o.hurt > 0
-                    ? 1
-                    : (o.beat || (o.active > 0 && !o.sentry && (o.id !== 1 || d > 4.2))) && o.id < 3
-                      ? floor(playState.gameTime * (o.id === 2 ? 3.2 : 4.4) + o.phase) & 1
-                      : 0)
-              ]
-            : o.frames
-              ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
-              : o.kind === "loot"
-                ? o.id === 0
-                  ? cartridges[o.ammo]
-                  : lootArt[o.id]
-                : o.art;
+      a = objectFrame(o, d, playState.gameTime);
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
     const hover = enemy ? hoverHeight(o, playState.gameTime) : 0;
@@ -286,9 +315,9 @@ function renderWorld() {
     v.globalAlpha = o.boss ? 1 : max(0.85, 1 - d * 0.008) * (terminal ? min(1, (d - 0.46) * 2) : 1);
     const image =
       o.kind === "warden"
-        ? wardenFrame(o, playState.player, playState.gameTime)
+        ? wardenFrame(o, playState.player, playState.gameTime, a)
         : o.kind === "terminal" && d < 5
-          ? terminalFrame(o, playState.gameTime)
+          ? terminalFrame(o, playState.gameTime, a)
           : a;
     v.drawImage(image, left, y, w, h);
     v.globalAlpha = 1;
