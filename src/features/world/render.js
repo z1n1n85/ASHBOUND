@@ -1,4 +1,4 @@
-import { terrainHeight } from "../movement/collision.js";
+import { terrainHeight, elevation } from "../movement/collision.js";
 import { cameraTilt, hoverHeight, shotOffset } from "../movement/aim.js";
 import { drawTowers } from "../../generation/artwork/spires.js";
 import { drawPosts } from "../../generation/artwork/signs.js";
@@ -163,13 +163,13 @@ function surfaces(dx, dy, eye, hor, F) {
     )
       continue;
     let x = a.x,
-      y = a.y;
+      y = a.y, base = terrainHeight(x,y);
     quad(
       [
-        [x - 3.5, y - 3.5, 1.33],
-        [x + 3.5, y - 3.5, 1.33],
-        [x + 3.5, y + 3.5, 1.33],
-        [x - 3.5, y + 3.5, 1.33],
+        [x - 3.5, y - 3.5, base + 1.33],
+        [x + 3.5, y - 3.5, base + 1.33],
+        [x + 3.5, y + 3.5, base + 1.33],
+        [x - 3.5, y + 3.5, base + 1.33],
       ],
       a.type === 2 ? 18 : 17,
       5,
@@ -181,7 +181,7 @@ function surfaces(dx, dy, eye, hor, F) {
       let ux = d.d % N,
         uy = Math.trunc(d.d / N);
       function pt(t, h, q = 0) {
-        return [d.x - uy * t + q * ux, d.y + ux * t + q * uy, h];
+        return [d.x - uy * t + q * ux, d.y + ux * t + q * uy, base + h];
       }
       // The door normal points away from the shelter, regardless of camera angle.
       const outside = (playState.player.x - d.x) * ux + (playState.player.y - d.y) * uy > 0;
@@ -223,6 +223,13 @@ function surfaces(dx, dy, eye, hor, F) {
   }
   for (let h of worldState.arch.halls) {
     if (dx * (h.x - playState.player.x) + dy * (h.y - playState.player.y) < -5) continue;
+    if(h.custom){
+      for(let j=-1;j<=2;j++)for(let i=-1;i<=0;i++){
+        const x=h.x+i-.5,y=h.y+j*h.vy-.5;
+        const pt=(a,b)=>[a,b,terrainHeight(a,b)+clamp((2.5-(b-h.y)*h.vy)/4,0,1)*RISE];
+        quad([pt(x,y),pt(x+1,y),pt(x+1,y+1),pt(x,y+1)],19,1,1,0,1.33);
+      }continue;
+    }
     let pt = (x, y, z) => [h.x + x * h.ux + y * h.vx, h.y + x * h.uy + y * h.vy, z];
     let a = -3.5,
       b = -1.5,
@@ -242,7 +249,7 @@ function surfaces(dx, dy, eye, hor, F) {
   for (const { x, y, w, h } of worldState.arch.slabs) {
     const rx = x + w / 2 - playState.player.x, ry = y + h / 2 - playState.player.y;
     if (dx * rx + dy * ry < -(abs(dx) * w + abs(dy) * h) / 2) continue;
-    const top = RISE, low = top - 0.115;
+    const top = terrainHeight(x+.5,y+.5)+RISE, low = top - 0.115;
     const z = eye >= top ? top : low;
     quad([[x,y,z], [x+w,y,z], [x+w,y+h,z], [x,y+h,z]], 20, w, h, 0, z === top ? 1.24 : 0.63);
     for (const j of [y, y+h])
@@ -294,7 +301,8 @@ function windStreaks(dx, dy, hor) {
   }
 }
 
-const skyOffsets = new Int32Array(H);
+// Temporary flat sky: ABGR pixel format (#080d19).
+const FLAT_SKY = 0xff190d08;
 function renderWorld() {
   const F = focalLength(W);
   let down = playState.fall > 0 ? min(1, (1.24 - playState.fall) * 4.6, playState.fall / 0.65) : 0,
@@ -313,13 +321,7 @@ function renderWorld() {
     ),
     mid = W / 2;
   const crypt = worldState.level === 0, vault = 3.25;
-  const skyRow = round(1800 * (playState.player.angle / TAU + 1)),
-    boost = sceneState.flash > 0 ? 0.46 : 0;
-  if (!crypt) {
-    const skyline = worldState.level === 2 ? 204 : 230;
-    for (let y = 0; y < H; y++)
-      skyOffsets[y] = 1800 * clamp(round(skyline + (y - hor) * min(1, skyline / max(1, hor))), 0, 239);
-  }
+  const boost = sceneState.flash > 0 ? 0.46 : 0;
   for (let y = max(0, hor + 1); y < H; y++) {
     let d = (F * max(.05,eye)) / (y - hor),
       sx = cx * d,
@@ -387,11 +389,9 @@ function renderWorld() {
           ((edge ? 0.32 : 0.69) + boost) / (1 + depth * 0.09), min(0.65, depth * 0.033));
       }
     } else {
-      const sx = (skyRow + round((Math.atan((x - mid) / F) * 1800) / TAU)) % 1800;
       for (let y = 0; y < y0; y++) {
-        const px = sceneState.skyData[sx + skyOffsets[y]];
         depthMap[x + y * W] = worldState.arch.terrain ? Infinity : d;
-        buf[x + y * W] = worldState.level === 2 ? tint(px, 1.08, 0.06) : px;
+        buf[x + y * W] = FLAT_SKY;
       }
     }
     skylineY[x] = y0;

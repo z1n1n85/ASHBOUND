@@ -16,9 +16,9 @@ export function terrainHeight(x,y) {
 function elevation(x, y, from = 0) {
   let i = floor(x) + N * floor(y),
     r = worldState.arch.ramp[i];
-  if (worldState.arch.terrain) return terrainHeight(x,y);
-  if (r) return clamp((2.5 - (x - r.x) * r.vx - (y - r.y) * r.vy) / 4, 0, 1) * RISE;
-  return worldState.arch.deck[i] && from > RISE * 0.55 ? RISE : 0;
+  const base = terrainHeight(x,y);
+  if (r) return base + clamp((2.5 - (x - r.x) * r.vx - (y - r.y) * r.vy) / 4, 0, 1) * RISE;
+  return base + (worldState.arch.deck[i] && from - base > RISE * 0.55 ? RISE : 0);
 }
 function doorStep(dt, shut = false) {
   for (let d of worldState.arch.doors) {
@@ -54,7 +54,7 @@ function move(o, x, y, r = 0.21) {
     let n = floor(a) + floor(b) * N;
     if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n])) return;
     let h = elevation(a, b, o.z || 0);
-    if (!worldState.arch.terrain && abs(h - (o.z || 0)) > 0.21) return;
+    if (abs(h - (o.z || 0)) > 0.21) return;
     o.x = a;
     o.y = b;
     o.z = h;
@@ -77,7 +77,7 @@ function visible(a, b) {
       hitsPost(x, y, elev) ||
       worldState.arch.shutter[i]?.open < 0.79 ||
       (worldState.arch.ramp[i] && elev < elevation(x, y)) ||
-      (worldState.arch.deck[i] && abs(elev - (RISE - 0.055)) < 0.108)
+      (worldState.arch.deck[i] && abs(elev - (terrainHeight(x,y) + RISE - 0.055)) < 0.108)
     )
       return false;
   }

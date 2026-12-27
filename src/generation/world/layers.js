@@ -71,6 +71,7 @@ function makeLayers() {
           size: 1.04,
         });
       }
+    for(const o of worldState.objects)o.z=worldState.arch.terrain?.[Math.floor(o.x)+N*Math.floor(o.y)]||0;
     worldState.layers[z] = {
       walls: worldState.walls,
       ground: worldState.ground,

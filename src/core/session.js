@@ -61,6 +61,7 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     x: o.x - 2 * dx - 0.85 * dy,
     y: o.y - 2 * dy + 0.85 * dx,
     angle,
+    z: o.z || 0,
     hp: 100,
     armor: 25,
     stamina: 100,
@@ -143,6 +144,7 @@ function respawn() {
   setLevel(s.level);
   playState.player.x = s.x;
   playState.player.y = s.y;
+  playState.player.z = s.z || 0;
   playState.player.angle = facingExit(playState.player);
   playState.player.hp = 100;
   playState.player.stability = 100;
