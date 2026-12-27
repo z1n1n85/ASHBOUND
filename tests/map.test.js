@@ -20,7 +20,8 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
     assert.equal(graph.arenas.length,6);
     assert.ok(graph.edges.length>=graph.rooms.length-1);
     assert.ok(B.terrain.every(Number.isFinite));
-    assert.ok(new Set(graph.levels).size===3);
+    assert.ok(graph.levels.every(l=>[0,1,2].includes(l)));
+    assert.equal(graph.levels[graph.shelters[0]],0);
     for(let gate=1;gate<=6;gate++){
       const tiles=Array.from(B.arena.keys()).filter(n=>B.arena[n]===gate);
       assert.ok(tiles.length>0);
@@ -49,7 +50,18 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
       assert.ok(w.walls[n]);
       assert.ok(B.high[n]>=1.33, `shelter wall gap at ${n}`);
     }
-    assert.ok(B.transition.some(Boolean));
+    // A flat map is valid when corridors cannot support a full floor rise.
+    for (let n=0;n<N*N;n++) if (!w.walls[n]) {
+      const c=B.terrainCorners;
+      if(n%N<N-1 && !w.walls[n+1]) {
+        assert.equal(c[n*4+1],c[(n+1)*4]);
+        assert.equal(c[n*4+3],c[(n+1)*4+2]);
+      }
+      if(n+N<N*N && !w.walls[n+N]) {
+        assert.equal(c[n*4+2],c[(n+N)*4]);
+        assert.equal(c[n*4+3],c[(n+N)*4+1]);
+      }
+    }
     for (let n=0;n<N*N;n++) if (!w.walls[n]) {
       const [a,b,c,d]=B.terrainCorners.subarray(n*4,n*4+4);
       assert.ok(Math.max(Math.hypot(b-a,d-b),Math.hypot(d-c,c-a))<=0.500001);

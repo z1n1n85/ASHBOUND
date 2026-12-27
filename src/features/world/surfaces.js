@@ -133,7 +133,32 @@ function surfaces(dx, dy, eye, hor, F) {
   }
   if(worldState.arch.terrain){
     const px=playState.player.x,py=playState.player.y;
-    for(let y=max(0,floor(py)-28);y<min(N-1,floor(py)+29);y++)for(let x=max(0,floor(px)-28);x<min(N-1,floor(px)+29);x++){
+    if (worldState.arch.terrainCorners) {
+      const heights=worldState.arch.terrainCorners;
+      const wallTop=new Float32Array(N*N), wallLow=new Float32Array(N*N).fill(Infinity);
+      for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++) {
+        const n=x+y*N;
+        if(worldState.walls[n]) continue;
+        for(const [j,k,l] of [[n-1,0,2],[n+1,1,3],[n-N,0,1],[n+N,2,3]]) if(worldState.walls[j]) {
+          wallTop[j]=Math.max(wallTop[j],heights[n*4+k],heights[n*4+l]);
+          wallLow[j]=Math.min(wallLow[j],heights[n*4+k],heights[n*4+l]);
+        }
+      }
+      for(let y=1;y<N-1;y++) for(let x=1;x<N-1;x++) {
+        const n=x+y*N;
+        if(worldState.walls[n]) continue;
+        const faces=[[n-1,x,y,x,y+1,0,2],[n+1,x+1,y,x+1,y+1,1,3],
+          [n-N,x,y,x+1,y,0,1],[n+N,x,y+1,x+1,y+1,2,3]];
+        for(const [j,ax,ay,bx,by] of faces) {
+          if(!worldState.walls[j]) continue;
+          const top=wallTop[j]+(worldState.arch.high[j] || 3);
+          const low=wallLow[j];
+          quad([[ax,ay,top],[bx,by,top],[bx,by,low],[ax,ay,low]],worldState.walls[j],1,top-low);
+        }
+      }
+    }
+
+    for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){
       const n=x+y*N;
       if(worldState.walls[n] || (x+.5-px)*dx+(y+.5-py)*dy < -2)continue;
       const heights=worldState.arch.terrainCorners;

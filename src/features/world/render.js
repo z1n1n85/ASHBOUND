@@ -155,7 +155,10 @@ function renderWorld() {
       buf[i] = tint(f, occ ? light * 0.55 : light, hz);
     }
   }
-  for (let x = 0; x < W; x++) {
+  if (worldState.arch.terrainCorners) {
+    zBuf.fill(Infinity);
+    skylineY.fill(H);
+  } else for (let x = 0; x < W; x++) {
     let vx = dx + cx * (x - mid),
       vy = dy + cy * (x - mid);
     let hit = cast(playState.player.x, playState.player.y, vx, vy, N * Math.SQRT2),
