@@ -17,7 +17,7 @@ const skylineY = new Uint16Array(W);
 const towerDepth = new Float32Array(W * H);
 function surfaces(dx, dy, eye, hor, F) {
   let towers = worldState.level !== 0;
-  function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
+  function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1, uv = null) {
     let poly = [],
       a;
     for (let i = 0; i < 4; i++) {
@@ -28,8 +28,8 @@ function surfaces(dx, dy, eye, hor, F) {
         x * dx + y * dy,
         -x * dy + y * dx,
         eye - z,
-        off + (i === 1 || i === 2 ? s : 0),
-        i >= 2 ? t : 0,
+        uv ? uv[i][0] : off + (i === 1 || i === 2 ? s : 0),
+        uv ? uv[i][1] : i >= 2 ? t : 0,
       ]);
     }
     let out = [];
@@ -136,11 +136,17 @@ function surfaces(dx, dy, eye, hor, F) {
     for(let y=max(0,floor(py)-28);y<min(N-1,floor(py)+29);y++)for(let x=max(0,floor(px)-28);x<min(N-1,floor(px)+29);x++){
       const n=x+y*N;
       if(worldState.walls[n] || (x+.5-px)*dx+(y+.5-py)*dy < -2)continue;
-      const pt=(a,b)=>[a,b,terrainHeight(a,b)];
-      const a=pt(x,y), b=pt(x+1,y), c=pt(x+1,y+1), d=pt(x,y+1);
+      const heights=worldState.arch.terrainCorners;
+      const pt=(a,b,k)=>[a,b,heights ? heights[n*4+k] : terrainHeight(a,b)];
+      const a=pt(x,y,0), b=pt(x+1,y,1), c=pt(x+1,y+1,3), d=pt(x,y+1,2);
       if (worldState.arch.terrainVertices) {
-        quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
-        quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+        quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[1,0],[1,1],[1,1]]);
+        quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[0,0],[1,1],[0,1]]);
+        if (heights) for (const [j,p,q,k,l] of [[n+1,b,c,0,2],[n+N,d,c,0,1]]) {
+          if (worldState.walls[j]) continue;
+          const r=[p[0],p[1],heights[j*4+k]], t=[q[0],q[1],heights[j*4+l]];
+          if (p[2] !== r[2] || q[2] !== t[2]) quad([p,q,t,r],7);
+        }
       } else quad([a,b,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
     }
   }

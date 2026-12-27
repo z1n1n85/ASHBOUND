@@ -113,7 +113,11 @@ function renderWorld() {
   const crypt = worldState.level === 0,
     vault = 3.25;
   const boost = sceneState.flash > 0 ? 0.46 : 0;
-  for (let y = max(0, hor + 1); y < H; y++) {
+  if (worldState.arch.terrain) {
+    buf.fill(FLAT_SKY);
+    depthMap.fill(Infinity);
+  }
+  for (let y = max(0, hor + 1); !worldState.arch.terrain && y < H; y++) {
     let d = (F * max(0.05, eye)) / (y - hor),
       sx = cx * d,
       sy = cy * d,
@@ -162,8 +166,9 @@ function renderWorld() {
         N * floor(playState.player.y + vy * (d + 0.00001)),
       // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
       height = crypt ? vault : worldState.arch.high[idx] || 3,
-      top = hor - size * (height + terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d) - eye),
-      bottom = hor + size * (eye - terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d)),
+      wallBase = worldState.arch.terrainCorners ? worldState.arch.terrain[idx] || 0 : terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d),
+      top = hor - size * (height + wallBase - eye),
+      bottom = hor + size * (eye - (worldState.arch.terrainCorners ? Math.min(wallBase, ...[idx-1,idx+1,idx-N,idx+N].filter(i=>!worldState.walls[i] && i>=0 && i<N*N).flatMap(i=>Array.from(worldState.arch.terrainCorners.subarray(i*4,i*4+4)))) : wallBase)),
       y0 = clamp(Math.ceil(top), 0, H),
       y1 = min(H, Math.ceil(bottom));
     zBuf[x] = d;

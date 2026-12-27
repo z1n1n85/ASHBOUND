@@ -14,7 +14,8 @@ export function terrainHeight(x,y) {
   if (vertices) {
     const a = clamp(x, 0, N - 0.00001), b = clamp(y, 0, N - 0.00001);
     const i = floor(a), j = floor(b), u = a-i, v = b-j, k = i+j*(N+1);
-    const z = vertices[k], right = vertices[k+1], down = vertices[k+N+1], end = vertices[k+N+2];
+    const c = worldState.arch.terrainCorners, n = (i+j*N)*4;
+    const z = c ? c[n] : vertices[k], right = c ? c[n+1] : vertices[k+1], down = c ? c[n+2] : vertices[k+N+1], end = c ? c[n+3] : vertices[k+N+2];
     return u >= v ? z + u*(right-z) + v*(end-right) : z + v*(down-z) + u*(end-down);
   }
   const a=clamp(x-.5,0,N-2), b=clamp(y-.5,0,N-2), i=floor(a),j=floor(b),u=a-i,v=b-j;
@@ -62,6 +63,7 @@ function move(o, x, y, r = 0.21) {
     if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n])) return;
     let h = elevation(a, b, o.z || 0);
     if (abs(h - (o.z || 0)) > 0.21) return;
+    if (worldState.arch.terrainCorners && abs(terrainHeight(a,b)-terrainHeight(o.x,o.y)) > 0.500001 * Math.hypot(a-o.x,b-o.y) + 0.00001) return;
     o.x = a;
     o.y = b;
     o.z = h;

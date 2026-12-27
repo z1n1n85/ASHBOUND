@@ -115,7 +115,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       }
       return tiles;
     });
-  const base = buildPlateaus(B, w, rect);
+  const base = buildPlateaus(B, w, rect, corridor);
   const ends = [...deserts].slice(0, 5).map((i) => main[i]);
   for (let n = 0; n < len; n++) {
     w.ground[n] = B.landscape[n] === 2 ? 1 : 0;

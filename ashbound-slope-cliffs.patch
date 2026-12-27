@@ -1,0 +1,154 @@
+diff --git a/src/features/movement/collision.js b/src/features/movement/collision.js
+index c5094bc..0dafbc2 100644
+--- a/src/features/movement/collision.js
++++ b/src/features/movement/collision.js
+@@ -14,7 +14,8 @@ export function terrainHeight(x,y) {
+   if (vertices) {
+     const a = clamp(x, 0, N - 0.00001), b = clamp(y, 0, N - 0.00001);
+     const i = floor(a), j = floor(b), u = a-i, v = b-j, k = i+j*(N+1);
+-    const z = vertices[k], right = vertices[k+1], down = vertices[k+N+1], end = vertices[k+N+2];
++    const c = worldState.arch.terrainCorners, n = (i+j*N)*4;
++    const z = c ? c[n] : vertices[k], right = c ? c[n+1] : vertices[k+1], down = c ? c[n+2] : vertices[k+N+1], end = c ? c[n+3] : vertices[k+N+2];
+     return u >= v ? z + u*(right-z) + v*(end-right) : z + v*(down-z) + u*(end-down);
+   }
+   const a=clamp(x-.5,0,N-2), b=clamp(y-.5,0,N-2), i=floor(a),j=floor(b),u=a-i,v=b-j;
+@@ -62,6 +63,7 @@ function move(o, x, y, r = 0.21) {
+     if (o !== playState.player && (!worldState.zone[n] || worldState.arch.ramp[n])) return;
+     let h = elevation(a, b, o.z || 0);
+     if (abs(h - (o.z || 0)) > 0.21) return;
++    if (worldState.arch.terrainCorners && abs(terrainHeight(a,b)-terrainHeight(o.x,o.y)) > 0.500001 * Math.hypot(a-o.x,b-o.y) + 0.00001) return;
+     o.x = a;
+     o.y = b;
+     o.z = h;
+diff --git a/src/features/world/render.js b/src/features/world/render.js
+index 7a5384a..2cc6b19 100644
+--- a/src/features/world/render.js
++++ b/src/features/world/render.js
+@@ -113,7 +113,11 @@ function renderWorld() {
+   const crypt = worldState.level === 0,
+     vault = 3.25;
+   const boost = sceneState.flash > 0 ? 0.46 : 0;
+-  for (let y = max(0, hor + 1); y < H; y++) {
++  if (worldState.arch.terrain) {
++    buf.fill(FLAT_SKY);
++    depthMap.fill(Infinity);
++  }
++  for (let y = max(0, hor + 1); !worldState.arch.terrain && y < H; y++) {
+     let d = (F * max(0.05, eye)) / (y - hor),
+       sx = cx * d,
+       sy = cy * d,
+@@ -162,8 +166,9 @@ function renderWorld() {
+         N * floor(playState.player.y + vy * (d + 0.00001)),
+       // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
+       height = crypt ? vault : worldState.arch.high[idx] || 3,
+-      top = hor - size * (height + terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d) - eye),
+-      bottom = hor + size * (eye - terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d)),
++      wallBase = worldState.arch.terrainCorners ? worldState.arch.terrain[idx] || 0 : terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d),
++      top = hor - size * (height + wallBase - eye),
++      bottom = hor + size * (eye - (worldState.arch.terrainCorners ? Math.min(wallBase, ...[idx-1,idx+1,idx-N,idx+N].filter(i=>!worldState.walls[i] && i>=0 && i<N*N).flatMap(i=>Array.from(worldState.arch.terrainCorners.subarray(i*4,i*4+4)))) : wallBase)),
+       y0 = clamp(Math.ceil(top), 0, H),
+       y1 = min(H, Math.ceil(bottom));
+     zBuf[x] = d;
+diff --git a/src/features/world/surfaces.js b/src/features/world/surfaces.js
+index 4e9cacd..39ba112 100644
+--- a/src/features/world/surfaces.js
++++ b/src/features/world/surfaces.js
+@@ -17,7 +17,7 @@ const skylineY = new Uint16Array(W);
+ const towerDepth = new Float32Array(W * H);
+ function surfaces(dx, dy, eye, hor, F) {
+   let towers = worldState.level !== 0;
+-  function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1) {
++  function quad(pts, id, s = 1, t = 1, off = 0, brightness = 1, uv = null) {
+     let poly = [],
+       a;
+     for (let i = 0; i < 4; i++) {
+@@ -28,8 +28,8 @@ function surfaces(dx, dy, eye, hor, F) {
+         x * dx + y * dy,
+         -x * dy + y * dx,
+         eye - z,
+-        off + (i === 1 || i === 2 ? s : 0),
+-        i >= 2 ? t : 0,
++        uv ? uv[i][0] : off + (i === 1 || i === 2 ? s : 0),
++        uv ? uv[i][1] : i >= 2 ? t : 0,
+       ]);
+     }
+     let out = [];
+@@ -136,11 +136,17 @@ function surfaces(dx, dy, eye, hor, F) {
+     for(let y=max(0,floor(py)-28);y<min(N-1,floor(py)+29);y++)for(let x=max(0,floor(px)-28);x<min(N-1,floor(px)+29);x++){
+       const n=x+y*N;
+       if(worldState.walls[n] || (x+.5-px)*dx+(y+.5-py)*dy < -2)continue;
+-      const pt=(a,b)=>[a,b,terrainHeight(a,b)];
+-      const a=pt(x,y), b=pt(x+1,y), c=pt(x+1,y+1), d=pt(x,y+1);
++      const heights=worldState.arch.terrainCorners;
++      const pt=(a,b,k)=>[a,b,heights ? heights[n*4+k] : terrainHeight(a,b)];
++      const a=pt(x,y,0), b=pt(x+1,y,1), c=pt(x+1,y+1,3), d=pt(x,y+1,2);
+       if (worldState.arch.terrainVertices) {
+-        quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+-        quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
++        quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[1,0],[1,1],[1,1]]);
++        quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[0,0],[1,1],[0,1]]);
++        if (heights) for (const [j,p,q,k,l] of [[n+1,b,c,0,2],[n+N,d,c,0,1]]) {
++          if (worldState.walls[j]) continue;
++          const r=[p[0],p[1],heights[j*4+k]], t=[q[0],q[1],heights[j*4+l]];
++          if (p[2] !== r[2] || q[2] !== t[2]) quad([p,q,t,r],7);
++        }
+       } else quad([a,b,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+     }
+   }
+diff --git a/src/generation/terrain/plateaus.js b/src/generation/terrain/plateaus.js
+index 7f583b2..27486a7 100644
+--- a/src/generation/terrain/plateaus.js
++++ b/src/generation/terrain/plateaus.js
+@@ -1,7 +1,7 @@
+ import { N } from "../../features/world/grid.js";
+ import { FLOOR_RISE } from "../../content/world/constants.js";
+ 
+-export function buildPlateaus(B, w, rect) {
++export function buildPlateaus(B, w, rect, corridor) {
+   const { rooms: main, shelters, edges } = B.roomGraph,
+     len = N * N;
+   // Three base elevations on one continuous map, assigned after the planar graph.
+@@ -52,8 +52,14 @@ export function buildPlateaus(B, w, rect) {
+     vertices[v] = (b === undefined ? a : (a * distances[b][v] + b * distances[a][v]) / (distances[a][v] + distances[b][v])) * FLOOR_RISE;
+   }
+   B.transition = new Uint8Array(len);
++  B.terrainCorners = new Float32Array(len * 4);
+   for (let n = 0; n < len; n++) {
+-    const [a,b,c,d] = corners(n).map(v => vertices[v]);
++    let [a,b,c,d] = corners(n).map(v => vertices[v]);
++    const slope = Math.max(Math.hypot(b-a,d-b), Math.hypot(d-c,c-a));
++    if (!corridor.has(n) || slope > 0.500001) {
++      a = b = c = d = Math.round((a+d)/2 / FLOOR_RISE) * FLOOR_RISE;
++    }
++    B.terrainCorners.set([a,b,c,d], n*4);
+     base[n] = (a+d)/2;
+     if (!w.walls[n] && (a !== b || a !== c || a !== d)) B.transition[n] = 1;
+   }
+diff --git a/src/generation/world/wasteland.js b/src/generation/world/wasteland.js
+index 655d70d..2fb2bee 100644
+--- a/src/generation/world/wasteland.js
++++ b/src/generation/world/wasteland.js
+@@ -115,7 +115,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
+       }
+       return tiles;
+     });
+-  const base = buildPlateaus(B, w, rect);
++  const base = buildPlateaus(B, w, rect, corridor);
+   const ends = [...deserts].slice(0, 5).map((i) => main[i]);
+   for (let n = 0; n < len; n++) {
+     w.ground[n] = B.landscape[n] === 2 ? 1 : 0;
+diff --git a/tests/map.test.js b/tests/map.test.js
+index 83e4c22..aac0113 100644
+--- a/tests/map.test.js
++++ b/tests/map.test.js
+@@ -50,6 +50,10 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
+       assert.ok(B.high[n]>=1.33, `shelter wall gap at ${n}`);
+     }
+     assert.ok(B.transition.some(Boolean));
++    for (let n=0;n<N*N;n++) if (!w.walls[n]) {
++      const [a,b,c,d]=B.terrainCorners.subarray(n*4,n*4+4);
++      assert.ok(Math.max(Math.hypot(b-a,d-b),Math.hypot(d-c,c-a))<=0.500001);
++    }
+     assert.equal(graph.rise,4);
+     assert.ok(B.terrainVertices.every(z=>Number.isFinite(z)&&z>=0&&z<=8));
+     assert.ok(B.rooms.slice(0,5).every(r=>r.doors.length===1));

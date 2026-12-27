@@ -1,7 +1,7 @@
 import { N } from "../../features/world/grid.js";
 import { FLOOR_RISE } from "../../content/world/constants.js";
 
-export function buildPlateaus(B, w, rect) {
+export function buildPlateaus(B, w, rect, corridor) {
   const { rooms: main, shelters, edges } = B.roomGraph,
     len = N * N;
   // Three base elevations on one continuous map, assigned after the planar graph.
@@ -52,8 +52,14 @@ export function buildPlateaus(B, w, rect) {
     vertices[v] = (b === undefined ? a : (a * distances[b][v] + b * distances[a][v]) / (distances[a][v] + distances[b][v])) * FLOOR_RISE;
   }
   B.transition = new Uint8Array(len);
+  B.terrainCorners = new Float32Array(len * 4);
   for (let n = 0; n < len; n++) {
-    const [a,b,c,d] = corners(n).map(v => vertices[v]);
+    let [a,b,c,d] = corners(n).map(v => vertices[v]);
+    const slope = Math.max(Math.hypot(b-a,d-b), Math.hypot(d-c,c-a));
+    if (!corridor.has(n) || slope > 0.500001) {
+      a = b = c = d = Math.round((a+d)/2 / FLOOR_RISE) * FLOOR_RISE;
+    }
+    B.terrainCorners.set([a,b,c,d], n*4);
     base[n] = (a+d)/2;
     if (!w.walls[n] && (a !== b || a !== c || a !== d)) B.transition[n] = 1;
   }

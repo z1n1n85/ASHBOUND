@@ -50,6 +50,10 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
       assert.ok(B.high[n]>=1.33, `shelter wall gap at ${n}`);
     }
     assert.ok(B.transition.some(Boolean));
+    for (let n=0;n<N*N;n++) if (!w.walls[n]) {
+      const [a,b,c,d]=B.terrainCorners.subarray(n*4,n*4+4);
+      assert.ok(Math.max(Math.hypot(b-a,d-b),Math.hypot(d-c,c-a))<=0.500001);
+    }
     assert.equal(graph.rise,4);
     assert.ok(B.terrainVertices.every(z=>Number.isFinite(z)&&z>=0&&z<=8));
     assert.ok(B.rooms.slice(0,5).every(r=>r.doors.length===1));
