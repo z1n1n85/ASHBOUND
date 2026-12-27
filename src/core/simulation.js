@@ -24,20 +24,26 @@ function update(dt) {
   controller();
   scoreMusic();
   menuState.alertTime -= dt;
-  if(menuState.mode!=="play" && playState.run){playState.run.press=null;playState.run.reader=0;}
+  if (menuState.mode !== "play" && playState.run) {
+    playState.run.press = null;
+    playState.run.reader = 0;
+  }
   if (menuState.mode === "intro") {
     menuState.introTime += dt;
     if (menuState.introTime >= 15) start();
     return;
   }
-  if(menuState.mode==="map"){
-    const held=k=>+deviceState.keys.has(k);
-    cursorStep((axis(0)+held("KeyD")-held("KeyA"))*200*dt,(axis(1)+held("KeyS")-held("KeyW"))*200*dt);
+  if (menuState.mode === "map") {
+    const held = (k) => +deviceState.keys.has(k);
+    cursorStep(
+      (axis(0) + held("KeyD") - held("KeyA")) * 200 * dt,
+      (axis(1) + held("KeyS") - held("KeyW")) * 200 * dt,
+    );
   }
-  if(menuState.mode!=="play")return;
-  const run=playState.run;
-  const raised=run.press!=null && playState.time-run.press>=0.24;
-  run.reader=clamp((run.reader||0)+(raised?1:-1)*dt*7,0,1);
+  if (menuState.mode !== "play") return;
+  const run = playState.run;
+  const raised = run.press != null && playState.time - run.press >= 0.24;
+  run.reader = clamp((run.reader || 0) + (raised ? 1 : -1) * dt * 7, 0, 1);
   playState.gameTime += dt;
   recordStep();
   const warning = stepOmen(playState.run, dt, worldState.zone[cell(playState.player)], rand);
@@ -61,7 +67,11 @@ function update(dt) {
   replenishOnEntry(worldState, previousTile, cell(playState.player));
   if (deviceState.mouseFire || deviceState.keys.has("Space") || btn(7)) fireWeapon();
   fight(dt);
-  if (menuState.mode === "play") collectAmmo();
+  if (menuState.mode === "play") {
+    collectAmmo();
+    if (run.damageNotices?.length)
+      run.damageNotices = run.damageNotices.filter((n) => n.until > playState.time);
+  }
 }
 
 export { update };

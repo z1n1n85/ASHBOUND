@@ -3,7 +3,7 @@ import { satchel, arms } from "../../generation/artwork/load.js";
 import { omens } from "../../features/exploration/omens.js";
 import { themes } from "../../content/biomes/zones.js";
 import { wardens } from "../../content/stations/merchants.js";
-import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../../content/weapons/weapons.js";
+import { gunCol, lootNames, weapons } from "../../content/weapons/weapons.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { head, label } from "../../engine/rendering/font.js";
@@ -27,6 +27,7 @@ import { nearbyStation } from "../../features/contracts/contact.js";
 import { stations } from "../../content/stations/keepers.js";
 import { scanCharge } from "../../features/navigation/scan.js";
 import { visor } from "./visor.js";
+import { pickupAmount } from "../../features/exploration/supplies.js";
 
 function hud() {
   if (worldState.level === 2 && playState.run.shadow > playState.gameTime)
@@ -96,7 +97,7 @@ function hud() {
           (loot.id === 0
             ? weapons[loot.ammo] +
               " +" +
-              min(ammoCaps[loot.ammo] - playState.player.ammo[loot.ammo], ammoPack[loot.ammo])
+              pickupAmount(playState.player.ammo,loot.ammo)
             : lootNames[loot.id])
         : "";
   if (prompt && !sceneState.hitDirs.length && playState.fall <= 0) {

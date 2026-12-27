@@ -152,4 +152,4 @@ function mapScreen() {
   simpleBtn(723, 622, 500, keyName("M / ESC", "X / B") + "  ВЕРНУТЬСЯ", closeMap, true);
 }
 
-export { mapScreen, sealOf };
+export { mapScreen };

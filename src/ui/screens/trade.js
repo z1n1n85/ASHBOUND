@@ -1,10 +1,10 @@
-import { tokens, portraits, arms, cartridges, lootArt } from "../../generation/artwork/load.js";
+import { portraits } from "../../generation/artwork/load.js";
 import { medkit, stock, wardens } from "../../content/stations/merchants.js";
 import { weapons } from "../../content/weapons/weapons.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { box, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
-import { PI, min, round } from "../../shared/math.js";
+import { min } from "../../shared/math.js";
 import { play } from "../../core/transitions.js";
 import { merchantIndex, offer, shopKey, transact } from "../../features/trading/trade.js";
 import { menuState } from "../menu.js";
@@ -13,46 +13,8 @@ import { playState } from "../../features/player/play.js";
 import { tradeState } from "../../features/trading/trade.state.js";
 import { inscription } from "../components/frames.js";
 import { hot, keyName, simpleBtn } from "../components/widgets.js";
+import { iconFor } from "../components/equipment.js";
 
-function iconFor(q) {
-  if (q === medkit) return lootArt[1];
-  if (q.equip === "relic") return tokens[q.relic];
-  return q.equip === "ammo" ? cartridges[q.slot] : arms[q.slot];
-}
-function equipBox(i, x, y, w, h) {
-  let ammo = i.equip === "ammo",
-    img = iconFor(i),
-    count = ammo
-      ? tradeState.purchase?.q.slot === i.slot && tradeState.purchase.q.equip === "ammo"
-        ? tradeState.purchase.amount
-        : playState.player.ammo[i.slot]
-      : 0;
-  let narrow = w < 100 && h > 90;
-  g.save();
-  g.imageSmoothingEnabled = false;
-  if (i.equip === "relic") {
-    g.drawImage(img, x + 10, y + 9, 52, 52);
-    g.restore();
-  } else if (narrow && !ammo) {
-    g.translate(x + w / 2, y + h / 2);
-    g.rotate(-PI / 2);
-    g.drawImage(img, -49, -20, 98, 40);
-    g.restore();
-  } else {
-    let iw = ammo ? 40 : min(w - 12, 112);
-    g.drawImage(img, x + round((w - iw) / 2), y + 7, iw, ammo ? 30 : 35);
-    g.restore();
-  }
-  label(
-    ammo ? "×" + count : narrow ? "" : i.name,
-    x + w / 2,
-    y + h - 16,
-    15,
-    ammo ? gold : milk,
-    "center",
-  );
-
-}
 function shopScreen() {
   let knight = wardens[merchantIndex()],
     tone = knight.tone,
@@ -113,17 +75,20 @@ function shopScreen() {
     );
     g.restore();
     label(q.name, 745, y + 31, 23, lit ? white : milk);
-    let sub = q === medkit
-      ? unavailable ? "ЗДОРОВЬЕ ПОЛНОЕ" : "ЗДОРОВЬЕ   +" + amount
-      : repair
-      ? "ПОЧИНКА  " + existing.hp + "%"
-      : unavailable
-        ? ammo
-          ? "ПОЛНО"
-          : "В РЮКЗАКЕ"
-        : ammo
-          ? weapons[k] + "  +" + amount
-          : q.w + " × 1    " + q.kg + " КГ";
+    let sub =
+      q === medkit
+        ? unavailable
+          ? "ЗДОРОВЬЕ ПОЛНОЕ"
+          : "ЗДОРОВЬЕ   +" + amount
+        : repair
+          ? "ПОЧИНКА  " + existing.hp + "%"
+          : unavailable
+            ? ammo
+              ? "ПОЛНО"
+              : "В РЮКЗАКЕ"
+            : ammo
+              ? weapons[k] + "  +" + amount
+              : q.w + " × 1    " + q.kg + " КГ";
     label(sub, 745, y + 65, 17, repair ? ice : grey);
     label(
       unavailable && q !== medkit ? "—" : price ? price + " КР" : "ДАР",
@@ -150,7 +115,8 @@ function shopScreen() {
     518,
     644,
     227,
-    keyName("ENTER", "A") + (selected.q === medkit ? "  ЛЕЧИТЬСЯ" : selected.repair ? "  ЧИНИТЬ" : "  ВЫБРАТЬ"),
+    keyName("ENTER", "A") +
+      (selected.q === medkit ? "  ЛЕЧИТЬСЯ" : selected.repair ? "  ЧИНИТЬ" : "  ВЫБРАТЬ"),
     () => transact(menuState.selection),
     true,
   );
@@ -158,4 +124,4 @@ function shopScreen() {
   simpleBtn(1035, 644, 197, keyName("ESC", "B") + "  УЙТИ", play);
 }
 
-export { equipBox, iconFor, shopScreen };
+export { shopScreen };

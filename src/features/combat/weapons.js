@@ -3,7 +3,7 @@ import { legacy } from "../enemies/sovereigns.js";
 import { weigh } from "../inventory/inventory.js";
 import { medkit } from "../../content/stations/merchants.js";
 import { bounty, weaponDamage } from "../../content/enemies/enemies.js";
-import { arsenal, ammoCaps, ammoPack, gunCol, weapons } from "../../content/weapons/weapons.js";
+import { arsenal, ammoCaps, gunCol, weapons } from "../../content/weapons/weapons.js";
 import { hiss, rumble, sound } from "../audio/audio.js";
 import { cell } from "../world/grid.js";
 import { abs, atan2, dist, hypot, max, min, wrap } from "../../shared/math.js";
@@ -17,7 +17,7 @@ import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
 import { keyName } from "../player/device.js";
-import { createSupply } from "../exploration/supplies.js";
+import { createSupply, pickupAmount } from "../exploration/supplies.js";
 
 function nearbyLoot() {
   let near = null,
@@ -65,7 +65,7 @@ function takeLoot(o = nearbyLoot()) {
   if (o.id === 0) {
     let i = o.ammo ?? 0;
     if (playState.player.ammo[i] >= ammoCaps[i]) return message("БОЕЗАПАС ПОЛОН");
-    let n = min(ammoCaps[i] - playState.player.ammo[i], ammoPack[i]);
+    let n = pickupAmount(playState.player.ammo,i);
     if (!ammoItem(i)) {
       const q = equipment(weapons.length + i);
       return beginPlacement(q, 0, n, o);

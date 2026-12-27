@@ -8,7 +8,7 @@ export function damageNotices() {
   const list = playState.run.damageNotices;
   if (!list?.length) return;
   const now = playState.time;
-  const live = (playState.run.damageNotices = list.filter((n) => n.until > now));
+  const live=list;
   g.save();
   live.slice(-12).forEach(({ item, loss, until }, i) => {
     const y = 204 + i * 30,

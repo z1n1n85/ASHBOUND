@@ -1,5 +1,6 @@
-import { ammoCaps } from "../../content/weapons/weapons.js";
+import { ammoCaps, ammoPack } from "../../content/weapons/weapons.js";
 
+export const pickupAmount = (ammo, i) => Math.min(ammoCaps[i] - ammo[i], ammoPack[i]);
 export function ammoType(o, i) {
   if (o.id === 0) {
     o.ammo = i % ammoCaps.length;
