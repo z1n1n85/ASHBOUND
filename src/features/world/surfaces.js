@@ -137,7 +137,11 @@ function surfaces(dx, dy, eye, hor, F) {
       const n=x+y*N;
       if(worldState.walls[n] || (x+.5-px)*dx+(y+.5-py)*dy < -2)continue;
       const pt=(a,b)=>[a,b,terrainHeight(a,b)];
-      quad([pt(x,y),pt(x+1,y),pt(x+1,y+1),pt(x,y+1)],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+      const a=pt(x,y), b=pt(x+1,y), c=pt(x+1,y+1), d=pt(x,y+1);
+      if (worldState.arch.terrainVertices) {
+        quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+        quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
+      } else quad([a,b,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1);
     }
   }
   drawPosts(quad, worldState, playState, dx, dy, eye, W / (2 * F));

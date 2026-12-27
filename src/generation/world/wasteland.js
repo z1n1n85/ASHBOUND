@@ -156,57 +156,12 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       w.ground[n] = tier === 3 ? 1 : 0;
       B.spawnClear[n] = 1;
     }
-    // Perimeter galleries and a central cross, with two opposed ramp entrances.
-    const m = cell(o),
-      tileSet = new Set(tiles),
-      deck = new Set(),
-      ramps = new Set();
-    for (const n of tiles) {
-      const x = (n % N) - (m % N),
-        y = Math.floor(n / N) - Math.floor(m / N);
-      if ((x >= -1 && x <= 0) || (y >= -1 && y <= 0) || D.some((d) => !tileSet.has(n + d))) deck.add(n);
-    }
-    for (const side of [-1, 1]) {
-      const v = side * N,
-        ramp = {
-          ...center(m + side * 3 * N),
-          U: 1,
-          V: v,
-          ux: 1,
-          uy: 0,
-          vx: 0,
-          vy: side,
-          gallery: true,
-          custom: true,
-        };
-      const cells = [];
-      for (let j = 2; j <= 5; j++) for (let i = -1; i <= 0; i++) cells.push(m + i + j * v);
-      if (!cells.every((n) => tileSet.has(n))) throw Error("Ramp outside arena");
-      for (const n of cells) {
-        B.ramp[n] = ramp;
-        ramps.add(n);
-        deck.delete(n);
-      }
-      B.halls.push(ramp);
-      // Low landing must remain on the ground; high landing joins central cross.
-      for (let i = -1; i <= 0; i++) deck.delete(m + i + 6 * v);
-    }
-    // Widen the perimeter inward only where needed to keep at least one third covered.
-    if (deck.size < Math.ceil(tiles.length / 3))
-      for (const n of tiles) {
-        if (deck.size >= Math.ceil(tiles.length / 3)) break;
-        if (
-          !ramps.has(n) &&
-          ![-1, 1].some((side) => [m + side * 6 * N, m - 1 + side * 6 * N].includes(n)) &&
-          D.some((d) => deck.has(n + d))
-        )
-          deck.add(n);
-      }
-    for (const n of deck) {
-      B.deck[n] = 1;
-      B.slabs.push({ x: n % N, y: Math.floor(n / N), w: 1, h: 1 });
-    }
-    const candidates = shuffle(spots.filter((n) => !B.ramp[n]));
+    // Keep the former ramp lanes clear for combat and preserve seeded population.
+    const m = cell(o);
+    const candidates = shuffle(spots.filter((n) => {
+      const x = n % N - m % N, y = Math.abs(Math.floor(n / N) - Math.floor(m / N));
+      return !(x >= -1 && x <= 0 && y >= 2 && y <= 5);
+    }));
     for (const n of candidates) {
       if (w.enemies.filter((e) => B.arena[cell(e)] === k + 1).length >= city.arenaPopulation[tier])
         break;
@@ -250,7 +205,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
         w.walls[n] = [2, 3, 4, 5, 6, 7, 8, 9][band % 8];
       }
       if (B.room[n]) B.high[n] = 3;
-      if (D.some((d) => B.ramp[n + d] || B.deck[n + d] || Math.abs(B.terrain?.[n + d] || 0) > 0.01))
+      if (D.some((d) => B.transition[n + d]))
         B.high[n] = Math.max(3, B.high[n]);
     }
   // Small street packs, outside arenas and away from shelter doors.

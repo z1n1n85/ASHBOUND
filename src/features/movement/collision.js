@@ -10,6 +10,13 @@ import { worldState } from "../world/world.js";
 export function terrainHeight(x,y) {
   const t=worldState.arch.terrain;
   if(!t)return 0;
+  const vertices = worldState.arch.terrainVertices;
+  if (vertices) {
+    const a = clamp(x, 0, N - 0.00001), b = clamp(y, 0, N - 0.00001);
+    const i = floor(a), j = floor(b), u = a-i, v = b-j, k = i+j*(N+1);
+    const z = vertices[k], right = vertices[k+1], down = vertices[k+N+1], end = vertices[k+N+2];
+    return u >= v ? z + u*(right-z) + v*(end-right) : z + v*(down-z) + u*(end-down);
+  }
   const a=clamp(x-.5,0,N-2), b=clamp(y-.5,0,N-2), i=floor(a),j=floor(b),u=a-i,v=b-j;
   return (t[i+j*N]*(1-u)+t[i+1+j*N]*u)*(1-v)+(t[i+(j+1)*N]*(1-u)+t[i+1+(j+1)*N]*u)*v;
 }
@@ -59,8 +66,12 @@ function move(o, x, y, r = 0.21) {
     o.y = b;
     o.z = h;
   }
-  tryAt(o.x + x, o.y);
-  tryAt(o.x, o.y + y);
+  // Short steps keep steep corridor transitions traversable at low frame rates.
+  const steps = worldState.arch.terrainVertices && abs(terrainHeight(o.x+x,o.y+y)-terrainHeight(o.x,o.y)) > 0.21 ? Math.max(1, Math.ceil(Math.max(abs(x), abs(y)) / 0.02)) : 1;
+  for (let i = 0; i < steps; i++) {
+    tryAt(o.x + x / steps, o.y);
+    tryAt(o.x, o.y + y / steps);
+  }
 }
 function visible(a, b) {
   let n = Math.ceil(dist(a, b) * 5),
@@ -76,7 +87,7 @@ function visible(a, b) {
     if (
       hitsPost(x, y, elev) ||
       worldState.arch.shutter[i]?.open < 0.79 ||
-      (worldState.arch.ramp[i] && elev < elevation(x, y)) ||
+      ((worldState.arch.ramp[i] || worldState.arch.terrainVertices) && elev < elevation(x, y)) ||
       (worldState.arch.deck[i] && abs(elev - (terrainHeight(x,y) + RISE - 0.055)) < 0.108)
     )
       return false;

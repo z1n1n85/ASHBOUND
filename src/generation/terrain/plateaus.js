@@ -1,5 +1,5 @@
-import { D, N } from "../../features/world/grid.js";
-import { RISE } from "../../content/world/constants.js";
+import { N } from "../../features/world/grid.js";
+import { FLOOR_RISE } from "../../content/world/constants.js";
 
 export function buildPlateaus(B, w, rect) {
   const { rooms: main, shelters, edges } = B.roomGraph,
@@ -18,52 +18,48 @@ export function buildPlateaus(B, w, rect) {
     }
   const maxDepth = Math.max(...graphDepth),
     levels = graphDepth.map((d) => Math.min(2, Math.floor((3 * d) / (maxDepth + 1))));
-  const owner = new Int16Array(len).fill(-1),
-    base = new Float32Array(len),
-    fixed = new Uint8Array(len);
+  // Every corner of a main room is fixed, including its doorway edges.
+  // Only corners belonging to the connecting passages may change elevation.
+  const stride = N + 1, count = stride * stride;
+  const fixed = new Int8Array(count).fill(-1), active = new Uint8Array(count);
+  const corners = (n) => {
+    const v = n % N + Math.floor(n / N) * stride;
+    return [v, v + 1, v + stride, v + stride + 1];
+  };
+  for (let n = 0; n < len; n++) if (!w.walls[n])
+    for (const v of corners(n)) active[v] = 1;
   for (let i = 0; i < main.length; i++)
-    for (const n of rect(main[i]))
-      if (!w.walls[n]) {
-        owner[n] = i;
-        fixed[n] = 1;
-        base[n] = levels[i] * RISE;
-      }
-  // Interpolate between room plateaus using distance to each level, including walls for facade bases.
+    for (const n of rect(main[i])) for (const v of corners(n)) fixed[v] = levels[i];
   const distances = Array.from({ length: 3 }, (_, l) => {
-    const d = new Int16Array(len).fill(32767),
-      queue = [];
-    for (let n = 0; n < len; n++)
-      if (fixed[n] && levels[owner[n]] === l) {
-        d[n] = 0;
-        queue.push(n);
-      }
-    for (const n of queue)
-      for (const step of D) {
-        const v = n + step;
-        if (v >= 0 && v < len && Math.abs((v % N) - (n % N)) <= 1 && d[v] > d[n] + 1) {
-          d[v] = d[n] + 1;
-          queue.push(v);
-        }
-      }
+    const d = new Int32Array(count).fill(-1), queue = [];
+    for (let v = 0; v < count; v++) if (fixed[v] === l && active[v]) {
+      d[v] = 0; queue.push(v);
+    }
+    for (const v of queue) for (const step of [1, -1, stride, -stride]) {
+      const u = v + step;
+      if (u < 0 || u >= count || !active[u] || d[u] >= 0 || Math.abs(u % stride - v % stride) > 1) continue;
+      if (fixed[u] >= 0 && fixed[u] !== l) continue;
+      d[u] = d[v] + 1; queue.push(u);
+    }
     return d;
   });
-  for (let n = 0; n < len; n++)
-    if (!fixed[n]) {
-      let sum = 0,
-        weight = 0;
-      for (let l = 0; l < 3; l++) {
-        const f = 1 / Math.max(1, distances[l][n]) ** 3;
-        sum += l * RISE * f;
-        weight += f;
-      }
-      base[n] = sum / weight;
-    }
-  B.terrain = base;
-  B.roomGraph.levels = levels;
-  B.roomGraph.rise = RISE;
+  const vertices = new Float32Array(count), base = new Float32Array(len);
+  for (let v = 0; v < count; v++) {
+    if (fixed[v] >= 0) { vertices[v] = fixed[v] * FLOOR_RISE; continue; }
+    const near = [0, 1, 2].filter(l => distances[l][v] >= 0).sort((a,b) => distances[a][v] - distances[b][v]);
+    if (!near.length) continue;
+    const a = near[0], b = near[1];
+    vertices[v] = (b === undefined ? a : (a * distances[b][v] + b * distances[a][v]) / (distances[a][v] + distances[b][v])) * FLOOR_RISE;
+  }
   B.transition = new Uint8Array(len);
-  for (let n = 0; n < len; n++)
-    if (!w.walls[n] && !fixed[n] && Math.abs(base[n] / RISE - Math.round(base[n] / RISE)) > 0.04)
-      B.transition[n] = 1;
+  for (let n = 0; n < len; n++) {
+    const [a,b,c,d] = corners(n).map(v => vertices[v]);
+    base[n] = (a+d)/2;
+    if (!w.walls[n] && (a !== b || a !== c || a !== d)) B.transition[n] = 1;
+  }
+  B.terrain = base;
+  B.terrainVertices = vertices;
+  B.roomGraph.levels = levels;
+  B.roomGraph.rise = FLOOR_RISE;
   return base;
 }

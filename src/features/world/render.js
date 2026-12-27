@@ -1,3 +1,4 @@
+import { terrainHeight } from "../movement/collision.js";
 import { hoverHeight } from "../movement/aim.js";
 import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
@@ -161,8 +162,8 @@ function renderWorld() {
         N * floor(playState.player.y + vy * (d + 0.00001)),
       // In the crypt the upper quarter-block joins the three-block perimeter to the vault.
       height = crypt ? vault : worldState.arch.high[idx] || 3,
-      top = hor - size * (height + (worldState.arch.terrain?.[idx] || 0) - eye),
-      bottom = hor + size * (eye - (worldState.arch.terrain?.[idx] || 0)),
+      top = hor - size * (height + terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d) - eye),
+      bottom = hor + size * (eye - terrainHeight(playState.player.x + vx*d, playState.player.y + vy*d)),
       y0 = clamp(Math.ceil(top), 0, H),
       y1 = min(H, Math.ceil(bottom));
     zBuf[x] = d;

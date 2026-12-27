@@ -1,7 +1,7 @@
 import { behaviour, leap } from "../enemies/sovereigns.js";
 import { enemyDamage, species } from "../../content/enemies/enemies.js";
 import { sound } from "../audio/audio.js";
-import { elevation, hitsPost, move, spaceFree } from "../movement/collision.js";
+import { elevation, hitsPost, move, spaceFree, terrainHeight } from "../movement/collision.js";
 import { amber } from "../../engine/rendering/colors.js";
 import { N, cell, center } from "../world/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../../shared/math.js";
@@ -29,7 +29,7 @@ function burst(o, color, n = 12) {
 }
 function makePatrol(e) {
   // Find an unobstructed five-tile beat on the same storey, turning at the ends.
-  let high = e.z > RISE * 0.55,
+  let high = !!worldState.arch.deck[cell(e)] && e.z > terrainHeight(e.x,e.y) + RISE * 0.55,
     buffer = worldState.arch.spawnClear[cell(e)],
     best = null;
   let pass = (x, y) => {
@@ -192,7 +192,7 @@ function fight(dt) {
       worldState.walls[cell(o)] ||
       hitsPost(o.x, o.y, o.z + 0.5) ||
       !worldState.zone[cell(o)] ||
-      (worldState.arch.ramp[cell(o)] && o.z + 0.5 < elevation(o.x, o.y)) ||
+      ((worldState.arch.ramp[cell(o)] || worldState.arch.terrainVertices) && o.z + 0.5 < elevation(o.x, o.y)) ||
       (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - RISE) < 0.1)
     )
       o.life = 0;

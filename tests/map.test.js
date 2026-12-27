@@ -24,8 +24,8 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
     for(let gate=1;gate<=6;gate++){
       const tiles=Array.from(B.arena.keys()).filter(n=>B.arena[n]===gate);
       assert.ok(tiles.length>0);
-      assert.equal(tiles.filter(n=>B.ramp[n]).length,16);
-      assert.ok(tiles.filter(n=>B.deck[n]).length>=tiles.length/3);
+      assert.equal(tiles.filter(n=>B.transition[n]).length,0);
+      assert.ok(tiles.every(n=>[0,4,8].includes(B.terrain[n])));
     }
     assert.equal(w.enemies.filter(e=>e.boss).length,3);
     assert.ok(w.enemies.some(e=>!B.arena[cell(e)]));
@@ -49,7 +49,9 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
       assert.ok(w.walls[n]);
       assert.ok(B.high[n]>=1.33, `shelter wall gap at ${n}`);
     }
-    assert.ok(B.slabs.length>0);
+    assert.ok(B.transition.some(Boolean));
+    assert.equal(graph.rise,4);
+    assert.ok(B.terrainVertices.every(z=>Number.isFinite(z)&&z>=0&&z<=8));
     assert.ok(B.rooms.slice(0,5).every(r=>r.doors.length===1));
     assert.equal(w.zone[cell(B.areas[0].rooms[0])],2);
     assert.equal(w.zone[cell(B.areas[5].rooms[0])],2);
