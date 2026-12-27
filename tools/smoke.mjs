@@ -38,6 +38,38 @@ async function exercise(browser, url) {
       { playState } = await get("features/player/play"),
       { menuState } = await get("ui/menu");
     window.game = { start, worldState, playState, menuState };
+    // Compare scaled sprites with the original pixel upload path in the same browser.
+    const { beings, lootArt } = await get("generation/artwork/load");
+    const make = (w, h) => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = false;
+      return ctx;
+    };
+    for (const [sprite, w, h] of [
+      [beings[0], 18, 21],
+      [beings[4], 48, 48],
+      [lootArt[1], 17, 16],
+    ]) {
+      const reference = make(sprite.width, sprite.height);
+      reference.putImageData(
+        sprite.getContext("2d").getImageData(0, 0, sprite.width, sprite.height),
+        0,
+        0,
+      );
+      function scaled(img) {
+        const ctx = make(w, h);
+        ctx.globalAlpha = 0.91;
+        ctx.drawImage(img, 0, 0, w, h);
+        return ctx.canvas.toDataURL();
+      }
+      if (scaled(sprite) !== scaled(reference.canvas))
+        throw Error("Sprite scaling changed " + w + "x" + h);
+    }
+    if (!(lootArt[2] instanceof HTMLImageElement && lootArt[2].naturalWidth))
+      throw Error("Armour image not decoded");
   });
   async function check(mode, keys = [], count = 1) {
     for (const key of keys) await page.keyboard.press(key);

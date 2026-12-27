@@ -61,17 +61,31 @@ function material(i) {
   return new Uint32Array(c.getImageData(0, 0, 64, 64).data.buffer);
 }
 
+// Preserve the original pixel-backed source for nearest-neighbour scaling.
+// In Chromium, downscaling a deferred drawImage can sample the atlas differently.
+function pixelFrame(source) {
+  const { width, height } = source;
+  const target = canvas(width, height);
+  const pixels = source.getContext("2d").getImageData(0, 0, width, height);
+  target.getContext("2d", { willReadFrequently: true }).putImageData(pixels, 0, 0);
+  return target;
+}
+
 export async function loadArt() {
   const { images, frame } = await loadImages(backgrounds, sprites);
   ({ cover, fallen, tiles, letters } = images);
   const animation = (id, count) => Array.from({ length: count }, (_, i) => frame(id + "-" + i));
   preparePalette();
-  beings = species.flatMap((e) => animation("enemies/" + e.id, 2));
+  beings = species.flatMap((e) => animation("enemies/" + e.id, 2).map(pixelFrame));
   lords = bosses.entries.map((e) => animation("enemies/" + e.id, 2));
   hearts = bosses.entries.map((e) => frame("items/heart-" + e.id));
   tokens = bosses.entries.map((e) => frame("items/relic-" + e.id));
-  cargoArt = cargo.entries.map((q) => frame("items/" + q.id));
-  lootArt = ["ammo", "health", "bastion"].map((id) => frame("items/" + id));
+  cargoArt = cargo.entries.map((q) => pixelFrame(frame("items/" + q.id)));
+  // Armour was a decoded PNG, unlike the two pixel-backed pickups.
+  const armour = new Image();
+  armour.src = frame("items/bastion").toDataURL();
+  await armour.decode();
+  lootArt = [pixelFrame(frame("items/ammo")), pixelFrame(frame("items/health")), armour];
   cartridges = firearms.map((w) => frame("items/ammo-" + w.id));
   guns = [...firearms.map((w) => frame("weapons/" + w.id)), ...animation("hands/fists", 6)];
   arms = [...firearms.map((w) => frame("weapons/icon-" + w.id)), guns[firearms.length]];
