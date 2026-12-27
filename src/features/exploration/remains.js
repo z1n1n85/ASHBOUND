@@ -1,4 +1,4 @@
-import { echo, satchel } from "../../generation/artwork/echo.js";
+import { echo, satchel } from "../../generation/artwork/load.js";
 import { center } from "../world/grid.js";
 import { dist } from "../../shared/math.js";
 import { rand, pick } from "../../shared/random.js";

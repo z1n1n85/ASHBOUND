@@ -1,6 +1,5 @@
 import { courtArt } from "../generation/artwork/monuments.js";
-import { cartograph } from "../generation/artwork/cartograph.js";
-import { knightIcons } from "../generation/artwork/knights.js";
+import { cartograph, knightIcons } from "../generation/artwork/load.js";
 import { housing } from "../generation/artwork/terminals.js";
 import { heavens } from "../generation/artwork/world.js";
 import { themes } from "../content/biomes/zones.js";
@@ -16,7 +15,7 @@ export function installWorld({ layers, stops, random }) {
   for (const o of layers[1].objects) {
     if (o.kind === "terminal") o.art = housing();
     if (o.kind === "monument") {
-      o.frames = courtArt(1)[o.id];
+      o.frames = courtArt()[o.id];
       o.art = o.frames[0];
     }
     if (o.kind === "cartograph") o.frames = cartograph;

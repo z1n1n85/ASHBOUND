@@ -4,15 +4,18 @@ import { posix as path } from "node:path";
 const root = new URL("../", import.meta.url);
 const read = (file) => readFile(new URL(file, root), "utf8");
 const imports = {};
+import { buildAtlases } from "./atlases.mjs";
+import { backgrounds } from "../src/content/sprites.js";
+const files = await buildAtlases();
 const images = {};
+for (const name of Object.values(backgrounds)) files.set(name, await readFile(new URL(name, root)));
+for (const [name, bytes] of files)
+  images[name] = name.endsWith(".json")
+    ? JSON.parse(bytes)
+    : "data:image/png;base64," + bytes.toString("base64");
 const queue = new Set(["src/main.js"]);
 for (const file of queue) {
   let source = await read(file);
-  if (file === "src/engine/assets/images.js") {
-    for (const [, name] of source.matchAll(/["'](assets\/[\w/-]+\.png)["']/g)) {
-      images[name] = "data:image/png;base64," + (await readFile(new URL(name, root))).toString("base64");
-    }
-  }
   // Resolve each static relative import against its original directory before moving to a data URL.
   source = source.replace(
     /(\b(?:from|import)\s*["'])(\.{1,2}\/[^"']+)(["'])/g,
@@ -42,4 +45,4 @@ page = page
   );
 await mkdir(new URL("dist/", root), { recursive: true });
 await writeFile(new URL("dist/ASHBOUND.html", root), page);
-console.log("dist/ASHBOUND.html", queue.size, "modules,", Object.keys(images).length, "images");
+console.log("dist/ASHBOUND.html", queue.size, "modules,", Object.keys(images).length, "embedded files");

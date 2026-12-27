@@ -1,7 +1,6 @@
 import { balanceBand } from "../../features/movement/aim.js";
-import { hearts } from "../../generation/artwork/sovereigns.js";
+import { hearts, cargoArt } from "../../generation/artwork/load.js";
 import { sockets } from "../../features/inventory/pack.js";
-import { cargoArt } from "../../generation/artwork/load.js";
 import { cargoType } from "../../content/items/freight.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";

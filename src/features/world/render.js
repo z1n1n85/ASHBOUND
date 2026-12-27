@@ -3,7 +3,7 @@ import { survey } from "./survey.js";
 import { drawWind } from "./wind.js";
 import { wardenFrame } from "../../generation/artwork/warden.js";
 import { terminalFrame } from "../../generation/artwork/terminals.js";
-import { beings } from "../../generation/artwork/load.js";
+import { beings, lords, lootArt, cartridges } from "../../generation/artwork/load.js";
 import { H, W, buf, frame, v, zBuf } from "../../generation/artwork/world.js";
 import { focalLength } from "../../core/state/view.js";
 import { species } from "../../content/enemies/enemies.js";
@@ -17,9 +17,6 @@ import { sceneState } from "./scene.js";
 import { worldState } from "./world.js";
 import { surfaces, skylineY } from "./surfaces.js";
 import { foreground } from "./foreground.js";
-import { lords } from "../../generation/artwork/sovereigns.js";
-import { lootArt } from "../../generation/artwork/objects.js";
-import { cartridges } from "../../generation/artwork/weapons.js";
 
 function windStreaks(dx, dy, hor) {
   const t = playState.gameTime,

@@ -1,4 +1,4 @@
-import { atlases, cover } from "../../engine/assets/images.js";
+import { letters, cover } from "../../generation/artwork/load.js";
 import { canvas, g } from "../../engine/rendering/canvas.js";
 import { ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { relief } from "../components/frames.js";
@@ -30,7 +30,7 @@ function buildWordmark() {
   c.fillRect(0, 0, 340, 68);
   c.imageSmoothingQuality = "high";
   for (let [sx, sy, sw, sh, w, h, y] of glyphs) {
-    c.drawImage(atlases[5], sx, sy, sw, sh, x, y, w, h);
+    c.drawImage(letters, sx, sy, sw, sh, x, y, w, h);
     x += w + 2;
   }
   let a = canvas(x + 4, 68),

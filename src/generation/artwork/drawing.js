@@ -30,7 +30,6 @@ const black = "#100e15",
   steel = "#4b494c",
   dust = "#988371",
   bone = "#e2c293",
-  blood = "#a52c21",
   fire = "#ff5416",
   lit = "#ffffa2";
 

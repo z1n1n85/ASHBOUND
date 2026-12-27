@@ -1,4 +1,4 @@
-import { cover } from "../../engine/assets/images.js";
+import { cover } from "../../generation/artwork/load.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { amber, ink, milk, path, rect, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";

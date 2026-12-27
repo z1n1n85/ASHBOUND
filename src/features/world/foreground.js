@@ -1,5 +1,5 @@
 import { cameraTilt, shotOffset } from "../movement/aim.js";
-import { guns } from "../../generation/artwork/weapons.js";
+import { guns } from "../../generation/artwork/load.js";
 import { H, W, v, view } from "../../generation/artwork/world.js";
 import { gunCol } from "../../content/weapons/weapons.js";
 import { g } from "../../engine/rendering/canvas.js";

@@ -1,4 +1,4 @@
-import { fallen } from "../../engine/assets/images.js";
+import { fallen } from "../../generation/artwork/load.js";
 import { canvas, g } from "../../engine/rendering/canvas.js";
 import { themes } from "../../content/biomes/zones.js";
 import { amber, gold, grey, ice, milk, rect, red, white } from "../../engine/rendering/draw.js";

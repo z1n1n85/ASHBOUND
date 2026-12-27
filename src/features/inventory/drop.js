@@ -2,7 +2,7 @@ import { bagState } from "./bag.js";
 import { weigh } from "./inventory.js";
 import { playState } from "../player/play.js";
 import { worldState } from "../world/world.js";
-import { satchel } from "../../generation/artwork/echo.js";
+import { satchel } from "../../generation/artwork/load.js";
 import { message } from "../../core/transitions.js";
 import { dist } from "../../shared/math.js";
 import { clear } from "../world/visibility.js";

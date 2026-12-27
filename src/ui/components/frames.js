@@ -1,4 +1,4 @@
-import { atlases } from "../../engine/assets/images.js";
+import { tiles } from "../../generation/artwork/load.js";
 import { canvas, g } from "../../engine/rendering/canvas.js";
 import { box, path, rect, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
@@ -208,11 +208,11 @@ function ironBoard() {
   for (let i = 0; i < 8; i++)
     for (let j = 0; j < 5; j++)
       g.drawImage(
-        atlases[2],
-        atlases[2].width * 0.75 + 3,
-        atlases[2].height * 0.25 + 3,
-        atlases[2].width * 0.25 - 6,
-        atlases[2].height * 0.25 - 6,
+        tiles,
+        tiles.width * 0.75 + 3,
+        tiles.height * 0.25 + 3,
+        tiles.width * 0.25 - 6,
+        tiles.height * 0.25 - 6,
         i * 160,
         j * 160,
         160,

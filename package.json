@@ -8,9 +8,14 @@
     "start": "node tools/serve.mjs",
     "dev": "node tools/serve.mjs",
     "build": "node tools/build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "assets:build": "node tools/atlases.mjs",
+    "assets:check": "node tools/atlases.mjs --check"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "pngjs": "7.0.0"
   }
 }

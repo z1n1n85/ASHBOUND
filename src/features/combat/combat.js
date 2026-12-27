@@ -1,5 +1,5 @@
 import { behaviour, leap } from "../enemies/sovereigns.js";
-import { orb } from "../../generation/artwork/objects.js";
+import { orb } from "../../generation/artwork/load.js";
 import { enemyDamage, species } from "../../content/enemies/enemies.js";
 import { sound } from "../audio/audio.js";
 import { elevation, hitsPost, move, spaceFree } from "../movement/collision.js";

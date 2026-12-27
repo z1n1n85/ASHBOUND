@@ -1,6 +1,5 @@
 import { freeSprint } from "../../features/inventory/pack.js";
-import { satchel } from "../../generation/artwork/echo.js";
-import { arms } from "../../generation/artwork/weapons.js";
+import { satchel, arms } from "../../generation/artwork/load.js";
 import { omens } from "../../features/exploration/omens.js";
 import { themes } from "../../content/biomes/zones.js";
 import { wardens } from "../../content/stations/merchants.js";

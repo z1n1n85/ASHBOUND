@@ -1,7 +1,4 @@
-import { tokens } from "../../generation/artwork/sovereigns.js";
-import { portraits } from "../../generation/artwork/knights.js";
-import { arms, cartridges } from "../../generation/artwork/weapons.js";
-import { lootArt } from "../../generation/artwork/objects.js";
+import { tokens, portraits, arms, cartridges, lootArt } from "../../generation/artwork/load.js";
 import { medkit, stock, wardens } from "../../content/stations/merchants.js";
 import { weapons } from "../../content/weapons/weapons.js";
 import { g } from "../../engine/rendering/canvas.js";

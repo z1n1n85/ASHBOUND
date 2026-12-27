@@ -1,4 +1,4 @@
-import { hearts, tokens } from "../../generation/artwork/sovereigns.js";
+import { hearts, tokens } from "../../generation/artwork/load.js";
 import { cell, center, D, N } from "../world/grid.js";
 import { geometry } from "../../engine/physics/geometry.js";
 import { sound } from "../audio/audio.js";
