@@ -1,0 +1,990 @@
+{
+  "src/main.js": [
+    "src/core/bootstrap.js"
+  ],
+  "src/content/registry.js": [],
+  "src/content/sprites.js": [
+    "src/content/enemies/enemies.js",
+    "src/content/enemies/bosses.js",
+    "src/content/weapons/weapons.js",
+    "src/content/items/freight.js",
+    "src/content/props/monuments.js"
+  ],
+  "src/core/bootstrap.js": [
+    "src/features/audio/audio.js",
+    "src/generation/artwork/load.js",
+    "src/core/game-loop.js",
+    "src/ui/screens/menu.js",
+    "src/ui/input.js",
+    "src/core/profile.js",
+    "src/generation/artwork/world.js",
+    "src/generation/artwork/metal.js"
+  ],
+  "src/core/game-loop.js": [
+    "src/shared/math.js",
+    "src/core/simulation.js",
+    "src/ui/frame.js"
+  ],
+  "src/core/level.js": [
+    "src/content/biomes/zones.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/shared/random.js"
+  ],
+  "src/core/profile.js": [
+    "src/shared/math.js",
+    "src/features/player/play.js",
+    "src/core/state/profile.js",
+    "src/core/state/sound.js",
+    "src/core/state/view.js"
+  ],
+  "src/core/session.js": [
+    "src/features/exploration/remains.js",
+    "src/shared/math.js",
+    "src/generation/world/layers.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/inventory.js",
+    "src/features/movement/travel.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js",
+    "src/core/transitions.js",
+    "src/core/level.js"
+  ],
+  "src/core/simulation.js": [
+    "src/features/movement/movement.js",
+    "src/features/navigation/pins.js",
+    "src/features/enemies/bestiary.js",
+    "src/features/navigation/scan.js",
+    "src/features/exploration/omens.js",
+    "src/shared/random.js",
+    "src/features/audio/audio.js",
+    "src/features/movement/collision.js",
+    "src/features/world/grid.js",
+    "src/features/player/device.js",
+    "src/ui/input.js",
+    "src/shared/math.js",
+    "src/features/combat/combat.js",
+    "src/core/transitions.js",
+    "src/core/session.js",
+    "src/features/combat/weapons.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js"
+  ],
+  "src/core/transitions.js": [
+    "src/engine/input/pointer.js",
+    "src/features/audio/audio.js",
+    "src/features/world/grid.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/shared/compass.js": [
+    "src/shared/math.js"
+  ],
+  "src/shared/math.js": [],
+  "src/shared/random.js": [],
+  "src/ui/frame.js": [
+    "src/ui/screens/contact.js",
+    "src/ui/screens/intro.js",
+    "src/ui/hud/damage.js",
+    "src/engine/rendering/canvas.js",
+    "src/shared/compass.js",
+    "src/ui/input.js",
+    "src/shared/math.js",
+    "src/engine/rendering/palette.js",
+    "src/features/world/render.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/core/state/sound.js",
+    "src/core/state/view.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js",
+    "src/ui/hud/radar.js",
+    "src/ui/hud/hud.js",
+    "src/ui/screens/inventory.js",
+    "src/ui/screens/map.js",
+    "src/ui/screens/menu.js",
+    "src/ui/screens/screens.js",
+    "src/ui/screens/settings.js",
+    "src/ui/screens/trade.js"
+  ],
+  "src/ui/input.js": [
+    "src/features/inventory/drop.js",
+    "src/features/navigation/scan.js",
+    "src/features/movement/aim.js",
+    "src/features/audio/audio.js",
+    "src/engine/rendering/canvas.js",
+    "src/shared/math.js",
+    "src/ui/components/inventory-grid.js",
+    "src/features/inventory/placement.js",
+    "src/features/combat/weapons.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/ui/navigation.js",
+    "src/engine/input/pointer.js",
+    "src/core/transitions.js"
+  ],
+  "src/ui/menu.js": [],
+  "src/ui/navigation.js": [
+    "src/features/inventory/inventory.js",
+    "src/features/audio/audio.js",
+    "src/features/contracts/contact.js",
+    "src/ui/settings-controls.js",
+    "src/shared/math.js",
+    "src/core/transitions.js",
+    "src/core/session.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/transfer.js",
+    "src/features/inventory/placement.js",
+    "src/features/navigation/pins.js",
+    "src/features/movement/travel.js",
+    "src/features/combat/weapons.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js"
+  ],
+  "src/ui/settings-controls.js": [
+    "src/features/audio/audio.js",
+    "src/ui/menu.js",
+    "src/core/state/sound.js",
+    "src/core/state/view.js",
+    "src/core/transitions.js"
+  ],
+  "src/content/biomes/zones.js": [
+    "src/content/registry.js"
+  ],
+  "src/content/enemies/bosses.js": [
+    "src/content/registry.js"
+  ],
+  "src/content/enemies/enemies.js": [
+    "src/content/registry.js"
+  ],
+  "src/content/items/freight.js": [
+    "src/content/registry.js",
+    "src/content/stations/keepers.js"
+  ],
+  "src/content/props/monuments.js": [
+    "src/content/registry.js"
+  ],
+  "src/content/stations/keepers.js": [
+    "src/content/registry.js"
+  ],
+  "src/content/stations/merchants.js": [
+    "src/engine/rendering/colors.js",
+    "src/content/weapons/weapons.js"
+  ],
+  "src/content/weapons/weapons.js": [
+    "src/content/registry.js",
+    "src/engine/rendering/colors.js"
+  ],
+  "src/content/world/city.js": [
+    "src/content/enemies/enemies.js"
+  ],
+  "src/content/world/constants.js": [],
+  "src/core/state/profile.js": [],
+  "src/core/state/sound.js": [],
+  "src/core/state/view.js": [],
+  "src/engine/assets/images.js": [
+    "src/engine/rendering/canvas.js"
+  ],
+  "src/engine/audio/effects.js": [
+    "src/shared/math.js"
+  ],
+  "src/engine/input/pointer.js": [],
+  "src/engine/physics/geometry.js": [],
+  "src/engine/physics/space.js": [
+    "src/shared/math.js"
+  ],
+  "src/engine/rendering/canvas.js": [],
+  "src/engine/rendering/colors.js": [],
+  "src/engine/rendering/draw.js": [
+    "src/engine/rendering/canvas.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/engine/rendering/colors.js"
+  ],
+  "src/engine/rendering/font.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/shared/math.js"
+  ],
+  "src/engine/rendering/palette.js": [],
+  "src/features/audio/ambience.js": [],
+  "src/features/audio/audio.js": [
+    "src/features/player/play.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/core/state/sound.js",
+    "src/features/audio/ambience.js",
+    "src/features/audio/battle.js",
+    "src/engine/audio/effects.js"
+  ],
+  "src/features/audio/battle.js": [
+    "src/shared/random.js"
+  ],
+  "src/features/combat/combat.js": [
+    "src/features/enemies/sovereigns.js",
+    "src/content/enemies/enemies.js",
+    "src/features/audio/audio.js",
+    "src/features/movement/collision.js",
+    "src/engine/rendering/colors.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/world/visibility.js",
+    "src/content/world/constants.js",
+    "src/features/navigation/routes.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/features/player/damage.js"
+  ],
+  "src/features/combat/weapons.js": [
+    "src/features/movement/aim.js",
+    "src/features/enemies/sovereigns.js",
+    "src/features/inventory/inventory.js",
+    "src/content/stations/merchants.js",
+    "src/content/enemies/enemies.js",
+    "src/content/weapons/weapons.js",
+    "src/features/audio/audio.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/world/visibility.js",
+    "src/features/combat/combat.js",
+    "src/core/transitions.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/features/player/device.js",
+    "src/features/exploration/supplies.js"
+  ],
+  "src/features/contracts/contact.js": [
+    "src/content/stations/keepers.js",
+    "src/shared/math.js",
+    "src/features/world/visibility.js",
+    "src/features/contracts/contracts.js",
+    "src/features/inventory/inventory.js",
+    "src/core/transitions.js",
+    "src/features/inventory/bag.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/contracts/contracts.js": [
+    "src/content/items/freight.js",
+    "src/shared/random.js"
+  ],
+  "src/features/contracts/delivery.js": [
+    "src/features/contracts/payment.js",
+    "src/content/weapons/weapons.js",
+    "src/features/audio/audio.js",
+    "src/shared/math.js",
+    "src/features/contracts/contact.js",
+    "src/core/profile.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/inventory.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js",
+    "src/core/transitions.js"
+  ],
+  "src/features/contracts/hearts.js": [],
+  "src/features/contracts/payment.js": [
+    "src/content/items/freight.js"
+  ],
+  "src/features/enemies/bestiary.js": [
+    "src/content/enemies/bosses.js",
+    "src/content/enemies/enemies.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/enemies/sovereigns.js": [
+    "src/features/world/grid.js",
+    "src/engine/physics/geometry.js",
+    "src/features/audio/audio.js",
+    "src/features/movement/collision.js",
+    "src/shared/math.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/enemies/warden-motion.js": [
+    "src/shared/math.js"
+  ],
+  "src/features/exploration/omens.js": [],
+  "src/features/exploration/remains.js": [
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/content/weapons/weapons.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js",
+    "src/features/enemies/bestiary.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/inventory.js",
+    "src/core/transitions.js"
+  ],
+  "src/features/exploration/supplies.js": [
+    "src/content/weapons/weapons.js"
+  ],
+  "src/features/interaction/shelter.js": [
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/world/visibility.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/inventory/bag.js": [],
+  "src/features/inventory/drop.js": [
+    "src/features/inventory/bag.js",
+    "src/features/inventory/inventory.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js",
+    "src/core/transitions.js",
+    "src/shared/math.js",
+    "src/features/world/visibility.js"
+  ],
+  "src/features/inventory/inventory.js": [
+    "src/content/weapons/weapons.js",
+    "src/features/inventory/pack.js",
+    "src/shared/math.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js",
+    "src/core/transitions.js"
+  ],
+  "src/features/inventory/pack.js": [],
+  "src/features/inventory/placement.js": [
+    "src/features/audio/audio.js",
+    "src/shared/math.js",
+    "src/features/inventory/inventory.js",
+    "src/core/transitions.js",
+    "src/features/inventory/bag.js",
+    "src/ui/menu.js"
+  ],
+  "src/features/inventory/transfer.js": [
+    "src/features/interaction/shelter.js",
+    "src/features/contracts/contact.js",
+    "src/features/audio/audio.js",
+    "src/features/inventory/inventory.js",
+    "src/features/contracts/delivery.js",
+    "src/core/transitions.js",
+    "src/features/trading/trade.js",
+    "src/features/inventory/bag.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/movement/aim.js": [
+    "src/shared/math.js"
+  ],
+  "src/features/movement/collision.js": [
+    "src/features/audio/audio.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/engine/physics/space.js",
+    "src/generation/world/junctions.js",
+    "src/content/world/constants.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/movement/movement.js": [
+    "src/features/movement/aim.js",
+    "src/features/inventory/pack.js",
+    "src/features/audio/audio.js",
+    "src/features/movement/collision.js",
+    "src/features/world/grid.js",
+    "src/features/player/device.js",
+    "src/shared/math.js",
+    "src/features/player/damage.js",
+    "src/core/transitions.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/movement/travel.js": [
+    "src/features/inventory/drop.js",
+    "src/features/exploration/remains.js",
+    "src/features/trading/trade.js",
+    "src/shared/random.js",
+    "src/features/combat/weapons.js",
+    "src/features/audio/audio.js",
+    "src/shared/math.js",
+    "src/features/world/visibility.js",
+    "src/core/transitions.js",
+    "src/features/inventory/transfer.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js",
+    "src/content/props/monuments.js"
+  ],
+  "src/features/navigation/distances.js": [
+    "src/features/world/grid.js"
+  ],
+  "src/features/navigation/echoes.js": [
+    "src/engine/physics/geometry.js",
+    "src/features/world/grid.js"
+  ],
+  "src/features/navigation/pins.js": [
+    "src/features/world/grid.js",
+    "src/shared/compass.js",
+    "src/ui/menu.js",
+    "src/features/world/scene.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/navigation/routes.js": [
+    "src/engine/physics/geometry.js",
+    "src/features/world/grid.js",
+    "src/features/world/world.js",
+    "src/shared/random.js"
+  ],
+  "src/features/navigation/scan.js": [
+    "src/features/navigation/echoes.js",
+    "src/features/world/grid.js",
+    "src/features/audio/audio.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/player/damage.js": [
+    "src/features/audio/audio.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/inventory/pack.js",
+    "src/features/inventory/bag.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/core/transitions.js"
+  ],
+  "src/features/player/device.js": [
+    "src/shared/math.js"
+  ],
+  "src/features/player/play.js": [],
+  "src/features/trading/trade.js": [
+    "src/content/stations/merchants.js",
+    "src/content/weapons/weapons.js",
+    "src/features/audio/audio.js",
+    "src/features/interaction/shelter.js",
+    "src/shared/math.js",
+    "src/core/transitions.js",
+    "src/features/inventory/placement.js",
+    "src/features/inventory/inventory.js",
+    "src/features/inventory/bag.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/trading/trade.state.js": [],
+  "src/features/world/foreground.js": [
+    "src/features/movement/aim.js",
+    "src/generation/artwork/load.js",
+    "src/generation/artwork/world.js",
+    "src/content/weapons/weapons.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/world/grid.js": [
+    "src/shared/math.js",
+    "src/content/world/city.js"
+  ],
+  "src/features/world/raster.js": [
+    "src/generation/artwork/world.js",
+    "src/shared/math.js",
+    "src/features/world/scene.js"
+  ],
+  "src/features/world/render.js": [
+    "src/features/movement/aim.js",
+    "src/features/world/survey.js",
+    "src/features/world/wind.js",
+    "src/generation/artwork/warden.js",
+    "src/generation/artwork/terminals.js",
+    "src/generation/artwork/load.js",
+    "src/generation/artwork/world.js",
+    "src/core/state/view.js",
+    "src/content/enemies/enemies.js",
+    "src/engine/rendering/draw.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/world/raster.js",
+    "src/features/world/visibility.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/features/world/surfaces.js",
+    "src/features/world/foreground.js"
+  ],
+  "src/features/world/scene.js": [],
+  "src/features/world/surfaces.js": [
+    "src/features/movement/collision.js",
+    "src/generation/artwork/spires.js",
+    "src/generation/artwork/signs.js",
+    "src/generation/artwork/metal.js",
+    "src/generation/artwork/world.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/world/raster.js",
+    "src/content/world/constants.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/world/survey.js": [
+    "src/generation/artwork/pilgrim.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/world/grid.js",
+    "src/features/world/raster.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/world/visibility.js": [
+    "src/features/movement/collision.js",
+    "src/engine/physics/geometry.js",
+    "src/features/world/grid.js",
+    "src/features/world/world.js"
+  ],
+  "src/features/world/wind.js": [
+    "src/engine/rendering/palette.js"
+  ],
+  "src/features/world/world.js": [],
+  "src/generation/artwork/cast-metal.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/palette.js",
+    "src/shared/random.js"
+  ],
+  "src/generation/artwork/drawing.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js"
+  ],
+  "src/generation/artwork/keepers.js": [
+    "src/engine/rendering/canvas.js"
+  ],
+  "src/generation/artwork/load.js": [
+    "src/engine/assets/images.js",
+    "src/content/sprites.js",
+    "src/content/enemies/enemies.js",
+    "src/content/enemies/bosses.js",
+    "src/content/items/freight.js",
+    "src/content/props/monuments.js",
+    "src/engine/rendering/palette.js",
+    "src/engine/rendering/canvas.js"
+  ],
+  "src/generation/artwork/metal.js": [
+    "src/generation/artwork/drawing.js",
+    "src/generation/artwork/seals.js",
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/draw.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/world/scene.js",
+    "src/ui/components/frames.js"
+  ],
+  "src/generation/artwork/monuments.js": [
+    "src/generation/artwork/load.js",
+    "src/generation/artwork/drawing.js"
+  ],
+  "src/generation/artwork/pilgrim.js": [
+    "src/generation/artwork/drawing.js"
+  ],
+  "src/generation/artwork/pool.js": [
+    "src/generation/artwork/cast-metal.js"
+  ],
+  "src/generation/artwork/seals.js": [
+    "src/engine/rendering/draw.js",
+    "src/shared/math.js"
+  ],
+  "src/generation/artwork/signs.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/generation/artwork/seals.js",
+    "src/features/world/grid.js",
+    "src/features/world/scene.js",
+    "src/content/biomes/zones.js"
+  ],
+  "src/generation/artwork/spires.js": [
+    "src/content/stations/keepers.js",
+    "src/engine/rendering/canvas.js",
+    "src/features/world/scene.js",
+    "src/generation/artwork/seals.js"
+  ],
+  "src/generation/artwork/terminals.js": [
+    "src/generation/artwork/keepers.js",
+    "src/engine/rendering/canvas.js",
+    "src/content/stations/keepers.js"
+  ],
+  "src/generation/artwork/vigil.js": [
+    "src/generation/artwork/cast-metal.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/palette.js"
+  ],
+  "src/generation/artwork/warden.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/features/enemies/warden-motion.js"
+  ],
+  "src/generation/artwork/world.js": [
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/features/world/scene.js",
+    "src/content/biomes/zones.js"
+  ],
+  "src/generation/terrain/plateaus.js": [
+    "src/features/world/grid.js",
+    "src/content/world/constants.js"
+  ],
+  "src/generation/world/arteries.js": [
+    "src/features/world/grid.js"
+  ],
+  "src/generation/world/courts.js": [
+    "src/generation/artwork/monuments.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/world/world.js",
+    "src/features/navigation/routes.js"
+  ],
+  "src/generation/world/crossings.js": [
+    "src/engine/physics/geometry.js",
+    "src/features/world/grid.js",
+    "src/features/world/world.js"
+  ],
+  "src/generation/world/galleries.js": [
+    "src/features/world/grid.js"
+  ],
+  "src/generation/world/junctions.js": [
+    "src/features/world/grid.js",
+    "src/engine/physics/geometry.js"
+  ],
+  "src/generation/world/layers.js": [
+    "src/features/enemies/bestiary.js",
+    "src/features/world/wind.js",
+    "src/content/stations/keepers.js",
+    "src/features/world/grid.js",
+    "src/features/navigation/distances.js",
+    "src/features/contracts/hearts.js",
+    "src/features/exploration/supplies.js",
+    "src/shared/random.js",
+    "src/generation/world/layout.js",
+    "src/generation/world/wasteland.js",
+    "src/generation/world/map.js",
+    "src/content/world/city.js",
+    "src/content/props/monuments.js"
+  ],
+  "src/generation/world/layout.js": [
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/content/world/city.js"
+  ],
+  "src/generation/world/map.js": [
+    "src/features/world/grid.js",
+    "src/shared/math.js"
+  ],
+  "src/generation/world/shortcuts.js": [
+    "src/engine/physics/geometry.js",
+    "src/features/world/grid.js"
+  ],
+  "src/generation/world/wasteland.js": [
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/generation/world/map.js",
+    "src/generation/terrain/plateaus.js",
+    "src/shared/random.js",
+    "src/content/world/city.js",
+    "src/content/props/monuments.js"
+  ],
+  "src/ui/components/carapace.js": [],
+  "src/ui/components/decline-dialog.js": [
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/ui/menu.js",
+    "src/ui/components/frames.js",
+    "src/ui/navigation.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/components/equipment.js": [
+    "src/generation/artwork/load.js",
+    "src/content/stations/merchants.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js"
+  ],
+  "src/ui/components/frames.js": [
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/shared/random.js",
+    "src/ui/components/carapace.js"
+  ],
+  "src/ui/components/hologram.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/player/play.js"
+  ],
+  "src/ui/components/inventory-grid.js": [
+    "src/shared/math.js",
+    "src/features/inventory/inventory.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/inventory/placement.js"
+  ],
+  "src/ui/components/widgets.js": [
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/ui/components/frames.js",
+    "src/ui/navigation.js"
+  ],
+  "src/ui/hud/damage.js": [
+    "src/features/player/play.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/font.js",
+    "src/engine/rendering/draw.js",
+    "src/ui/components/hologram.js"
+  ],
+  "src/ui/hud/hud.js": [
+    "src/features/inventory/pack.js",
+    "src/generation/artwork/load.js",
+    "src/features/exploration/omens.js",
+    "src/content/biomes/zones.js",
+    "src/content/stations/merchants.js",
+    "src/content/weapons/weapons.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/trading/trade.js",
+    "src/features/movement/travel.js",
+    "src/features/combat/weapons.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/ui/components/frames.js",
+    "src/ui/components/hologram.js",
+    "src/ui/hud/target.js",
+    "src/ui/components/widgets.js",
+    "src/features/interaction/shelter.js",
+    "src/features/contracts/contact.js",
+    "src/content/stations/keepers.js",
+    "src/features/navigation/scan.js",
+    "src/ui/hud/visor.js",
+    "src/features/exploration/supplies.js"
+  ],
+  "src/ui/hud/radar.js": [
+    "src/features/navigation/scan.js",
+    "src/ui/components/widgets.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/features/world/grid.js",
+    "src/engine/rendering/font.js",
+    "src/features/player/play.js",
+    "src/features/world/world.js",
+    "src/ui/components/frames.js"
+  ],
+  "src/ui/hud/target.js": [
+    "src/content/enemies/enemies.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/features/combat/weapons.js",
+    "src/features/player/play.js",
+    "src/ui/components/hologram.js"
+  ],
+  "src/ui/hud/visor.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/palette.js",
+    "src/ui/components/carapace.js"
+  ],
+  "src/ui/screens/contact.js": [
+    "src/generation/artwork/keepers.js",
+    "src/content/biomes/zones.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/contracts/contact.js",
+    "src/features/contracts/payment.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/ui/components/frames.js",
+    "src/generation/artwork/seals.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/screens/intro.js": [
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/random.js",
+    "src/features/audio/audio.js",
+    "src/generation/artwork/load.js",
+    "src/ui/menu.js",
+    "src/ui/navigation.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/screens/inventory.js": [
+    "src/features/movement/aim.js",
+    "src/generation/artwork/load.js",
+    "src/features/inventory/pack.js",
+    "src/content/items/freight.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/features/inventory/inventory.js",
+    "src/ui/components/inventory-grid.js",
+    "src/features/contracts/payment.js",
+    "src/features/contracts/delivery.js",
+    "src/features/inventory/transfer.js",
+    "src/features/inventory/placement.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/ui/components/hologram.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js",
+    "src/features/world/world.js",
+    "src/ui/components/frames.js",
+    "src/generation/artwork/seals.js",
+    "src/ui/navigation.js",
+    "src/ui/components/equipment.js",
+    "src/ui/components/widgets.js",
+    "src/ui/components/decline-dialog.js"
+  ],
+  "src/ui/screens/map.js": [
+    "src/generation/artwork/seals.js",
+    "src/content/biomes/zones.js",
+    "src/engine/rendering/canvas.js",
+    "src/shared/compass.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/world/grid.js",
+    "src/shared/math.js",
+    "src/features/navigation/pins.js",
+    "src/features/inventory/transfer.js",
+    "src/features/inventory/bag.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/features/world/scene.js",
+    "src/features/world/world.js",
+    "src/ui/components/frames.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/screens/menu.js": [
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/ui/components/frames.js",
+    "src/engine/rendering/font.js",
+    "src/engine/rendering/palette.js",
+    "src/shared/random.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/engine/input/pointer.js",
+    "src/ui/navigation.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/screens/screens.js": [
+    "src/generation/artwork/load.js",
+    "src/engine/rendering/canvas.js",
+    "src/content/biomes/zones.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/core/profile.js",
+    "src/ui/menu.js",
+    "src/features/player/play.js",
+    "src/core/state/profile.js",
+    "src/features/world/world.js",
+    "src/ui/components/frames.js",
+    "src/ui/components/widgets.js"
+  ],
+  "src/ui/screens/settings.js": [
+    "src/generation/artwork/load.js",
+    "src/generation/artwork/world.js",
+    "src/features/audio/audio.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/features/world/render.js",
+    "src/features/player/device.js",
+    "src/ui/menu.js",
+    "src/core/state/sound.js",
+    "src/core/state/view.js",
+    "src/ui/components/frames.js",
+    "src/ui/screens/intro.js",
+    "src/engine/input/pointer.js",
+    "src/ui/screens/screens.js",
+    "src/ui/components/widgets.js",
+    "src/ui/settings-controls.js"
+  ],
+  "src/ui/screens/trade.js": [
+    "src/generation/artwork/load.js",
+    "src/content/stations/merchants.js",
+    "src/content/weapons/weapons.js",
+    "src/engine/rendering/canvas.js",
+    "src/engine/rendering/draw.js",
+    "src/engine/rendering/font.js",
+    "src/shared/math.js",
+    "src/core/transitions.js",
+    "src/features/trading/trade.js",
+    "src/ui/menu.js",
+    "src/ui/components/hologram.js",
+    "src/features/player/play.js",
+    "src/features/trading/trade.state.js",
+    "src/ui/components/frames.js",
+    "src/ui/components/widgets.js",
+    "src/ui/components/equipment.js"
+  ]
+}
