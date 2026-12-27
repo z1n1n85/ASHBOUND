@@ -1,17 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeMap, sealWalls } from "../src/generation/world/map.js";
-import { connectRoads, markTrail } from "../src/generation/world/crossings.js";
-import { worldState as w } from "../src/features/world/world.js";
-import { N, D, cell, center, blocks } from "../src/features/world/grid.js";
-import { reseed } from "../src/shared/random.js";
+import { streetNodes, makeMap, sealWalls } from "../src/generation/world/map.js";
+import { N, D, cell } from "../src/features/world/grid.js";
+import { rng } from "../src/shared/random.js";
 
-import { labyrinthSites, buildWasteland } from "../src/generation/world/wasteland.js";
+import { generateLayout } from "../src/generation/world/layout.js";
+import { buildWasteland } from "../src/generation/world/wasteland.js";
 test("Single wasteland has mandatory arenas, three bosses and connected routes", () => {
   for(let seed=0;seed<128;seed++){
-    reseed(seed*647);
-    const nodes=makeMap(), sites=labyrinthSites();
-    const B=buildWasteland(nodes,sites,{
+    const random=rng(seed*647),w=makeMap(),layout=generateLayout(random);
+    const sites=layout.shelters.map(i=>({...layout.main[i]}));
+    const B=buildWasteland(w,layout,streetNodes(),sites,random,{
       addEnemy:(q,id)=>w.enemies.push({...q,id}), appoint:(z,B,e)=>{assert.ok(e);e.boss={z}},
       supply:(q,id)=>w.objects.push({...q,id}), ammoType:()=>{}
     });

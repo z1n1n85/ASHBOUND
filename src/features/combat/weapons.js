@@ -2,8 +2,6 @@ import { aimHeight, shotOffset } from "../movement/aim.js";
 import { legacy } from "../enemies/sovereigns.js";
 import { weigh } from "../inventory/inventory.js";
 import { medkit } from "../../content/stations/merchants.js";
-import { lootArt } from "../../generation/artwork/objects.js";
-import { cartridges } from "../../generation/artwork/weapons.js";
 import { bounty, weaponDamage } from "../../content/enemies/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../../content/weapons/weapons.js";
 import { hiss, rumble, sound } from "../audio/audio.js";
@@ -19,6 +17,7 @@ import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
 import { keyName } from "../player/device.js";
+import { createSupply } from "../exploration/supplies.js";
 
 function nearbyLoot() {
   let near = null,
@@ -198,26 +197,11 @@ function fireWeapon() {
       hiss(0.3, 0.08);
     }
   }
-  worldState.enemies = worldState.layers[worldState.level].enemies = worldState.enemies.filter(
-    (e) => e.hp > 0,
-  );
+  for (let i = worldState.enemies.length - 1; i >= 0; i--)
+    if (worldState.enemies[i].hp <= 0) worldState.enemies.splice(i, 1);
 }
 
-function ammoType(o, i) {
-  if (o.id === 0) {
-    o.ammo = i % ammoCaps.length;
-    o.art = cartridges[o.ammo];
-    o.size = 0.46;
-  }
-  return o;
-}
 function supply(o, id) {
-  worldState.objects.push(
-    ammoType(
-      { x: o.x, y: o.y, z: o.z || 0, art: lootArt[id], kind: "loot", size: 0.38, id },
-      ri(ammoCaps.length),
-    ),
-  );
+  worldState.objects.push(createSupply(o, id, rand));
 }
-
-export { ammoType, fireWeapon, inSight, nearbyLoot, supply, swapGun, takeLoot };
+export { fireWeapon, inSight, nearbyLoot, supply, swapGun, takeLoot };

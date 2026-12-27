@@ -1,4 +1,4 @@
-import { amber, ice, red } from "../../engine/rendering/draw.js";
+import { amber, ice, red } from "../../engine/rendering/colors.js";
 
 const wardens = [
   {

@@ -2,8 +2,7 @@ import { leaveRemains } from "../features/exploration/remains.js";
 import { stationArt } from "../generation/artwork/metal.js";
 import { heavens, worldArt } from "../generation/artwork/world.js";
 import { max } from "../shared/math.js";
-import { reseed } from "../shared/random.js";
-import { makeLayers, setLevel } from "../generation/world/layers.js";
+import { makeLayers } from "../generation/world/layers.js";
 import { ammoItem, equipment, normalizeGun } from "../features/trading/trade.js";
 import { weigh } from "../features/inventory/inventory.js";
 import { facingExit } from "../features/movement/travel.js";
@@ -15,6 +14,7 @@ import { sceneState } from "../features/world/scene.js";
 import { tradeState } from "../features/trading/trade.state.js";
 import { worldState } from "../features/world/world.js";
 import { message, play } from "./transitions.js";
+import { installWorld, setLevel } from "./level.js";
 
 function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
@@ -39,13 +39,13 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
     { ...equipment(4), right: false },
   ];
   tradeState.purchase = null;
-  reseed(seed);
+
   for (let z of [1]) {
     worldArt(z);
     heavens[z] = sceneState.skyData;
   }
   stationArt();
-  makeLayers();
+  installWorld(makeLayers(seed));
   const o = worldState.stops[0],
     angle = facingExit(o);
   // Start across the room, facing the order terminal and the exit.

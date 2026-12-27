@@ -2,14 +2,7 @@ import { g } from "./canvas.js";
 import { clamp, round } from "../../shared/math.js";
 import { rng } from "../../shared/random.js";
 
-const milk = "#d4cabb",
-  amber = "#c9aa78",
-  gold = "#f8ae42",
-  ice = "#78c2d1",
-  red = "#da6440",
-  ink = "#0a0b10",
-  grey = "#8294a2",
-  white = "#eee6d2";
+export {milk,amber,gold,ice,red,ink,grey,white} from "./colors.js";
 function rect(x, y, w, h, c, ctx = g) {
   ctx.fillStyle = c;
   ctx.fillRect(round(x), round(y), round(w), round(h));
@@ -52,4 +45,4 @@ function noise(ctx, w, h, amount, r = rng(55)) {
   ctx.putImageData(d, 0, 0);
 }
 
-export { amber, box, gold, grad, grey, ice, ink, milk, noise, path, rect, red, white };
+export { box, grad, noise, path, rect };

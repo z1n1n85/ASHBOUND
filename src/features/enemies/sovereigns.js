@@ -1,4 +1,4 @@
-import { hearts, lords, tokens } from "../../generation/artwork/sovereigns.js";
+import { hearts, tokens } from "../../generation/artwork/sovereigns.js";
 import { cell, center, D, N } from "../world/grid.js";
 import { geometry } from "../../engine/physics/geometry.js";
 import { sound } from "../audio/audio.js";
@@ -7,30 +7,6 @@ import { dist } from "../../shared/math.js";
 import { playState as game } from "../player/play.js";
 import { worldState as w } from "../world/world.js";
 
-const profiles = [
-  ["УТОПЛЕННЫЙ НАСТОЯТЕЛЬ", 1770, 8, 1.15, 0, 38, 1.85, "Печать глубин", "Урон грузу −50%"],
-  ["ПОСЛЕДНИЙ ВСАДНИК", 1920, 1.55, 1.9, 0, 25, 1.65, "Стремя", "Бег без усталости"],
-  ["СЕРАФИМ ЧЁРНОГО СОЛНЦА", 1650, 1.04, 2.4, 4.2, 17, 12, "Осколок солнца", "Урон оружия +25%"],
-];
-export function appoint(z, B, candidate) {
-  const [name, hp, speed, period, shot, damage, reach, relic, effect] = profiles[z];
-  const street = w.enemies.filter((e) => !e.sentry && e.tier === 1);
-  const e = candidate ||
-    street.sort((a, b) => dist(a, B.areas[0].rooms[0]) - dist(b, B.areas[0].rooms[0]))[0] ||
-    w.enemies.find((e) => e.id !== 3 && !e.sentry);
-  if (!e) return;
-  Object.assign(e, {
-    id: 0,
-    boss: { z, name, speed, period, shot, damage, reach, relic, effect },
-    hp,
-    maxHp: hp,
-    frames: lords[z],
-    size: [1.86, 1.74, 1.74][z],
-    clock: 0,
-    beat: null,
-  });
-  B.lord = e;
-}
 export function legacy(e) {
   const { z, relic, effect } = e.boss;
   const item = w.stops.find((s) => s.request?.heart === z).request;

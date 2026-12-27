@@ -1,4 +1,4 @@
-import { amber, gold, ice, milk } from "../../engine/rendering/draw.js";
+import { amber, gold, ice, milk } from "../../engine/rendering/colors.js";
 
 const ammoPack = [10, 40, 8],
   ammoCaps = [40, 150, 30],

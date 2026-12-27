@@ -2,7 +2,7 @@ import { cell, N, D } from "../world/grid.js";
 
 // Orders use walking distances on the single map, including hostile arenas.
 export function measureRoutes({ layers, stops }) {
-  const { walls, zone } = layers[1];
+  const { walls } = layers[1];
   const size=N*N;
   for(const from of stops){
     const distance=new Int32Array(size).fill(-1), queue=[cell(from)];

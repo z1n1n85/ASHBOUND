@@ -1,6 +1,5 @@
 import { blocks, N } from "../../features/world/grid.js";
 import { floor } from "../../shared/math.js";
-import { worldState } from "../../features/world/world.js";
 
 export function sealWalls(walls, high, minimum = 3) {
   for (let i = 0; i < N; i++) {
@@ -9,19 +8,22 @@ export function sealWalls(walls, high, minimum = 3) {
     }
   }
   // Rays stop at the first occupied tile, often several cells inside the grid.
-  for (let i = 0; i < walls.length; i++)
-    if (walls[i]) high[i] = Math.max(minimum, high[i]);
+  for (let i = 0; i < walls.length; i++) if (walls[i]) high[i] = Math.max(minimum, high[i]);
 }
 
-function makeMap() {
-  worldState.arch = null;
-  worldState.walls = new Uint8Array(N*N);
-  worldState.ground = new Uint8Array(N*N);
-  worldState.wind = new Int8Array(N*N);
-  worldState.zone = new Uint8Array(N*N).fill(1);
-  worldState.enemies = [];
-  worldState.objects = [];
-  return Array.from({length:blocks**2},(_,i)=>({x:4.5+8*(i%blocks),y:4.5+8*floor(i/blocks)}));
+export function makeMap() {
+  return {
+    walls: new Uint8Array(N * N),
+    ground: new Uint8Array(N * N),
+    wind: new Int8Array(N * N),
+    zone: new Uint8Array(N * N).fill(1),
+    enemies: [],
+    objects: [],
+  };
 }
-
-export { makeMap };
+export function streetNodes() {
+  return Array.from({ length: blocks ** 2 }, (_, i) => ({
+    x: 4.5 + 8 * (i % blocks),
+    y: 4.5 + 8 * floor(i / blocks),
+  }));
+}

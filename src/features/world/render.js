@@ -17,6 +17,9 @@ import { sceneState } from "./scene.js";
 import { worldState } from "./world.js";
 import { surfaces, skylineY } from "./surfaces.js";
 import { foreground } from "./foreground.js";
+import { lords } from "../../generation/artwork/sovereigns.js";
+import { lootArt } from "../../generation/artwork/objects.js";
+import { cartridges } from "../../generation/artwork/weapons.js";
 
 function windStreaks(dx, dy, hor) {
   const t = playState.gameTime,
@@ -61,10 +64,11 @@ function renderWorld() {
         (sceneState.shake > 0 ? (Math.random() - 0.5) * sceneState.shake * 55 : 0),
     ),
     mid = W / 2;
-  const crypt = worldState.level === 0, vault = 3.25;
+  const crypt = worldState.level === 0,
+    vault = 3.25;
   const boost = sceneState.flash > 0 ? 0.46 : 0;
   for (let y = max(0, hor + 1); y < H; y++) {
-    let d = (F * max(.05,eye)) / (y - hor),
+    let d = (F * max(0.05, eye)) / (y - hor),
       sx = cx * d,
       sy = cy * d,
       x0 = playState.player.x + dx * d - sx * mid,
@@ -126,8 +130,11 @@ function renderWorld() {
         const v = (playState.player.y + vy * depth) * 32;
         const edge = (u & 63) < 3 || (v & 63) < 3;
         depthMap[i] = depth;
-        buf[i] = tint(ceiling[(u & 63) + 64 * (v & 63)],
-          ((edge ? 0.32 : 0.69) + boost) / (1 + depth * 0.09), min(0.65, depth * 0.033));
+        buf[i] = tint(
+          ceiling[(u & 63) + 64 * (v & 63)],
+          ((edge ? 0.32 : 0.69) + boost) / (1 + depth * 0.09),
+          min(0.65, depth * 0.033),
+        );
       }
     } else {
       for (let y = 0; y < y0; y++) {
@@ -142,20 +149,29 @@ function renderWorld() {
       light = ((hit.side ? 0.84 : 1.08) * (1 + boost)) / (1 + d * 0.075);
     for (let y = y0; y < y1; y++) {
       depthMap[x + y * W] = d;
-      let l =
-          floor(
-            ((y - top) * 64) / size,
-          ) & 63,
-        f = crypt && worldState.arch.high[idx] === 3 && y < top + (vault - 3) * size
-          ? sceneState.tex[17][u + l * 64]
-          : a[u + l * 64],
+      let l = floor(((y - top) * 64) / size) & 63,
+        f =
+          crypt && worldState.arch.high[idx] === 3 && y < top + (vault - 3) * size
+            ? sceneState.tex[17][u + l * 64]
+            : a[u + l * 64],
         lit = (f & 255) > 202 || ((f >> 8) & 255) > 188;
       buf[x + y * W] = tint(f, lit ? 1.17 : light * (l > 59 ? 0.79 : 1), hz);
     }
   }
   surfaces(dx, dy, eye, hor, F);
-  drawWind(worldState.arch.windBands, playState.player, playState.gameTime,
-    dx, dy, eye, hor, F, W, buf, depthMap);
+  drawWind(
+    worldState.arch.windBands,
+    playState.player,
+    playState.gameTime,
+    dx,
+    dy,
+    eye,
+    hor,
+    F,
+    W,
+    buf,
+    depthMap,
+  );
   v.putImageData(frame, 0, 0);
   v.imageSmoothingEnabled = false;
   let all = [];
@@ -175,7 +191,7 @@ function renderWorld() {
       d < 0.12 ||
       d > 22 ||
       (o.kind === "loot" && d < 0.57) ||
-      ((o.kind === "flora" || o.kind==="switch") && d < 0.48) ||
+      ((o.kind === "flora" || o.kind === "switch") && d < 0.48) ||
       (o.kind === "monument" && d < 0.55) ||
       (["terminal", "cartograph"].includes(o.kind) && d < 0.49)
     )
@@ -194,7 +210,7 @@ function renderWorld() {
       ball = o.kind === "ball",
       terminal = ["terminal", "cartograph"].includes(o.kind),
       a = o.boss
-        ? o.frames[o.attack > 0 ? 1 : 0]
+        ? lords[o.boss.z][o.attack > 0 ? 1 : 0]
         : enemy && o.frames
           ? o.frames[o.attack > 0 || o.hurt > 0 ? 1 : floor(playState.gameTime * 3) % 2]
           : enemy
@@ -208,7 +224,11 @@ function renderWorld() {
               ]
             : o.frames
               ? o.frames[floor(playState.gameTime * 5) % o.frames.length]
-              : o.art;
+              : o.kind === "loot"
+                ? o.id === 0
+                  ? cartridges[o.ammo]
+                  : lootArt[o.id]
+                : o.art;
     if (enemy && o.id >= 4 && o.beat)
       base -= round(scale * 0.024 * abs(sin(playState.time * species[o.id].speed * 6 + o.phase)));
     const hover = enemy ? hoverHeight(o, playState.gameTime) : 0;
@@ -343,7 +363,7 @@ function renderWorld() {
     }
   survey(v, dx, dy, eye, hor, F, W, H);
   if (worldState.windHere) windStreaks(dx, dy, hor);
-  foreground(F,down);
+  foreground(F, down);
 }
 
 export { renderWorld };
