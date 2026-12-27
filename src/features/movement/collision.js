@@ -44,7 +44,7 @@ function doorStep(dt, shut = false) {
 export function hitsPost(x, y, height, radius = 0) {
   const post = worldState.arch.obstacles?.[floor(x) + N * floor(y)];
   if (!post?.rings) return false;
-  const extent = height === null ? Math.min(0.5, 0.34 + radius) : postRadius(post, height);
+  const extent = height === null ? Math.min(0.5, 0.34 + radius) : postRadius(post, height - (post.z || 0));
   return abs(x - post.x) < extent && abs(y - post.y) < extent;
 }
 function spaceFree(x, y, r) {

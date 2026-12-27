@@ -71,7 +71,7 @@ export function drawPosts(quad, world, play, dx, dy, eye, halfFov) {
       const along = rx * nx + ry * ny;
       const light = nx ? 1.24 : 0.88;
       function point(r, z, k) {
-        return [x - r * (nx + k * ny), y - r * (ny - k * nx), z];
+        return [x - r * (nx + k * ny), y - r * (ny - k * nx), z + (post.z || 0)];
       }
       let arm = arms.length;
       for (let i = 1; i < rings.length; i++) {
@@ -79,7 +79,7 @@ export function drawPosts(quad, world, play, dx, dy, eye, halfFov) {
         const [h, s, material, brightness, v] = rings[i];
         if (material === null) arm--;
         // Cull faces pointing away from the eye, including sloping bevels.
-        if ((along - r) * (h - z) + (r - s) * (eye - z) <= 0) continue;
+        if ((along - r) * (h - z) + (r - s) * (eye - z - (post.z || 0)) <= 0) continue;
         const texture = material ?? plate(lit ? arms[arm] : null, side, level);
         quad([point(s,h,-1),point(s,h,1),point(r,z,1),point(r,z,-1)],
           texture, 1, v, 0, light * brightness);

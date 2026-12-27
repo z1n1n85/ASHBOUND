@@ -20,7 +20,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       deck: new Uint8Array(len),
       ramp: Array(len),
       rooms: [],
-      posts: [],
+      posts: undefined,
       halls: [],
       slabs: [],
       obstacles: Array(len),
@@ -90,7 +90,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
         B.landscape[n] = type;
       }
     }
-  B.roomGraph = { rooms: main, edges, shelters, arenas, deserts: [...deserts] };
+  B.roomGraph = { rooms: main, allRooms: valid, edges, shelters, arenas, deserts: [...deserts] };
   const gates = arenas.map((i) => main[i]),
     masks = gates.map((r, k) => {
       const x0 = Math.floor(r.x - r.w / 2),
@@ -116,7 +116,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       return tiles;
     });
   const base = buildPlateaus(B, w, rect, corridor);
-  const ends = [...deserts].slice(0, 5).map((i) => main[i]);
+  const ends = [...deserts].map((i) => main[i]).filter(o => sites.every(s => Math.abs(s.x-o.x)>=6 || Math.abs(s.y-o.y)>=6)).slice(0, 5);
   for (let n = 0; n < len; n++) {
     w.ground[n] = B.landscape[n] === 2 ? 1 : 0;
     if (w.walls[n]) B.high[n] = 1;

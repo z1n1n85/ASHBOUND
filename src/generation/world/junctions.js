@@ -55,7 +55,7 @@ export function junctions(arch, { walls, zone, objects, enemies }) {
     const n=cell(node);
     // Keep an open ring around the plinth. Reopening a shortcut only updates the arrows.
     if (!arch.posts && (objects.some(o => cell(o) === n) || enemies.some(o => cell(o) === n))) continue;
-    if ([-N-1,-N,-N+1,-1,0,1,N-1,N,N+1].some(k => walls[n+k] || arch.ramp[n+k])) continue;
+    if ([-N-1,-N,-N+1,-1,0,1,N-1,N,N+1].some(k => walls[n+k] || arch.ramp[n+k] || arch.transition?.[n+k])) continue;
     if(zone[n]!==1 || arch.room[n] || arch.deck[n] || arch.ramp[n] ||
        arch.courts.some(o=>cell(o)===n) || posts.some(o=>Math.hypot(o.x-node.x,o.y-node.y)<11)) continue;
     const exits=D.filter(d=>[1,2,3,4].every(k=>!walls[n+k*d]));
@@ -70,10 +70,10 @@ export function junctions(arch, { walls, zone, objects, enemies }) {
     choices.sort((a,b)=>a.length-b.length);
     const arms=choices.filter((a,i)=>choices.findIndex(b=>b.d===a.d)===i).slice(0,2);
     if(!arms.length) continue;
-    posts.push({...center(n), arms, rings: profiles[arms.length]});
+    posts.push({...center(n), z: arch.terrain?.[n] || 0, arms, rings: profiles[arms.length]});
   }
   arch.posts = arch.posts ? posts : sparsePosts(posts);
-  arch.posts.forEach((post, i) => { post.hidden = i % 4 === 3; });
+  arch.posts.forEach((post) => { post.hidden = false; });
   arch.obstacles = arch.ramp.slice();
   for (const post of arch.posts) arch.obstacles[cell(post)] = post;
 }

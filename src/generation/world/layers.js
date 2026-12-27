@@ -9,6 +9,7 @@ import { rng, shuffle } from "../../shared/random.js";
 import { generateLayout } from "./layout.js";
 import { buildWasteland } from "./wasteland.js";
 import { makeMap, streetNodes } from "./map.js";
+import { junctions } from "./junctions.js";
 import { city } from "../../content/world/city.js";
 import { monuments } from "../../content/props/monuments.js";
 
@@ -72,6 +73,7 @@ export function makeLayers(seed) {
       });
     }
   for (const o of layer.objects) o.z = layer.arch.terrain?.[Math.floor(o.x) + N * Math.floor(o.y)] || 0;
+  junctions(layer.arch, layer);
   const layers = [];
   layers[1] = layer;
   measureRoutes({ layers, stops });

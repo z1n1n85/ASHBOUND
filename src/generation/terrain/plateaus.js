@@ -9,7 +9,7 @@ export function buildPlateaus(B, w, rect, corridor) {
     return [v, v + 1, v + stride, v + stride + 1];
   };
   const flat = new Uint8Array(len);
-  for (const r of rooms) for (const n of rect(r)) flat[n] = 1;
+  for (const r of B.roomGraph.allRooms ?? rooms) for (const n of rect(r)) flat[n] = 1;
   const links = Array.from({length: count}, () => []);
   // Quarter-metre units: two orthogonal gradients of .25 remain below .5.
   for (let n = 0; n < len; n++) if (!w.walls[n]) {
@@ -44,7 +44,23 @@ export function buildPlateaus(B, w, rect, corridor) {
       if(level!==levels[i]) {levels[i]=level;changed=true;}
     }
   } while(changed);
-  const vertices=Float32Array.from(field,h=>Math.min(units*2,h)/4), base=new Float32Array(len);
+  // Interpolate between lower and upper feasible envelopes, rather than
+  // raising every corridor toward the global ceiling.
+  const reverse = envelope(roomVertices.flatMap((vs,i)=>vs.map(v=>[v,(2-levels[i])*units])));
+  const values = new Float32Array(count), fixed = new Uint8Array(count);
+  for (let i=0;i<rooms.length;i++) for(const v of roomVertices[i]) { fixed[v]=1; values[v]=levels[i]*units; }
+  // Each connected corridor component is bounded by the floors it actually joins.
+  const seen=new Uint8Array(count);
+  for(let v=0;v<count;v++) if(!fixed[v] && !seen[v] && links[v].length){
+    const queue=[v], boundary=[]; seen[v]=1;
+    for(const u of queue) for(const [j] of links[u]) {
+      if(fixed[j]) boundary.push(values[j]);
+      else if(!seen[j]) {seen[j]=1;queue.push(j);}
+    }
+    const low=boundary.length?boundary.reduce((a,b)=>Math.min(a,b),Infinity):0, high=boundary.length?boundary.reduce((a,b)=>Math.max(a,b),-Infinity):0;
+    for(const u of queue) values[u]=Math.max(low,Math.min(high,units*2-reverse[u]));
+  }
+  const vertices=Float32Array.from(values,h=>h/4), base=new Float32Array(len);
   B.transition=new Uint8Array(len);
   B.terrainCorners=new Float32Array(len*4);
   for(let n=0;n<len;n++) {
