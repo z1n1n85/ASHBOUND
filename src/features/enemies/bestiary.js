@@ -1,4 +1,4 @@
-import { profiles } from "../../content/enemies/bosses.js";
+import { bosses } from "../../content/enemies/bosses.js";
 import { species } from "../../content/enemies/enemies.js";
 import { cell } from "../world/grid.js";
 import { abs, dist, round } from "../../shared/math.js";
@@ -14,6 +14,7 @@ function addEnemy(o, id, target = worldState, random = rand) {
   target.enemies.push({
     ...o,
     id,
+    contentId: type.id,
     hp,
     maxHp: hp,
     tier,
@@ -40,7 +41,19 @@ export function replenishOnEntry(world, from, to) {
 export { addEnemy };
 
 export function appoint(w, z, B, candidate) {
-  const [name, hp, speed, period, shot, damage, reach, relic, effect] = profiles[z];
+  const {
+    id: contentId,
+    name,
+    hp,
+    speed,
+    period,
+    shot,
+    damage,
+    reach,
+    relic,
+    effect,
+    size,
+  } = bosses.entries[z];
   const street = w.enemies.filter((e) => !e.sentry && e.tier === 1);
   const e =
     candidate ||
@@ -49,10 +62,11 @@ export function appoint(w, z, B, candidate) {
   if (!e) return;
   Object.assign(e, {
     id: 0,
+    contentId,
     boss: { z, name, speed, period, shot, damage, reach, relic, effect },
     hp,
     maxHp: hp,
-    size: [1.86, 1.74, 1.74][z],
+    size: size,
     clock: 0,
     beat: null,
   });

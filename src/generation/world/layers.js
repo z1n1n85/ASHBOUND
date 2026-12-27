@@ -1,6 +1,6 @@
 import { addEnemy, appoint } from "../../features/enemies/bestiary.js";
 import { windBands } from "../../features/world/wind.js";
-import { clients } from "../../content/items/freight.js";
+import { stations } from "../../content/stations/keepers.js";
 import { N } from "../../features/world/grid.js";
 import { measureRoutes } from "../../features/navigation/distances.js";
 import { requestHearts } from "../../features/contracts/hearts.js";
@@ -9,17 +9,23 @@ import { rng, shuffle } from "../../shared/random.js";
 import { generateLayout } from "./layout.js";
 import { buildWasteland } from "./wasteland.js";
 import { makeMap, streetNodes } from "./map.js";
+import { city } from "../../content/world/city.js";
+import { monuments } from "../../content/props/monuments.js";
 
 export function makeLayers(seed) {
   const layoutRandom = rng(seed),
     layout = generateLayout(layoutRandom);
   const addresses = layout.shelters.map((i) => ({ ...layout.main[i] }));
-  let names = shuffle([...clients], layoutRandom),
-    ids = shuffle([1, 2, 3, 4, 5], layoutRandom);
+  let names = shuffle([...stations.entries], layoutRandom),
+    ids = shuffle(
+      Array.from({ length: city.stations }, (_, i) => i + 1),
+      layoutRandom,
+    );
   const stops = addresses.map((o, i) => ({
     ...o,
     id: i,
-    name: names[i],
+    name: names[i].title,
+    contentId: names[i].id,
     level: 1,
     kind: "terminal",
     size: 1.09,
@@ -36,7 +42,12 @@ export function makeLayers(seed) {
     ammoType,
   });
   for (const o of layer.arch.pointsOfInterest ?? [])
-    layer.objects.push({ ...o, kind: "monument", size: 2 });
+    layer.objects.push({
+      ...o,
+      kind: "monument",
+      contentId: monuments.entries[o.id].id,
+      size: monuments.entries[o.id].size,
+    });
   layer.arch.windBands = windBands(layer.wind, layer.walls, N);
   for (let room of layer.arch.rooms)
     if (room.type === 1) {

@@ -1,4 +1,4 @@
-import { keepers, reaction } from "../../content/stations/keepers.js";
+import { stations, reaction } from "../../content/stations/keepers.js";
 import { dist } from "../../shared/math.js";
 import { clear } from "../world/visibility.js";
 import { contracts } from "./contracts.js";
@@ -16,7 +16,7 @@ export function nearbyStation() {
 
 export function contact(station, received = []) {
   const { run } = playState;
-  const person = keepers[station.name];
+  const person = stations.get(station.contentId);
   const pending = bagState.items.filter((q) => !q.equip);
   const completed = !pending.length && run.accepted === worldState.stops.length &&
     !worldState.stops.some(s => s.returns?.length);

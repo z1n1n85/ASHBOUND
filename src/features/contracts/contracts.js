@@ -1,8 +1,8 @@
-import { goods, affinities } from "../../content/items/freight.js";
+import { cargo } from "../../content/items/freight.js";
 import { rng } from "../../shared/random.js";
 
-function parcel([name, w, h, kg, fragile], to) {
-  return { ...affinities[name], name, w, h, kg, fragile, hp: 100, x: 0, y: 0, right: true, to };
+function parcel({ id: contentId, name, w, h, kg, fragile, ports, affinity }, to) {
+  return { contentId, ports, affinity, name, w, h, kg, fragile, hp: 100, x: 0, y: 0, right: true, to };
 }
 
 // Station-local randomness keeps the manifest stable across visits and cancellations.
@@ -17,14 +17,16 @@ export function contracts(seed, from, stops) {
   const destinations = stops.filter((s) => from.routes.includes(s.id));
   if (!destinations.length) return [];
   // Reserve one round trip per run. Both legs must avoid the nearest station.
-  const possible = stops.filter(s => s.routes.some(id => stops[id].routes.includes(s.id)));
+  const possible = stops.filter((s) => s.routes.some((id) => stops[id].routes.includes(s.id)));
   const roundTrip = from === possible[seed % possible.length];
-  const targets = [draw(roundTrip ? destinations.filter(s => s.routes.includes(from.id)) : destinations)];
+  const targets = [
+    draw(roundTrip ? destinations.filter((s) => s.routes.includes(from.id)) : destinations),
+  ];
   if (!roundTrip && destinations.length && random() < 0.5) targets.push(draw(destinations));
-  const stock = goods.slice();
+  const stock = cargo.entries.slice();
   const parcels = targets.map((s) => parcel(draw(stock), s.id));
   if (roundTrip) {
-    const reply = draw(stock.filter(row => row[1] * row[2] <= 2));
+    const reply = draw(stock.filter((row) => row.w * row.h <= 2));
     parcels[0].reply = parcel(reply, from.id);
   }
   const mass = parcels.reduce((sum, q) => sum + q.kg, 0);

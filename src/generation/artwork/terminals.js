@@ -2,7 +2,7 @@ import { art } from "./drawing.js";
 import { portrait } from "./keepers.js";
 import { canvas } from "../../engine/rendering/canvas.js";
 import { palette as p } from "../../engine/rendering/palette.js";
-import { keepers } from "../../content/stations/keepers.js";
+import { stations } from "../../content/stations/keepers.js";
 import { rib, sensor } from "../../ui/components/carapace.js";
 
 // Shared glass position keeps the live signal aligned across the three housings.
@@ -247,7 +247,7 @@ export function terminalFrame(station, time) {
   pen.clearRect(0, 0, W, H);
   pen.imageSmoothingEnabled = false;
   pen.drawImage(station.art, 0, 0);
-  pen.drawImage(portrait(keepers[station.name].face, tick / 8 + 4, 0, true), 51, 43);
+  pen.drawImage(portrait(stations.get(station.contentId).face, tick / 8 + 4, 0, true), 51, 43);
   pen.fillStyle = "#78c2d145";
   pen.fillRect(51, 43 + (tick % 49), 42, 2);
   return feed;

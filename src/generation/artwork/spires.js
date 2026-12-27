@@ -1,4 +1,4 @@
-import { clients } from "../../content/items/freight.js";
+import { stations } from "../../content/stations/keepers.js";
 import { canvas } from "../../engine/rendering/canvas.js";
 import { sceneState } from "../../features/world/scene.js";
 import { sealOf } from "./seals.js";
@@ -23,7 +23,7 @@ export function drawTowers(quad, sites, player, dx, dy, slope) {
     const rx = site.x - player.x, ry = site.y - player.y;
     const depth = rx * dx + ry * dy;
     if (depth < -4 || Math.abs(rx * dy - ry * dx) > (depth + 4) * slope + 4) continue;
-    const kind = clients.indexOf(site.name) % 6;
+    const kind = stations.get(site.contentId).slot % 6;
     // Square masonry drums, battered buttresses and a crown specific to the station.
     function course(x, y, low, high, base, tip, tile, light = 1, repeats = 1) {
       for (const [nx, ny] of sides) {

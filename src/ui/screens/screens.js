@@ -1,6 +1,6 @@
 import { fallen } from "../../engine/assets/images.js";
 import { canvas, g } from "../../engine/rendering/canvas.js";
-import { themes } from "../../generation/artwork/world.js";
+import { themes } from "../../content/biomes/zones.js";
 import { amber, gold, grey, ice, milk, rect, red, white } from "../../engine/rendering/draw.js";
 import { head, label } from "../../engine/rendering/font.js";
 import { score } from "../../core/profile.js";

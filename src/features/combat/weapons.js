@@ -3,7 +3,7 @@ import { legacy } from "../enemies/sovereigns.js";
 import { weigh } from "../inventory/inventory.js";
 import { medkit } from "../../content/stations/merchants.js";
 import { bounty, weaponDamage } from "../../content/enemies/enemies.js";
-import { ammoCaps, ammoPack, gunCol, weapons } from "../../content/weapons/weapons.js";
+import { arsenal, ammoCaps, ammoPack, gunCol, weapons } from "../../content/weapons/weapons.js";
 import { hiss, rumble, sound } from "../audio/audio.js";
 import { cell } from "../world/grid.js";
 import { abs, atan2, dist, hypot, max, min, wrap } from "../../shared/math.js";
@@ -129,7 +129,8 @@ function fireWeapon() {
     return;
   }
   let a = playState.player.gun,
-    melee = a === 3;
+    gun = arsenal.entries[a],
+    melee = !gun.ammo;
   if (!melee && !playState.player.ammo[a]) {
     playState.player.cd = 0.32;
     message("ПУСТО   /   " + keyName("Q", "LB/RB") + "  СМЕНИТЬ ОРУЖИЕ", 1);
@@ -137,13 +138,13 @@ function fireWeapon() {
     return;
   }
   playState.run.combatEnd = playState.gameTime + 7;
-  playState.player.cd = [0.68, 0.112, 0.82, 0.43][a];
+  playState.player.cd = gun.delay;
   if (!melee) {
     playState.player.ammo[a]--;
     if (playState.player.ammo[a] === 0) weigh();
   }
   sceneState.kick = 1;
-  sceneState.shake = [0.11, 0.046, 0.09, 0.06][a];
+  sceneState.shake = gun.shake;
   sceneState.flash = melee ? 0 : a === 1 ? 0.06 : 0.12;
   sound(
     [84, 130, 720, 123][a],
@@ -169,16 +170,17 @@ function fireWeapon() {
       diff = abs(wrap(bearing - offset));
     if (e.boss?.z !== 0 && d < 5.5 && clear(playState.player, e)) e.active = 4;
     if (
-      d < [10, 21, 32, 1.85][a] &&
-      diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + [0.048, 0.055, 0.032, 0.73][a] &&
-      onTarget(e, d * Math.cos(bearing), [0.048, 0.014, 0.01, 0.17][a])
+      d < gun.range &&
+      diff < atan2(e.boss || e.id === 3 ? 0.61 : 0.37, d) + gun.spread &&
+      onTarget(e, d * Math.cos(bearing), gun.vertical)
     )
       candidates.push({ e, d, diff });
   }
   candidates.sort((a, b) => a.diff + a.d * 0.013 - b.diff - b.d * 0.013);
-  const hits = candidates.slice(0, [2, 1, 7, 1][a]);
+  const hits = candidates.slice(0, gun.hits);
   for (let { e, d, diff } of hits) {
-    let damage = [max(27, 139 - d * 8 - diff * 60), 32, 212, 38][a];
+    const f = gun.falloff;
+    const damage = f ? max(f.minimum, gun.damage - d * f.distance - diff * f.angle) : gun.damage;
     e.hp -= weaponDamage(damage, a, e) * (bagState.perks.relics.has(2) ? 1.25 : 1);
     e.hurt = 0.16;
     e.active = 9;

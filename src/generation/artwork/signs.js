@@ -4,7 +4,7 @@ import { label } from "../../engine/rendering/font.js";
 import { sealOf } from "./seals.js";
 import { D } from "../../features/world/grid.js";
 import { sceneState } from "../../features/world/scene.js";
-import { themes } from "./world.js";
+import { themes } from "../../content/biomes/zones.js";
 
 // One face per approach. The arrow is relative to that face, never to the camera.
 const plates = new Map();

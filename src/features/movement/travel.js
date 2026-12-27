@@ -10,6 +10,7 @@ import { message } from "../../core/transitions.js";
 import { openTerminal } from "../inventory/transfer.js";
 import { playState } from "../player/play.js";
 import { worldState } from "../world/world.js";
+import { monuments } from "../../content/props/monuments.js";
 
 function facingExit(o) {
   let door = worldState.arch.rooms.find((b) => dist(b, o) < 1)?.doors[0];
@@ -31,8 +32,9 @@ function nearSite() {
 function portalName(o) {
   if (o.kind === "backpack") return "НАДЕТЬ РЮКЗАК";
   if (o.kind === "cache") return "ВЕРНУТЬ   /   " + o.name.toUpperCase();
-  if (o.kind === "heart" || o.kind === "relic") return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
-  if (o.kind === "monument") return ["КОСНУТЬСЯ ИЗВАЯНИЯ", "ИСПИТЬ ИЗ ЧАШИ", "ОБЫСКАТЬ ОСТОВ"][o.id];
+  if (o.kind === "heart" || o.kind === "relic")
+    return o.item.name.toUpperCase() + "   /   " + o.item.effect.toUpperCase();
+  if (o.kind === "monument") return monuments.get(o.contentId).prompt;
 
   return "";
 }
@@ -49,19 +51,19 @@ function visit() {
   if (o.kind === "cache") return recover(o);
   if (o.kind === "heart" || o.kind === "relic") return beginPlacement({ ...o.item }, 0, 0, o);
   if (o.kind === "monument") {
-    if (o.id === 1 && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
+    if (o.contentId === "fountain" && playState.player.hp >= 100) return message("ЧАША ЖДЁТ РАНЕНОГО");
     o.used = true;
-    if (o.id === 0) {
+    if (o.contentId === "statue") {
       message("НА КЛИНКЕ ВАШЕ ИМЯ. ПОД НИМ ЕЩЁ ОДНО.", 3.8);
       sound(72, 2, "triangle", 0.13, 110);
     }
-    if (o.id === 1) {
-      const hp = min(25, 100 - playState.player.hp);
+    if (o.contentId === "fountain") {
+      const hp = min(monuments.get("fountain").healing, 100 - playState.player.hp);
       playState.player.hp += hp;
       message("ЖИВАЯ ВОДА   +" + Math.ceil(hp) + " ОЗ");
       chime();
     }
-    if (o.id === 2) {
+    if (o.contentId === "wreck") {
       const drop = ri(3);
       supply({ x: (o.x + playState.player.x) / 2, y: (o.y + playState.player.y) / 2 }, drop);
       message("В ОСТОВЕ   /   " + ["ПАТРОНЫ", "АПТЕЧКА", "БРОНЯ"][drop]);
@@ -69,6 +71,5 @@ function visit() {
     }
     return;
   }
-
 }
 export { facingExit, nearSite, portalName, visit };

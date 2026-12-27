@@ -3,6 +3,8 @@ import { dist } from "../../shared/math.js";
 import { sealWalls } from "./map.js";
 import { buildPlateaus } from "../terrain/plateaus.js";
 import { shuffle as permute } from "../../shared/random.js";
+import { city } from "../../content/world/city.js";
+import { monuments } from "../../content/props/monuments.js";
 
 export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoint, supply, ammoType }) {
   const shuffle = (a) => permute(a, rand),
@@ -144,7 +146,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
   for (let k = 0; k < gates.length; k++) {
     const radius = 9,
       o = gates[k],
-      tier = k > 0 && k <= 3 ? 3 : 2;
+      tier = city.arenas[k];
     B.areas.push({ tier, rooms: [o], x: o.x - radius, y: o.y - radius, w: 19, h: 19 });
     B.courts.push(o);
     const tiles = masks[k],
@@ -206,10 +208,11 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
     }
     const candidates = shuffle(spots.filter((n) => !B.ramp[n]));
     for (const n of candidates) {
-      if (w.enemies.filter((e) => B.arena[cell(e)] === k + 1).length >= (tier === 3 ? 12 : 8)) break;
+      if (w.enemies.filter((e) => B.arena[cell(e)] === k + 1).length >= city.arenaPopulation[tier])
+        break;
       const q = center(n);
       if (w.enemies.every((e) => dist(e, q) > 3.2)) {
-        addEnemy(q, pick([0, 1, 2, 4, 5, 6, 7]));
+        addEnemy(q, pick(city.population));
         const e = w.enemies.at(-1);
         if (e && cell(e) === n) e.z = base[n];
       }
@@ -232,7 +235,7 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
   for (const [kind, o] of ends.entries()) {
     B.landmarks.push({ ...o, height: 3, kind });
     B.pointsOfInterest ??= [];
-    B.pointsOfInterest.push({ ...o, id: kind % 3 });
+    B.pointsOfInterest.push({ ...o, id: kind % monuments.entries.length });
   }
   const phaseX = Math.floor(rand() * 11),
     phaseY = Math.floor(rand() * 11);
@@ -253,23 +256,27 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
   // Small street packs, outside arenas and away from shelter doors.
   const street = shuffle(
     nodes.filter(
-      (q) => !w.walls[cell(q)] && w.zone[cell(q)] === 1 && sites.every((s) => dist(s, q) > 32),
+      (q) =>
+        !w.walls[cell(q)] &&
+        w.zone[cell(q)] === 1 &&
+        sites.every((s) => dist(s, q) > city.clearance + 2),
     ),
   );
   const packs = [];
   for (const q of street) {
-    if (packs.length >= 14) break;
+    if (packs.length >= city.streetPacks) break;
     if (packs.some((p) => dist(p, q) < 9)) continue;
     const spots = shuffle(
       Array.from({ length: 25 }, (_, i) => cell(q) + ((i % 5) - 2) + (Math.floor(i / 5) - 2) * N).filter(
-        (n) => !w.walls[n] && w.zone[n] === 1 && sites.every((s) => dist(s, center(n)) >= 30),
+        (n) =>
+          !w.walls[n] && w.zone[n] === 1 && sites.every((s) => dist(s, center(n)) >= city.clearance),
       ),
     );
     let count = 0;
     for (const n of spots) {
       if (count >= 2 + Math.floor(rand() * 2)) break;
       const before = w.enemies.length;
-      addEnemy(center(n), pick([0, 1, 2, 4, 5, 6, 7]));
+      addEnemy(center(n), pick(city.population));
       if (w.enemies.length > before) {
         B.spawnClear[n] = 1;
         count++;

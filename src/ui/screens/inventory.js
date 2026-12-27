@@ -2,7 +2,7 @@ import { balanceBand } from "../../features/movement/aim.js";
 import { hearts } from "../../generation/artwork/sovereigns.js";
 import { sockets } from "../../features/inventory/pack.js";
 import { cargoArt } from "../../generation/artwork/load.js";
-import { goods } from "../../content/items/freight.js";
+import { cargoType } from "../../content/items/freight.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { amber, box, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
@@ -26,10 +26,9 @@ import { equipBox, iconFor } from "./trade.js";
 import { actionButton, hot, keyName, simpleBtn } from "../components/widgets.js";
 
 function objectIcon(q, x, y, w, h) {
-  let img = q.heart != null ? hearts[q.heart] : q.equip ? iconFor(q) : cargoArt[goods.findIndex((t) => t[0] === q.name)];
+  let img = q.heart != null ? hearts[q.heart] : q.equip ? iconFor(q) : cargoArt[cargoType(q).slot];
   if (!img) return;
-  let rt = img.width / img.height,
-    k = min(w / img.width, h / img.height, 1.68);
+  let k = min(w / img.width, h / img.height, 1.68);
   g.save();
   g.imageSmoothingEnabled = false;
   let iw = round(img.width * k),

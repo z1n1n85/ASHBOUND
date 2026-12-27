@@ -1,5 +1,5 @@
 import { ammoNames, costs, medkit, stock } from "../../content/stations/merchants.js";
-import { ammoCaps, ammoPack, weapons } from "../../content/weapons/weapons.js";
+import { arsenal, ammoCaps, ammoPack, weapons } from "../../content/weapons/weapons.js";
 import { chime, sound } from "../audio/audio.js";
 import { withinReach } from "../interaction/shelter.js";
 import { floor, max, min } from "../../shared/math.js";
@@ -12,7 +12,10 @@ import { playState } from "../player/play.js";
 import { tradeState } from "./trade.state.js";
 import { worldState } from "../world/world.js";
 
-const weaponItem = (k) => k === 3 ? { equip: "fists", slot: 3, hp: 100 } : bagState.equipment.find((q) => q.equip === "gun" && q.slot === k && !q.right);
+const weaponItem = (k) =>
+  k === 3
+    ? { equip: "fists", slot: 3, hp: 100 }
+    : bagState.equipment.find((q) => q.equip === "gun" && q.slot === k && !q.right);
 const ammoItem = (k) => bagState.equipment.find((q) => q.equip === "ammo" && q.slot === k && !q.right);
 function equipment(row) {
   if (row === 3) return { equip: "fists", slot: 3, name: weapons[3], hp: 100, kg: 0, w: 0, h: 0 };
@@ -22,8 +25,9 @@ function equipment(row) {
     equip: ammo ? "ammo" : "gun",
     slot: k,
     name: ammo ? ammoNames[k] : weapons[k],
-    kg: ammo ? 1 : [3, 2, 2, 1][k],
-    w: ammo ? 1 : [3, 2, 3, 2][k],
+    contentId: arsenal.entries[k].id,
+    kg: ammo ? 1 : arsenal.entries[k].kg,
+    w: ammo ? 1 : arsenal.entries[k].width,
     h: 1,
     x: 0,
     y: 0,
@@ -36,8 +40,13 @@ function normalizeGun() {
   playState.player.gun = [0, 1, 2].find((k) => weaponItem(k)) ?? 3;
 }
 export function merchantIndex() {
-  const p=playState.player;
-  return worldState.objects?.filter(o=>o.kind==="warden").sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]?.figure ?? 1;
+  const p = playState.player;
+  return (
+    worldState.objects
+      ?.filter((o) => o.kind === "warden")
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]?.figure ??
+    1
+  );
 }
 function atWarden() {
   return withinReach("warden");

@@ -2,7 +2,7 @@ import { freeSprint } from "../../features/inventory/pack.js";
 import { satchel } from "../../generation/artwork/echo.js";
 import { arms } from "../../generation/artwork/weapons.js";
 import { omens } from "../../features/exploration/omens.js";
-import { themes } from "../../generation/artwork/world.js";
+import { themes } from "../../content/biomes/zones.js";
 import { wardens } from "../../content/stations/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../../content/weapons/weapons.js";
 import { g } from "../../engine/rendering/canvas.js";
@@ -25,7 +25,7 @@ import { showWeakness } from "./target.js";
 import { bar, keyName } from "../components/widgets.js";
 import { withinReach } from "../../features/interaction/shelter.js";
 import { nearbyStation } from "../../features/contracts/contact.js";
-import { keepers } from "../../content/stations/keepers.js";
+import { stations } from "../../content/stations/keepers.js";
 import { scanCharge } from "../../features/navigation/scan.js";
 import { visor } from "./visor.js";
 
@@ -89,7 +89,7 @@ function hud() {
   if (withinReach("cartograph"))
     holo("[" + keyName("M", "X") + "]  КАРТА ВЫСОТ", 640, 486, 370, 42, 20, ice);
   let prompt = dest
-    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "") + keepers[dest.name].name.toUpperCase()
+    ? (canDeliver ? "ПЕРЕДАТЬ  /  " : "") + stations.get(dest.contentId).name.toUpperCase()
     : loc
       ? portalName(loc)
       : loot

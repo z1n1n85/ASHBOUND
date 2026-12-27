@@ -4,33 +4,8 @@ import { grad, noise, path, rect } from "../../engine/rendering/draw.js";
 import { TAU, clamp, floor, sin } from "../../shared/math.js";
 import { rng } from "../../shared/random.js";
 import { sceneState } from "../../features/world/scene.js";
+import { themes } from "../../content/biomes/zones.js";
 
-const themes = [
-  {
-    name: "Затонувший склеп",
-    sky: ["#12151d", "#283240", "#465763", "#8b9082"],
-    fog: [73, 83, 89],
-    trim: "#3d5058",
-    wall: "#445059",
-    lamp: "#879b87",
-  },
-  {
-    name: "Пустошь",
-    sky: ["#12151d", "#1c293a", "#394962", "#8294a2"],
-    fog: [67, 79, 103],
-    trim: "#364257",
-    wall: "#48556a",
-    lamp: "#78a6af",
-  },
-  {
-    name: "Зубцы пепла",
-    sky: ["#12151d", "#342d2e", "#603933", "#a28661"],
-    fog: [98, 69, 63],
-    trim: "#60433d",
-    wall: "#493e39",
-    lamp: "#b98a60",
-  },
-];
 const W = 512,
   H = 288,
   view = canvas(W, H),
@@ -114,4 +89,4 @@ function worldArt(stage) {
 
 // Small pixel sprites are drawn in mirrored halves, with separate walking frames.
 
-export { H, W, buf, frame, heavens, themes, v, view, worldArt, zBuf };
+export { H, W, buf, frame, heavens, v, view, worldArt, zBuf };

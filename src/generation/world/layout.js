@@ -1,18 +1,19 @@
 import { dist } from "../../shared/math.js";
 import { shuffle } from "../../shared/random.js";
+import { city } from "../../content/world/city.js";
 
 // TinyKeep: scatter rectangles, separate, triangulate, MST, restore loops.
 export function generateLayout(rand) {
   const permute = (a) => shuffle(a, rand);
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < city.attempts; attempt++) {
     const normal = () => Math.sqrt(-2 * Math.log(Math.max(1e-9, rand()))) * Math.cos(6.283185 * rand());
-    const rooms = Array.from({ length: 65 }, () => ({
-      x: 80 + normal() * 18,
-      y: 80 + normal() * 18,
+    const rooms = Array.from({ length: city.rooms }, () => ({
+      x: city.width / 2 + normal() * city.scatter,
+      y: city.width / 2 + normal() * city.scatter,
       w: Math.max(5, Math.min(30, Math.round(12 + normal() * 6))),
       h: Math.max(5, Math.min(30, Math.round(12 + normal() * 6))),
     }));
-    for (let t = 0; t < 100; t++)
+    for (let t = 0; t < city.separationPasses; t++)
       for (let i = 0; i < rooms.length; i++)
         for (let j = i + 1; j < rooms.length; j++) {
           const a = rooms[i],
@@ -33,11 +34,15 @@ export function generateLayout(rand) {
         }
     const valid = rooms
       .filter(
-        (r) => r.x - r.w / 2 > 4 && r.x + r.w / 2 < 156 && r.y - r.h / 2 > 4 && r.y + r.h / 2 < 156,
+        (r) =>
+          r.x - r.w / 2 > 4 &&
+          r.x + r.w / 2 < city.width - 4 &&
+          r.y - r.h / 2 > 4 &&
+          r.y + r.h / 2 < city.width - 4,
       )
       .map((r) => ({ ...r, x: Math.floor(r.x) + 0.5, y: Math.floor(r.y) + 0.5 }));
     const main = valid.filter((r) => r.w >= 10 && r.h >= 10);
-    if (main.length < 20) continue;
+    if (main.length < city.minimumRooms) continue;
     const links = new Map();
     for (let i = 0; i < main.length; i++)
       for (let j = i + 1; j < main.length; j++)
@@ -79,7 +84,7 @@ export function generateLayout(rand) {
       } else extra.push(e);
     }
     if (tree.length !== main.length - 1) continue;
-    const edges = [...tree, ...permute(extra).slice(0, Math.ceil(extra.length * 0.2))],
+    const edges = [...tree, ...permute(extra).slice(0, Math.ceil(extra.length * city.loopRatio))],
       adj = main.map(() => []);
     for (const { u, v } of edges) {
       adj[u].push(v);
@@ -99,27 +104,27 @@ export function generateLayout(rand) {
     }
     const ds = main.map((_, i) => distances(i));
     const ranked = main.map((_, i) => i).sort((a, b) => main[b].w * main[b].h - main[a].w * main[a].h);
-    const largest = new Set(ranked.slice(0, Math.ceil(main.length * 0.15)));
+    const largest = new Set(ranked.slice(0, Math.ceil(main.length * city.desertRatio)));
 
-    for (let trial = 0; trial < 500; trial++) {
+    for (let trial = 0; trial < city.selectionTrials; trial++) {
       const deserts = new Set(largest);
       const candidates = ranked.filter(
         (i) => !deserts.has(i) && adj[i].length >= 2 && main[i].w >= 12 && main[i].h >= 12,
       );
-      const arenas = permute(candidates).slice(0, 6);
-      if (arenas.length < 6) continue;
+      const arenas = permute(candidates).slice(0, city.arenas.length);
+      if (arenas.length < city.arenas.length) continue;
       const blocked = new Set(arenas);
       for (const i of arenas) for (const j of adj[i]) if (!blocked.has(j)) deserts.add(j);
       const shelters = [];
       for (const i of permute(main.map((_, i) => i).filter((i) => !blocked.has(i)))) {
         if (
-          arenas.every((j) => dist(main[i], main[j]) >= 30) &&
-          shelters.every((j) => ds[i][j] >= 4 && dist(main[i], main[j]) >= 30)
+          arenas.every((j) => dist(main[i], main[j]) >= city.clearance) &&
+          shelters.every((j) => ds[i][j] >= city.graphGap && dist(main[i], main[j]) >= city.clearance)
         )
           shelters.push(i);
-        if (shelters.length === 5) break;
+        if (shelters.length === city.stations) break;
       }
-      if (shelters.length !== 5) continue;
+      if (shelters.length !== city.stations) continue;
       arenas.sort((a, b) => ds[shelters[0]][a] - ds[shelters[0]][b]);
       return { main, valid, edges, shelters, arenas, deserts };
     }
