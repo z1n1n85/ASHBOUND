@@ -3,7 +3,7 @@ import { intro } from "../ui/screens/intro.js";
 import { damageNotices } from "../ui/hud/damage.js";
 import { canvas, el, g } from "../engine/rendering/canvas.js";
 import { followHeading } from "../shared/compass.js";
-import { under } from "../features/player/input.js";
+import { under } from "../ui/input.js";
 import { clamp, floor } from "../shared/math.js";
 import { indexed } from "../engine/rendering/palette.js";
 import { renderWorld } from "../features/world/render.js";

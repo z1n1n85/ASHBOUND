@@ -38,4 +38,4 @@ function play() {
     chime();
   }
 }
-export {message,play,menu,release};
+export { message, play, menu, release };

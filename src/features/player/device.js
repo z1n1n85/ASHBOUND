@@ -1,3 +1,5 @@
+import { abs, max } from "../../shared/math.js";
+
 const deviceState = {
   keys: new Set(),
   pad: null,
@@ -14,3 +16,10 @@ const deviceState = {
 export { deviceState };
 
 export const keyName = (kb, xbox) => (deviceState.usingPad ? xbox : kb);
+
+const axis = (i) => {
+    let n = deviceState.pad?.axes[i] || 0;
+    return Math.sign(n) * max(0, (abs(n) - 0.17) / 0.83);
+  },
+  btn = (i) => !!deviceState.pad?.buttons[i]?.pressed;
+export { axis, btn };

@@ -1,22 +1,19 @@
 import { behaviour, leap } from "../enemies/sovereigns.js";
 import { orb } from "../../generation/artwork/objects.js";
 import { enemyDamage, species } from "../../content/enemies/enemies.js";
-import { rumble, sound } from "../audio/audio.js";
+import { sound } from "../audio/audio.js";
 import { elevation, hitsPost, move, spaceFree } from "../movement/collision.js";
 import { amber } from "../../engine/rendering/draw.js";
 import { N, cell, center } from "../world/grid.js";
 import { abs, atan2, clamp, cos, dist, floor, max, min, sin } from "../../shared/math.js";
-import { pick, rand } from "../../shared/random.js";
+import { rand } from "../../shared/random.js";
 import { clear } from "../world/visibility.js";
 import { RISE } from "../../content/world/constants.js";
-import { evaluatePack } from "../inventory/pack.js";
 import { field } from "../navigation/routes.js";
-import { bagState } from "../inventory/bag.js";
-import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../core/transitions.js";
+import { hurt } from "../player/damage.js";
 
 function burst(o, color, n = 12) {
   for (let i = 0; i < n; i++)
@@ -31,52 +28,6 @@ function burst(o, color, n = 12) {
       color,
     });
 }
-export function checkDeath() {
-  if (playState.player.hp > 0) return false;
-  playState.player.hp = 0;
-  menu("dead");
-  return true;
-}
-function hurt(n, origin) {
-  if (menuState.mode !== "play" || !worldState.zone[cell(playState.player)]) return;
-  playState.run.combatEnd = playState.gameTime + 7;
-  sceneState.hitDirs.push({
-    angle: atan2(origin.y - playState.player.y, origin.x - playState.player.x),
-    time: 1.28,
-  });
-  let a = min(playState.player.armor, n * 0.65);
-  playState.player.armor -= a;
-  playState.player.hp -= n - a;
-
-  sceneState.hitFX = 0.48;
-  sceneState.shake = 0.14;
-  playState.player.stability = max(0, playState.player.stability - (playState.brace ? 3 : 12));
-  damageCargo(playState.brace ? 1 : 3);
-  sound(105, 0.23, "sawtooth", 0.15, 30);
-  rumble(120, 0.55);
-  checkDeath();
-}
-function damageCargo(v, crash = v >= 6) {
-  let carried = (bagState.dropped ? [] : bagState.items).filter((q) => !q.right && !q.equip && q.hp > 0);
-  let affected = crash
-    ? carried
-    : [pick(carried)];
-  for (let q of affected)
-    if (q) {
-      let loss = Math.ceil(v * (q.fragile ? 2 : 1) * (crash && bagState.perks.safe.has(q) ? 0.5 : 1));
-      if (bagState.perks.relics.has(0)) loss = Math.ceil(loss * 0.5);
-      const before = q.hp;
-      q.hp = max(0, q.hp - loss);
-      const notices = (playState.run.damageNotices ??= []);
-      const old = notices.find((n) => n.item === q && n.until > playState.time);
-      if (old) {
-        old.loss += before - q.hp;
-        old.until = playState.time + 3;
-      } else notices.push({ item: q, loss: before - q.hp, until: playState.time + 3 });
-    }
-  bagState.perks = evaluatePack(bagState.dropped ? [] : bagState.items, playState.player.ammo);
-}
-
 function makePatrol(e) {
   // Find an unobstructed five-tile beat on the same storey, turning at the ends.
   let high = e.z > RISE * 0.55,
@@ -260,4 +211,4 @@ function fight(dt) {
   worldState.particles = worldState.particles.filter((q) => q.life > 0);
 }
 
-export { burst, damageCargo, fight, hurt };
+export { burst, fight };

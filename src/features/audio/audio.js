@@ -6,6 +6,7 @@ import { menuState } from "../../ui/menu.js";
 import { soundState } from "../../core/state/sound.js";
 import { ambience, musicId, stepSeconds } from "./ambience.js";
 import { battleScore } from "./battle.js";
+import { tone, noiseBurst } from "../../engine/audio/effects.js";
 
 // Render in small batches during asset loading, before the first shot.
 export async function warmBattleMusic() {
@@ -172,32 +173,11 @@ function initSound() {
     if (soundState.audioCtx.state === "suspended") soundState.audioCtx.resume().catch(() => {});
   } catch {}
 }
-function sound(freq, d, type = "sine", vol = 0.09, end = freq) {
-  if (!soundState.enabled || !soundState.audioCtx || soundState.audioCtx.state !== "running") return;
-  let c = soundState.audioCtx,
-    o = c.createOscillator(),
-    a = c.createGain(),
-    tm = c.currentTime;
-  o.type = type;
-  o.frequency.setValueAtTime(freq, tm);
-  o.frequency.exponentialRampToValueAtTime(end, tm + d);
-  a.gain.setValueAtTime(vol, tm);
-  a.gain.exponentialRampToValueAtTime(0.0001, tm + d);
-  o.connect(a);
-  a.connect(soundState.master);
-  o.start();
-  o.stop(tm + d);
+function sound(...args) {
+  if (soundState.enabled) tone(soundState.audioCtx, soundState.master, ...args);
 }
-function hiss(d, vol) {
-  if (!soundState.enabled || !soundState.audioCtx || soundState.audioCtx.state !== "running") return;
-  let c = soundState.audioCtx,
-    b = c.createBuffer(1, floor(c.sampleRate * d), c.sampleRate),
-    s = b.getChannelData(0),
-    o = c.createBufferSource();
-  for (let i = 0; i < s.length; i++) s[i] = (Math.random() * 2 - 1) * vol * (1 - i / s.length) ** 3;
-  o.buffer = b;
-  o.connect(soundState.master);
-  o.start();
+function hiss(...args) {
+  if (soundState.enabled) noiseBurst(soundState.audioCtx, soundState.master, ...args);
 }
 function chime() {
   [330, 495, 660].forEach((n, i) => setTimeout(() => sound(n, 0.36, "triangle", 0.14), 90 * i));

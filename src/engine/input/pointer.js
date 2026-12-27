@@ -13,6 +13,10 @@ function lock() {
     el.requestPointerLock()?.catch(() => {});
   } catch {}
 }
-export function releasePointer(){if(document.pointerLockElement)document.exitPointerLock()}
-export function captured(){return !!document.pointerLockElement}
+export function releasePointer() {
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+export function captured() {
+  return !!document.pointerLockElement;
+}
 export { fullscreen, lock };
