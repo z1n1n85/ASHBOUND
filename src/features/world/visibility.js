@@ -1,7 +1,6 @@
 import { visible } from "../movement/collision.js";
 import { geometry } from "../../engine/physics/geometry.js";
 import { N } from "./grid.js";
-import { floor } from "../../shared/math.js";
 import { worldState } from "./world.js";
 
 function cast(x, y, dx, dy, limit = 70) {

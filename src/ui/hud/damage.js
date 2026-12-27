@@ -3,6 +3,7 @@ import { g } from "../../engine/rendering/canvas.js";
 import { label } from "../../engine/rendering/font.js";
 import { red, gold, milk } from "../../engine/rendering/draw.js";
 import { projection } from "../components/hologram.js";
+
 export function damageNotices() {
   const list = playState.run.damageNotices;
   if (!list?.length) return;

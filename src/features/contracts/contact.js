@@ -3,12 +3,11 @@ import { dist } from "../../shared/math.js";
 import { clear } from "../world/visibility.js";
 import { contracts } from "./contracts.js";
 import { order } from "../inventory/inventory.js";
-import { play } from "../../core/session.js";
+import { play, menu } from "../../core/transitions.js";
 import { bagState } from "../inventory/bag.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
 
 export function nearbyStation() {
   const p = playState.player;

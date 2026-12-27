@@ -1,7 +1,5 @@
-import { blocks, D, N, cell, center } from "../../features/world/grid.js";
-import { abs, dist, floor, min } from "../../shared/math.js";
-import { pick, rand, ri } from "../../shared/random.js";
-import { pathTo, shuffle } from "../../features/navigation/routes.js";
+import { blocks, N } from "../../features/world/grid.js";
+import { floor } from "../../shared/math.js";
 import { worldState } from "../../features/world/world.js";
 
 export function sealWalls(walls, high, minimum = 3) {

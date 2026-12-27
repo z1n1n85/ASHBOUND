@@ -7,7 +7,8 @@ import { palette } from "../../engine/rendering/palette.js";
 import { rng } from "../../shared/random.js";
 import { menuState } from "../menu.js";
 import { playState } from "../../features/player/play.js";
-import { fullscreen, opts } from "../navigation.js";
+import { fullscreen } from "../../engine/input/pointer.js";
+import { opts } from "../navigation.js";
 import { hot } from "../components/widgets.js";
 
 let ashMark;

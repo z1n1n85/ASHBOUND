@@ -16,7 +16,7 @@ import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
+import { menu } from "../../core/transitions.js";
 
 function burst(o, color, n = 12) {
   for (let i = 0; i < n; i++)

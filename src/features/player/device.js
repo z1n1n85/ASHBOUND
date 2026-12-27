@@ -12,3 +12,5 @@ const deviceState = {
 };
 
 export { deviceState };
+
+export const keyName = (kb, xbox) => (deviceState.usingPad ? xbox : kb);

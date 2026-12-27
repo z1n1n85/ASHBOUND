@@ -1,23 +1,15 @@
 import { togglePack } from "../inventory/drop.js";
 import { recover } from "../exploration/remains.js";
-import { beginPlacement } from "../trading/trade.js";
+import { beginPlacement, atWarden, shopOpen } from "../trading/trade.js";
 import { ri } from "../../shared/random.js";
-import { supply } from "../combat/weapons.js";
-import { floors } from "../../content/biomes/zones.js";
-import { chime, rumble, sound } from "../audio/audio.js";
-import { cell } from "../world/grid.js";
+import { supply, takeLoot } from "../combat/weapons.js";
+import { chime, sound } from "../audio/audio.js";
 import { PI, atan2, dist, min } from "../../shared/math.js";
 import { clear } from "../world/visibility.js";
-import { message, play } from "../../core/session.js";
-import { atWarden, shopOpen } from "../trading/trade.js";
+import { message } from "../../core/transitions.js";
 import { openTerminal } from "../inventory/transfer.js";
-import { takeLoot } from "../combat/weapons.js";
-import { deviceState } from "../player/device.js";
-import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
-import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
 
 function facingExit(o) {
   let door = worldState.arch.rooms.find((b) => dist(b, o) < 1)?.doors[0];

@@ -7,7 +7,6 @@ import { contactKey } from "../../features/contracts/contact.js";
 import { credits, fee } from "../../features/contracts/payment.js";
 import { menuState } from "../menu.js";
 import { playState } from "../../features/player/play.js";
-
 import { inscription, relief, trim } from "../components/frames.js";
 import { sealOf } from "./map.js";
 import { backdrop, keyName, simpleBtn } from "../components/widgets.js";

@@ -1,11 +1,11 @@
-import { bagState } from './bag.js';
-import { weigh } from './transfer.js';
-import { playState } from '../player/play.js';
-import { worldState } from '../world/world.js';
-import { satchel } from '../../generation/artwork/echo.js';
-import { message } from '../../core/session.js';
-import { dist } from '../../shared/math.js';
-import { clear } from '../world/visibility.js';
+import { bagState } from "./bag.js";
+import { weigh } from "./inventory.js";
+import { playState } from "../player/play.js";
+import { worldState } from "../world/world.js";
+import { satchel } from "../../generation/artwork/echo.js";
+import { message } from "../../core/transitions.js";
+import { dist } from "../../shared/math.js";
+import { clear } from "../world/visibility.js";
 
 export function togglePack() {
   const p=playState.player;

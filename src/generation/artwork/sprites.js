@@ -1,5 +1,6 @@
 import { atlases } from "../../engine/assets/images.js";
 import { canvas } from "../../engine/rendering/canvas.js";
+
 export function sprite(sheet, col, row, columns, rows, height, width, cuts) {
   const src = atlases[sheet],
     w = cuts ? cuts[col + 1] - cuts[col] : src.width / columns,

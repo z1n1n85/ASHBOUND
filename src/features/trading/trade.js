@@ -3,15 +3,14 @@ import { ammoCaps, ammoPack, weapons } from "../../content/weapons/weapons.js";
 import { chime, sound } from "../audio/audio.js";
 import { withinReach } from "../interaction/shelter.js";
 import { floor, max, min } from "../../shared/math.js";
-import { message, play } from "../../core/session.js";
-import { selectItem, weigh } from "../inventory/transfer.js";
+import { message, play, menu } from "../../core/transitions.js";
+import { selectItem } from "../inventory/placement.js";
+import { weigh } from "../inventory/inventory.js";
 import { bagState } from "../inventory/bag.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
-import { sceneState } from "../world/scene.js";
 import { tradeState } from "./trade.state.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
 
 const weaponItem = (k) => k === 3 ? { equip: "fists", slot: 3, hp: 100 } : bagState.equipment.find((q) => q.equip === "gun" && q.slot === k && !q.right);
 const ammoItem = (k) => bagState.equipment.find((q) => q.equip === "ammo" && q.slot === k && !q.right);

@@ -1,10 +1,11 @@
 import { weapons } from "../../content/weapons/weapons.js";
-import { weigh } from "./transfer.js";
+import { evaluatePack } from "./pack.js";
+import { max } from "../../shared/math.js";
 import { bagState } from "./bag.js";
 import { playState } from "../player/play.js";
 import { tradeState } from "../trading/trade.state.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
+import { menu } from "../../core/transitions.js";
 
 const COLS = 4, ROWS = 3;
 const GX = 48,
@@ -23,6 +24,16 @@ const targetName = (q) =>
           ? tradeState.purchase.amount
           : playState.player.ammo[q.slot])
       : q.effect || "ОРУЖИЕ";
+export function packBonuses(items) {
+  return evaluatePack(items);
+}
+export function weigh() {
+  bagState.perks = packBonuses(bagState.dropped ? [] : bagState.items);
+  let a = (bagState.dropped ? [] : bagState.items).filter((o) => !o.right);
+  bagState.bagMass = a.reduce((n, i) => n + i.kg, 0);
+  bagState.bias = a.reduce((n, i) => n + i.kg * (i.x + i.w / 2 - COLS / 2), 0) / max(1, bagState.bagMass) / (COLS / 2);
+  bagState.sway = a.reduce((n, i) => n + i.kg * (ROWS - i.y - i.h / 2), 0) / max(1, bagState.bagMass) / ROWS;
+}
 function order(offer) {
   const id = offer.returning ? offer.parcels[0].orderId : playState.run.accepted + 1;
   bagState.beforeOrder = bagState.items.map((q) => ({ ...q }));

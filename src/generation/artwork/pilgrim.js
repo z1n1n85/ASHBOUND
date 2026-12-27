@@ -1,4 +1,5 @@
 import { art } from "./drawing.js";
+
 export const pilgrims=[-1,1].map(s=>art(36,60,(b,p,k,m)=>{
   const glint="#78c2d1",dark="#354256";
   m(side=>{

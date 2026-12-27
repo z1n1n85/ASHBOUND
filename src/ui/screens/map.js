@@ -1,9 +1,8 @@
 import { sealOf } from "../../generation/artwork/seals.js";
-import { themes } from "../../generation/artwork/world.js";
-import { floors, tiles } from "../../content/biomes/zones.js";
+import { tiles } from "../../content/biomes/zones.js";
 import { canvas, g } from "../../engine/rendering/canvas.js";
 import { mapProjection } from "../../shared/compass.js";
-import { amber, box, grey, ice, ink, milk, path, rect, white } from "../../engine/rendering/draw.js";
+import { amber, box, ice, ink, milk, path, rect, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
 import { N } from "../../features/world/grid.js";
 import { PI, atan2, floor } from "../../shared/math.js";

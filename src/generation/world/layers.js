@@ -17,7 +17,6 @@ import { shuffle } from "../../features/navigation/routes.js";
 import { playState } from "../../features/player/play.js";
 import { sceneState } from "../../features/world/scene.js";
 import { worldState } from "../../features/world/world.js";
-
 import { measureRoutes } from "../../features/navigation/distances.js";
 import { requestHearts } from "../../features/contracts/hearts.js";
 

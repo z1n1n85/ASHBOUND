@@ -6,7 +6,6 @@ import { inSight } from "../../features/combat/weapons.js";
 import { playState } from "../../features/player/play.js";
 import { projection } from "../components/hologram.js";
 
-
 function showWeakness() {
   let e = inSight();
   if (!e) return;

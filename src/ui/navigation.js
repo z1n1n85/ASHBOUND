@@ -1,12 +1,13 @@
 import { COLS, ROWS } from "../features/inventory/inventory.js";
 import { sound } from "../features/audio/audio.js";
 import { contactKey } from "../features/contracts/contact.js";
-import { settingsKey } from "./screens/settings.js";
-import { el } from "../engine/rendering/canvas.js";
+import { settingsKey } from "./settings-controls.js";
 import { clamp } from "../shared/math.js";
-import { message, play, respawn, start } from "../core/session.js";
+import { message, play, menu } from "../core/transitions.js";
+import { respawn, start } from "../core/session.js";
 import { atWarden, shopKey, shopOpen } from "../features/trading/trade.js";
-import { declineOrder, closeMap, endBag, openMap, rotate, selectItem } from "../features/inventory/transfer.js";
+import { declineOrder, closeMap, endBag, openMap } from "../features/inventory/transfer.js";
+import { rotate, selectItem } from "../features/inventory/placement.js";
 import { togglePin } from "../features/navigation/pins.js";
 import { visit } from "../features/movement/travel.js";
 import { swapGun, takeLoot } from "../features/combat/weapons.js";
@@ -15,34 +16,6 @@ import { deviceState } from "../features/player/device.js";
 import { menuState } from "./menu.js";
 import { playState } from "../features/player/play.js";
 
-
-function fullscreen() {
-  try {
-    (document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen()
-    ).catch(() => {});
-  } catch {}
-}
-function lock() {
-  try {
-    el.requestPointerLock()?.catch(() => {});
-  } catch {}
-}
-function release() {
-  if (document.pointerLockElement) deviceState.unlockOnNext = true;
-  deviceState.mouseFire = deviceState.mouseAim = false;
-  if (document.pointerLockElement) document.exitPointerLock();
-}
-function menu(m) {
-  menuState.clicks = [];
-  menuState.sliderDrag = null;
-  menuState.mode = m;
-  menuState.selection = 0;
-  deviceState.keys.clear();
-  release();
-  menuState.alertTime = 0;
-}
 function pause() {
   if (menuState.mode === "play") menu("pause");
 }
@@ -186,4 +159,4 @@ function act(k) {
   }
 }
 
-export { act, fullscreen, lock, menu, opts, pause, release };
+export { act, opts, pause };

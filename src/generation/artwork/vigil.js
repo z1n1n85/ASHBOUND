@@ -1,5 +1,4 @@
 import { castMetal } from "./cast-metal.js";
-
 import { canvas } from "../../engine/rendering/canvas.js";
 import { palette } from "../../engine/rendering/palette.js";
 

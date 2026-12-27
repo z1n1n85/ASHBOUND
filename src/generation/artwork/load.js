@@ -7,7 +7,6 @@ import { lootArt } from "./objects.js";
 import { canvas } from "../../engine/rendering/canvas.js";
 import { floor, max, min, round } from "../../shared/math.js";
 import { preparePalette } from "../../engine/rendering/palette.js";
-import { buildWordmark } from "../../ui/screens/menu.js";
 
 const cargoArt = [],
   beings = [],
@@ -77,7 +76,7 @@ function loadArt() {
   prepareKnights();
   prepareWeapons();
   prepareLords();
-  buildWordmark();
+
   for (let j = 0; j < 8; j++)
     beings[j] = extract(0, (j >> 1) + 4 * (j & 1), 2, [96, 104, 116, 150][j >> 1]);
   for (let j = 0; j < 8; j++)

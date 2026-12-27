@@ -1,4 +1,5 @@
 import { floor } from "../../shared/math.js";
+
 export function free(walls, N, x, y, r) {
   let a = floor(x - r),
     b = floor(x + r),

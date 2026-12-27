@@ -1,26 +1,17 @@
 import { pitchAfter, updateLean } from "./aim.js";
-import { cursorStep } from "../navigation/pins.js";
-import { replenishOnEntry } from "../enemies/bestiary.js";
-import { recordStep } from "../navigation/scan.js";
 import { freeSprint } from "../inventory/pack.js";
-import { stepOmen } from "../exploration/omens.js";
-import { rand } from "../../shared/random.js";
-
-import { hiss, rumble, scoreMusic, sound } from "../audio/audio.js";
-import { doorStep, move } from "./collision.js";
+import { hiss, rumble, sound } from "../audio/audio.js";
+import { move } from "./collision.js";
 import { cell } from "../world/grid.js";
-import { axis, btn, controller } from "../player/input.js";
-import { PI, TAU, abs, clamp, cos, floor, hypot, max, min, round, sin, wrap } from "../../shared/math.js";
-import { checkDeath, damageCargo, fight } from "../combat/combat.js";
-import { message, start } from "../../core/session.js";
-import { collectAmmo, fireWeapon } from "../combat/weapons.js";
+import { axis, btn } from "../player/input.js";
+import { PI, abs, clamp, cos, floor, hypot, max, round, sin, wrap } from "../../shared/math.js";
+import { checkDeath, damageCargo } from "../combat/combat.js";
+import { message } from "../../core/transitions.js";
 import { bagState } from "../inventory/bag.js";
 import { deviceState } from "../player/device.js";
-import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
 import { worldState } from "../world/world.js";
-import { menu } from "../../ui/navigation.js";
 
 export function movePlayer(dt) {
   let key = (k) => +deviceState.keys.has(k),

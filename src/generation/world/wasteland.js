@@ -1,10 +1,10 @@
-import { N, D, cell, center } from '../../features/world/grid.js';
-import { worldState as w } from '../../features/world/world.js';
-import { dist } from '../../shared/math.js';
-import { rand, pick } from '../../shared/random.js';
-import { shuffle } from '../../features/navigation/routes.js';
-import { RISE } from '../../content/world/constants.js';
-import { sealWalls } from './map.js';
+import { N, D, cell, center } from "../../features/world/grid.js";
+import { worldState as w } from "../../features/world/world.js";
+import { dist } from "../../shared/math.js";
+import { rand, pick } from "../../shared/random.js";
+import { shuffle } from "../../features/navigation/routes.js";
+import { RISE } from "../../content/world/constants.js";
+import { sealWalls } from "./map.js";
 
 // TinyKeep: scatter rectangles, separate, triangulate, MST, restore loops.
 let layout;

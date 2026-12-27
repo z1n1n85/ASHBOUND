@@ -1,9 +1,6 @@
-import { warmBattleMusic } from "../features/audio/audio.js";
 import { contactScreen } from "../ui/screens/contact.js";
 import { intro } from "../ui/screens/intro.js";
 import { damageNotices } from "../ui/hud/damage.js";
-import { atlases, cover, fallen, wreck, monumentImages, fistSheet } from "../engine/assets/images.js";
-import { loadArt } from "../generation/artwork/load.js";
 import { canvas, el, g } from "../engine/rendering/canvas.js";
 import { followHeading } from "../shared/compass.js";
 import { under } from "../features/player/input.js";

@@ -4,9 +4,7 @@ import { rng } from "../../shared/random.js";
 import { deviceState } from "../player/device.js";
 import { menuState } from "../../ui/menu.js";
 import { soundState } from "../../core/state/sound.js";
-
 import { ambience, musicId, stepSeconds } from "./ambience.js";
-
 import { battleScore } from "./battle.js";
 
 // Render in small batches during asset loading, before the first shot.

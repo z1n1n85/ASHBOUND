@@ -1,6 +1,7 @@
 import { geometry } from "../../engine/physics/geometry.js";
 import { N, D, cell } from "../../features/world/grid.js";
 import { worldState as w } from "../../features/world/world.js";
+
 export function connectRoads(B, nodes, sites) {
   const cells = new Set(nodes.map(cell)),
     dark = B.areas[0],

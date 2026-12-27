@@ -3,7 +3,7 @@ import { g } from "../../engine/rendering/canvas.js";
 import { amber, ink, milk, path, rect, white } from "../../engine/rendering/draw.js";
 import { label } from "../../engine/rendering/font.js";
 import { clamp } from "../../shared/math.js";
-import { deviceState } from "../../features/player/device.js";
+import { deviceState, keyName } from "../../features/player/device.js";
 import { menuState } from "../menu.js";
 import { inscription, relief, seal } from "./frames.js";
 import { opts } from "../navigation.js";
@@ -68,7 +68,5 @@ function bar(x, y, w, h, value, c, n = 1) {
   for (let i = 1; i < n; i++) rect(x + (i * w) / n, y, 2, h, ink);
 }
 // The static floor plan is rasterized once per stratum. Only icons and heading change.
-
-const keyName = (kb, xbox) => (deviceState.usingPad ? xbox : kb);
 
 export { actionButton, backdrop, bar, hot, keyName, logo, options, screenHeading, simpleBtn };

@@ -4,13 +4,15 @@ import { pitchAfter } from "../movement/aim.js";
 import { initSound, sound, toggleSound } from "../audio/audio.js";
 import { el } from "../../engine/rendering/canvas.js";
 import { abs, clamp, hypot, max } from "../../shared/math.js";
-import { pointGrid, rotate, selectItem } from "../inventory/transfer.js";
+import { pointGrid, rotate, selectItem } from "../inventory/placement.js";
 import { swapGun } from "../combat/weapons.js";
 import { bagState } from "../inventory/bag.js";
 import { deviceState } from "./device.js";
 import { menuState } from "../../ui/menu.js";
 import { playState } from "./play.js";
-import { act, fullscreen, lock, pause, release } from "../../ui/navigation.js";
+import { act, pause } from "../../ui/navigation.js";
+import { fullscreen, lock } from "../../engine/input/pointer.js";
+import { release } from "../../core/transitions.js";
 
 const bindings = {
   PageUp: "up",

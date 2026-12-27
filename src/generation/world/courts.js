@@ -3,6 +3,7 @@ import { cell, N } from "../../features/world/grid.js";
 import { dist } from "../../shared/math.js";
 import { worldState as w } from "../../features/world/world.js";
 import { shuffle } from "../../features/navigation/routes.js";
+
 export function courts(B, nodes, level) {
   const excluded = [...B.sites, ...B.rooms, ...B.halls];
   const free = shuffle(

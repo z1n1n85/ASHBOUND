@@ -1,5 +1,5 @@
 import { geometry } from "../../engine/physics/geometry.js";
-import { cell, center, N, D } from "../../features/world/grid.js";
+import { cell, N, D } from "../../features/world/grid.js";
 
 // A switch can only open a nonessential connection with a measurable detour.
 export function cuts(B,walls,zone){

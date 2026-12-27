@@ -1,5 +1,5 @@
 import { echo, satchel } from "../../generation/artwork/echo.js";
-import { cell, center } from "../world/grid.js";
+import { center } from "../world/grid.js";
 import { dist } from "../../shared/math.js";
 import { rand, pick } from "../../shared/random.js";
 import { ammoCaps } from "../../content/weapons/weapons.js";
@@ -8,8 +8,8 @@ import { playState as game } from "../player/play.js";
 import { worldState as w } from "../world/world.js";
 import { addEnemy } from "../enemies/bestiary.js";
 import { beginPlacement, weaponItem, ammoItem } from "../trading/trade.js";
-import { weigh } from "../inventory/transfer.js";
-import { message } from "../../core/session.js";
+import { weigh } from "../inventory/inventory.js";
+import { message } from "../../core/transitions.js";
 
 export function leaveRemains() {
   const p = game.player;

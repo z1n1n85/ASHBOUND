@@ -5,13 +5,11 @@ import { omens } from "../../features/exploration/omens.js";
 import { themes } from "../../generation/artwork/world.js";
 import { wardens } from "../../content/stations/merchants.js";
 import { ammoCaps, ammoPack, gunCol, lootNames, weapons } from "../../content/weapons/weapons.js";
-import { floors } from "../../content/biomes/zones.js";
 import { g } from "../../engine/rendering/canvas.js";
 import { amber, gold, grey, ice, ink, milk, path, rect, red, white } from "../../engine/rendering/draw.js";
 import { head, label } from "../../engine/rendering/font.js";
 import { cell } from "../../features/world/grid.js";
 import { PI, cos, min, round, sin, wrap } from "../../shared/math.js";
-
 import { merchantIndex, atWarden, weaponItem } from "../../features/trading/trade.js";
 import { nearSite, portalName } from "../../features/movement/travel.js";
 import { nearbyLoot } from "../../features/combat/weapons.js";
@@ -23,7 +21,6 @@ import { sceneState } from "../../features/world/scene.js";
 import { worldState } from "../../features/world/world.js";
 import { casing, inscription } from "../components/frames.js";
 import { holo } from "../components/hologram.js";
-
 import { showWeakness } from "./target.js";
 import { bar, keyName } from "../components/widgets.js";
 import { withinReach } from "../../features/interaction/shelter.js";

@@ -3,7 +3,6 @@ import { canvas, g } from "../../engine/rendering/canvas.js";
 import { themes } from "../../generation/artwork/world.js";
 import { amber, gold, grey, ice, milk, rect, red, white } from "../../engine/rendering/draw.js";
 import { head, label } from "../../engine/rendering/font.js";
-import { round } from "../../shared/math.js";
 import { score } from "../../core/profile.js";
 import { menuState } from "../menu.js";
 import { playState } from "../../features/player/play.js";

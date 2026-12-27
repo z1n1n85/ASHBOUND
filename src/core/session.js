@@ -1,17 +1,11 @@
 import { leaveRemains } from "../features/exploration/remains.js";
-import { payment, credits } from "../features/contracts/payment.js";
 import { stationArt } from "../generation/artwork/metal.js";
 import { heavens, worldArt } from "../generation/artwork/world.js";
-import { ammoCaps } from "../content/weapons/weapons.js";
-import { chime } from "../features/audio/audio.js";
-import { cell } from "../features/world/grid.js";
-import { max, min, round } from "../shared/math.js";
+import { max } from "../shared/math.js";
 import { reseed } from "../shared/random.js";
-import { contact } from "../features/contracts/contact.js";
 import { makeLayers, setLevel } from "../generation/world/layers.js";
-import { saveBest } from "./profile.js";
 import { ammoItem, equipment, normalizeGun } from "../features/trading/trade.js";
-import { weigh } from "../features/inventory/transfer.js";
+import { weigh } from "../features/inventory/inventory.js";
 import { facingExit } from "../features/movement/travel.js";
 import { bagState } from "../features/inventory/bag.js";
 import { deviceState } from "../features/player/device.js";
@@ -20,7 +14,7 @@ import { playState } from "../features/player/play.js";
 import { sceneState } from "../features/world/scene.js";
 import { tradeState } from "../features/trading/trade.state.js";
 import { worldState } from "../features/world/world.js";
-import { menu } from "../ui/navigation.js";
+import { message, play } from "./transitions.js";
 
 function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   deviceState.unlockOnNext = false;
@@ -86,54 +80,6 @@ function start(seed = (Date.now() ^ (Math.random() * 2 ** 31)) >>> 0) {
   weigh();
   play();
 }
-function message(s, time = 2) {
-  menuState.alert = s;
-  menuState.alertTime = time;
-}
-function play() {
-  menuState.mode = "play";
-  deviceState.keys.clear();
-  worldState.windHere = worldState.wind[cell(playState.player)];
-  playState.lockFire = 0.25;
-  bagState.hand = null;
-  menuState.selection = 0;
-  menuState.alertTime = 0;
-  if (bagState.loadout) {
-    bagState.loadout = false;
-    chime();
-  }
-}
-function condition(a) {
-  return a.reduce((n, q) => n + q.hp, 0) / (100 * a.length);
-}
-function finishDelivery() {
-  bagState.dropping = false;
-  play();
-  const station = worldState.stops[bagState.receiver];
-  const a = bagState.items.filter((i) => i.to === station.id);
-  if (a.some((i) => i.heart != null)) station.request = null;
-  const delta = payment(a, playState.run.coins);
-  playState.run.coins += delta;
-  playState.run.receipt = credits(delta);
-  for (let q of a) {
-    if (q.reply) (station.returns ??= []).push({ ...q.reply, orderId: q.orderId });
-    playState.run.delivered++;
-    playState.run.quality += q.hp;
-  }
-  bagState.items = bagState.items.filter((i) => !a.includes(i));
-  playState.run.checkpoint = station.id;
-  bagState.receiver = null;
-  chime();
-  bagState.focus = 0;
-  playState.player.stability = 100;
-  let ratio = condition(a);
-  playState.player.ammo = playState.player.ammo.map((n, j) =>
-    ammoItem(j) ? min(ammoCaps[j], n + round([3, 10, 3][j] * ratio)) : 0,
-  );
-  weigh();
-  contact(station, a);
-  if (playState.run.contact.completed) saveBest();
-}
 function respawn() {
   playState.run.deaths++;
   const cache = leaveRemains();
@@ -162,4 +108,4 @@ function respawn() {
   );
 }
 
-export { condition, finishDelivery, message, play, respawn, start };
+export { respawn, start };

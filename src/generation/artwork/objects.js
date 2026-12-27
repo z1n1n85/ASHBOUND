@@ -1,7 +1,6 @@
-import { art, black, dust, lit, steel } from "./drawing.js";
-import { gold, ice, white } from "../../engine/rendering/draw.js";
-import { TAU, floor } from "../../shared/math.js";
-import { rng } from "../../shared/random.js";
+import { art } from "./drawing.js";
+import { white } from "../../engine/rendering/draw.js";
+import { TAU } from "../../shared/math.js";
 
 const lootArt = [];
 const orb = art(32, 32, (b, p, k, m, c) => {

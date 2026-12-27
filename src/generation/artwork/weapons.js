@@ -2,7 +2,8 @@ import { art, dust, steel } from "./drawing.js";
 import { sprite } from "./sprites.js";
 import { fistSheet } from "../../engine/assets/images.js";
 import { canvas } from "../../engine/rendering/canvas.js";
-import { amber, gold, ice, ink, red, white } from "../../engine/rendering/draw.js";
+import { amber, gold, ink, red, white } from "../../engine/rendering/draw.js";
+
 const guns = [],
   arms = [];
 function eye(c, x, y, size, color) {

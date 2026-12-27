@@ -1,27 +1,24 @@
 import { aimHeight, shotOffset } from "../movement/aim.js";
 import { legacy } from "../enemies/sovereigns.js";
-import { valid } from "../inventory/inventory.js";
-import { weigh } from "../inventory/transfer.js";
+import { weigh } from "../inventory/inventory.js";
 import { medkit } from "../../content/stations/merchants.js";
 import { lootArt } from "../../generation/artwork/objects.js";
 import { cartridges } from "../../generation/artwork/weapons.js";
 import { bounty, weaponDamage } from "../../content/enemies/enemies.js";
 import { ammoCaps, ammoPack, gunCol, weapons } from "../../content/weapons/weapons.js";
 import { hiss, rumble, sound } from "../audio/audio.js";
-
 import { cell } from "../world/grid.js";
 import { abs, atan2, dist, hypot, max, min, wrap } from "../../shared/math.js";
 import { rand, ri } from "../../shared/random.js";
 import { clear } from "../world/visibility.js";
 import { burst } from "./combat.js";
-import { message } from "../../core/session.js";
+import { message } from "../../core/transitions.js";
 import { ammoItem, beginPlacement, equipment, weaponItem } from "../trading/trade.js";
 import { bagState } from "../inventory/bag.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "../world/scene.js";
-
 import { worldState } from "../world/world.js";
-import { keyName } from "../../ui/components/widgets.js";
+import { keyName } from "../player/device.js";
 
 function nearbyLoot() {
   let near = null,

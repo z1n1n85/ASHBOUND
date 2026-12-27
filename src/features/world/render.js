@@ -1,4 +1,4 @@
-import { terrainHeight, elevation } from "../movement/collision.js";
+import { terrainHeight } from "../movement/collision.js";
 import { cameraTilt, hoverHeight, shotOffset } from "../movement/aim.js";
 import { drawTowers } from "../../generation/artwork/spires.js";
 import { drawPosts } from "../../generation/artwork/signs.js";
@@ -21,7 +21,6 @@ import { depthMap, tint } from "./raster.js";
 import { cast, clear } from "./visibility.js";
 import { RISE } from "../../content/world/constants.js";
 import { bagState } from "../inventory/bag.js";
-import { menuState } from "../../ui/menu.js";
 import { playState } from "../player/play.js";
 import { sceneState } from "./scene.js";
 import { worldState } from "./world.js";
