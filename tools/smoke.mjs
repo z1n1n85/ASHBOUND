@@ -91,6 +91,26 @@ async function exercise(browser, url) {
   await check("intro", ["Enter"]);
   await page.evaluate(() => window.game.start(987));
   await check("play");
+  await page.evaluate(async () => {
+    const { drawTowers } = await import((location.protocol === "file:" ? "ashbound/src/" : "/src/") + "generation/artwork/spires.js");
+    const site = window.game.worldState.stops[0];
+    // Moving the floor and observer together must preserve visible faces and local geometry.
+    for (const distance of [4, 12, 24]) {
+      function geometry(z) {
+        const faces = [];
+        drawTowers(points => faces.push(points.map(([x,y,h]) => [x,y,h-z])),
+          [{...site,z}], {x:site.x-distance,y:site.y-2,z}, 1, 0, 1);
+        return faces.flat(2);
+      }
+      const ground = geometry(0);
+      if (!ground.length) throw Error("Tower geometry missing");
+      for (const z of [4,8]) {
+        const raised = geometry(z);
+        if (raised.length !== ground.length || raised.some((v,i)=>Math.abs(v-ground[i])>1e-10))
+          throw Error("Tower does not follow shelter floor " + z);
+      }
+    }
+  });
   await check("bag", ["Tab"], 18);
   await check("pause", ["Escape", "Escape"]);
   await check("settings", ["ArrowDown", "Enter"]);

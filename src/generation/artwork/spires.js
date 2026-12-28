@@ -24,13 +24,14 @@ export function drawTowers(quad, sites, player, dx, dy, slope) {
     const depth = rx * dx + ry * dy;
     if (depth < -4 || Math.abs(rx * dy - ry * dx) > (depth + 4) * slope + 4) continue;
     const kind = stations.get(site.contentId).slot % 6;
+    const floor = site.z || 0;
     // Square masonry drums, battered buttresses and a crown specific to the station.
     function course(x, y, low, high, base, tip, tile, light = 1, repeats = 1) {
       for (const [nx, ny] of sides) {
         const front = (rx+x)*nx + (ry+y)*ny;
-        if ((front-base)*(high-low) + (base-tip)*(.51 + (player.z || 0) - low) <= 0) continue;
+        if ((front-base)*(high-low) + (base-tip)*(.51 + (player.z || 0) - floor - low) <= 0) continue;
         const corner = (r, h, k) =>
-          [site.x+x-r*(nx+k*ny), site.y+y-r*(ny-k*nx), h];
+          [site.x+x-r*(nx+k*ny), site.y+y-r*(ny-k*nx), floor + h];
         quad([corner(tip,high,-1), corner(tip,high,1), corner(base,low,1), corner(base,low,-1)],
           tile, repeats, typeof tile === "number" ? Math.max(.25,(high-low)/1.8) : 1,
           0, (nx ? 1.65 : 1.08) * light);
