@@ -73,7 +73,7 @@ export function junctions(arch, { walls, zone, objects, enemies }) {
     posts.push({...center(n), z: arch.terrain?.[n] || 0, arms, rings: profiles[arms.length]});
   }
   arch.posts = arch.posts ? posts : sparsePosts(posts);
-  arch.posts.forEach((post) => { post.hidden = false; });
+  arch.posts.forEach(post => { post.hidden = false; });
   arch.obstacles = arch.ramp.slice();
   for (const post of arch.posts) arch.obstacles[cell(post)] = post;
 }

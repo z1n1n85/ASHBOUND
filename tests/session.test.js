@@ -35,9 +35,10 @@ test("City generation leaves the current session intact and repeats exactly", ()
   assert.deepEqual(copy.layers[1].arch.terrain, before.arch.terrain);
   assert.deepEqual(
     world.stops.map((s) => s.contentId),
-    ["observatory", "forge", "pier", "ark", "sluice"],
+    ["sluice", "radar", "hospital", "quarry", "mine"],
   );
-  assert.equal(world.enemies.length, 79);
+  // The reserved transition strips change the seeded layout and population.
+  assert.equal(world.enemies.length, 93);
 });
 test("Loading can be declined, retried and settled at the receiver after damage", () => {
   at(world.stops[0]);

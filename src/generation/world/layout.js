@@ -1,5 +1,6 @@
 import { dist } from "../../shared/math.js";
 import { shuffle } from "../../shared/random.js";
+import { roomLevel, transitions, transitionLength } from "../terrain/plateaus.js";
 import { city } from "../../content/world/city.js";
 
 // TinyKeep: scatter rectangles, separate, triangulate, MST, restore loops.
@@ -32,7 +33,26 @@ export function generateLayout(rand) {
             }
           }
         }
-    const valid = rooms
+    // Shift rooms away from the reserved slope strips before triangulating.
+    // Keep only non-overlapping rooms after the shift; never fill a ramp with a room.
+    const separated = [];
+    for (const r of rooms.sort((a, b) => b.w * b.h - a.w * a.h)) {
+      r.x = Math.floor(r.x) + 0.5;
+      r.y = Math.floor(r.y) + 0.5;
+      for (const start of transitions) {
+        const left = Math.floor(r.x - r.w / 2);
+        if (left >= start + transitionLength || left + r.w <= start) continue;
+        const deltaLeft = start - left - r.w;
+        const deltaRight = start + transitionLength - left;
+        r.x += Math.abs(deltaLeft) <= deltaRight ? deltaLeft : deltaRight;
+      }
+      if (roomLevel(r) < 0 || r.x - r.w / 2 <= 4 || r.x + r.w / 2 >= city.width - 4 ||
+          r.y - r.h / 2 <= 4 || r.y + r.h / 2 >= city.width - 4) continue;
+      if (separated.some(q => Math.abs(r.x-q.x) < (r.w+q.w)/2+1 &&
+          Math.abs(r.y-q.y) < (r.h+q.h)/2+1)) continue;
+      separated.push(r);
+    }
+    const valid = separated
       .filter(
         (r) =>
           r.x - r.w / 2 > 4 &&
@@ -42,7 +62,7 @@ export function generateLayout(rand) {
       )
       .map((r) => ({ ...r, x: Math.floor(r.x) + 0.5, y: Math.floor(r.y) + 0.5 }));
     const main = valid.filter((r) => r.w >= 10 && r.h >= 10);
-    if (main.length < city.minimumRooms) continue;
+    if (main.length < city.minimumRooms || new Set(main.map(roomLevel)).size !== 3) continue;
     const links = new Map();
     for (let i = 0; i < main.length; i++)
       for (let j = i + 1; j < main.length; j++)
@@ -124,7 +144,8 @@ export function generateLayout(rand) {
           shelters.push(i);
         if (shelters.length === city.stations) break;
       }
-      if (shelters.length !== city.stations) continue;
+      if (shelters.length !== city.stations || !shelters.some(i => roomLevel(main[i]) === 0)) continue;
+      shelters.sort((a,b) => roomLevel(main[a]) - roomLevel(main[b]));
       arenas.sort((a, b) => ds[shelters[0]][a] - ds[shelters[0]][b]);
       return { main, valid, edges, shelters, arenas, deserts };
     }

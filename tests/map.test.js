@@ -5,6 +5,7 @@ import { N, D, cell } from "../src/features/world/grid.js";
 import { rng } from "../src/shared/random.js";
 
 import { generateLayout } from "../src/generation/world/layout.js";
+import { roomLevel, transitions, transitionLength } from "../src/generation/terrain/plateaus.js";
 import { buildWasteland } from "../src/generation/world/wasteland.js";
 test("Single wasteland has mandatory arenas, three bosses and connected routes", () => {
   for(let seed=0;seed<128;seed++){
@@ -20,13 +21,25 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
     assert.equal(graph.arenas.length,6);
     assert.ok(graph.edges.length>=graph.rooms.length-1);
     assert.ok(B.terrain.every(Number.isFinite));
-    assert.ok(graph.levels.every(l=>[0,1,2].includes(l)));
+    assert.deepEqual([...new Set(graph.levels)].sort(),[0,1,2]);
+    assert.ok(B.transition.some(Boolean));
+    for (const room of layout.valid) assert.ok(roomLevel(room) >= 0);
+    for (const start of transitions) {
+      assert.ok(B.transition.some((t,n)=>t && n % N === start));
+      for (let x=start; x<start+transitionLength; x++)
+        assert.equal(B.terrainVertices[x+1]-B.terrainVertices[x],0.5);
+    }
+    for (let n=0;n<N*N;n++) if (B.transition[n])
+      assert.ok(transitions.some(x=>n%N>=x && n%N<x+transitionLength));
     assert.equal(graph.levels[graph.shelters[0]],0);
     for(let gate=1;gate<=6;gate++){
       const tiles=Array.from(B.arena.keys()).filter(n=>B.arena[n]===gate);
       assert.ok(tiles.length>0);
       assert.equal(tiles.filter(n=>B.transition[n]).length,0);
       assert.ok(tiles.every(n=>[0,4,8].includes(B.terrain[n])));
+      assert.ok(tiles.filter(n=>B.deck[n]).length >= tiles.length/3, `seed ${seed}: gallery coverage`);
+      assert.ok(tiles.some(n=>B.ramp[n]), `seed ${seed}: missing ramp`);
+      for (const n of tiles) if (B.ramp[n]) assert.ok(!B.deck[n] && !w.walls[n]);
     }
     assert.equal(w.enemies.filter(e=>e.boss).length,3);
     assert.ok(w.enemies.some(e=>!B.arena[cell(e)]));
@@ -35,6 +48,7 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
     for(const s of sites)assert.ok(seen.has(cell(s)),`seed ${seed}: disconnected shelter`);
     for(const i of graph.arenas)assert.ok(seen.has(cell(graph.rooms[i])),`seed ${seed}: disconnected arena`);
     assert.equal(B.landmarks.length,5);
+    for (const o of B.pointsOfInterest) assert.ok(sites.every(s=>Math.max(Math.abs(s.x-o.x),Math.abs(s.y-o.y))>=6));
     for(const n of graph.arenas)assert.ok(sites.every(s=>Math.hypot(s.x-graph.rooms[n].x,s.y-graph.rooms[n].y)>=30));
     for(const e of w.enemies)if(!B.arena[cell(e)])assert.ok(sites.every(s=>Math.hypot(s.x-e.x,s.y-e.y)>=30));
     assert.equal(N,160);
@@ -50,7 +64,7 @@ test("Single wasteland has mandatory arenas, three bosses and connected routes",
       assert.ok(w.walls[n]);
       assert.ok(B.high[n]>=1.33, `shelter wall gap at ${n}`);
     }
-    // A flat map is valid when corridors cannot support a full floor rise.
+    // Neighbouring open cells must share identical height at their common edge.
     for (let n=0;n<N*N;n++) if (!w.walls[n]) {
       const c=B.terrainCorners;
       if(n%N<N-1 && !w.walls[n+1]) {

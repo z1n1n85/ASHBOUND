@@ -1,6 +1,7 @@
 import { N, D, cell, center } from "../../features/world/grid.js";
 import { dist } from "../../shared/math.js";
 import { sealWalls } from "./map.js";
+import { arenaGallery } from "./galleries.js";
 import { buildPlateaus } from "../terrain/plateaus.js";
 import { shuffle as permute } from "../../shared/random.js";
 import { city } from "../../content/world/city.js";
@@ -115,8 +116,11 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       }
       return tiles;
     });
-  const base = buildPlateaus(B, w, rect, corridor);
-  const ends = [...deserts].map((i) => main[i]).filter(o => sites.every(s => Math.abs(s.x-o.x)>=6 || Math.abs(s.y-o.y)>=6)).slice(0, 5);
+  const base = buildPlateaus(B, w);
+  const ends = [...new Set([...deserts, ...main.keys()])]
+    .filter(i=>!shelters.includes(i) && !arenas.includes(i))
+    .map(i=>main[i]).filter(o=>sites.every(s=>Math.abs(s.x-o.x)>=6 || Math.abs(s.y-o.y)>=6))
+    .slice(0,5);
   for (let n = 0; n < len; n++) {
     w.ground[n] = B.landscape[n] === 2 ? 1 : 0;
     if (w.walls[n]) B.high[n] = 1;
@@ -156,11 +160,13 @@ export function buildWasteland(w, layout, nodes, sites, rand, { addEnemy, appoin
       w.ground[n] = tier === 3 ? 1 : 0;
       B.spawnClear[n] = 1;
     }
-    // Keep the former ramp lanes clear for combat and preserve seeded population.
+    arenaGallery(B, w, {x: Math.floor(o.x-o.w/2), y: Math.floor(o.y-o.h/2),
+      w: o.w, h: o.h}, k+1, k%2===1);
+    // Keep ramps clear of ground-level enemies and supplies.
     const m = cell(o);
     const candidates = shuffle(spots.filter((n) => {
       const x = n % N - m % N, y = Math.abs(Math.floor(n / N) - Math.floor(m / N));
-      return !(x >= -1 && x <= 0 && y >= 2 && y <= 5);
+      return !B.ramp[n] && !(x >= -1 && x <= 0 && y >= 2 && y <= 5);
     }));
     for (const n of candidates) {
       if (w.enemies.filter((e) => B.arena[cell(e)] === k + 1).length >= city.arenaPopulation[tier])

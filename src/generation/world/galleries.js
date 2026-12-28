@@ -51,3 +51,35 @@ export function gallery(B, world, area, pattern, transpose) {
       if (world.walls[n]) B.high[n] = 2.85;
     }
 }
+
+// Galleries for irregular arena masks: never open a notch or alter a corridor.
+// A continuous upper mezzanine covers the first half, with two four-cell ramps.
+export function arenaGallery(B, world, area, gate, transpose) {
+  const U = transpose ? N : 1, V = transpose ? 1 : N;
+  const w = transpose ? area.h : area.w, h = transpose ? area.w : area.h;
+  const at = (x, y) => area.x + area.y * N + x * U + y * V;
+  const split = Math.floor(h / 2);
+  const open = n => !world.walls[n] && B.arena[n] === gate;
+  // Split each row into runs so the deck exactly follows the irregular arena.
+  for (let y = 0; y < split; y++) {
+    for (let x = 0; x < w;) {
+      if (!open(at(x, y))) { x++; continue; }
+      const start = x;
+      while (x < w && open(at(x, y))) B.deck[at(x++, y)] = 1;
+      const n = at(start, y);
+      B.slabs.push({x: n % N, y: Math.floor(n / N),
+        w: transpose ? 1 : x - start, h: transpose ? x - start : 1});
+    }
+  }
+  for (const lane of [Math.floor(w / 3), Math.floor(2 * w / 3) - 1]) {
+    const cells = [];
+    for (let y = split - 1; y <= split + 4; y++)
+      for (let x = lane; x < lane + 2; x++) cells.push(at(x, y));
+    if (!cells.every(open) || cells.some(n=>B.ramp[n])) continue;
+    const ramp = {...center(at(lane + 3, split + 1)), U, V, gallery: true,
+      ux: U % N, uy: Math.trunc(U / N), vx: V % N, vy: Math.trunc(V / N)};
+    B.halls.push(ramp);
+    for (let y = split; y < split + 4; y++)
+      for (let x = lane; x < lane + 2; x++) B.ramp[at(x,y)] = ramp;
+  }
+}

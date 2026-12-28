@@ -193,7 +193,7 @@ function fight(dt) {
       hitsPost(o.x, o.y, o.z + 0.5) ||
       !worldState.zone[cell(o)] ||
       ((worldState.arch.ramp[cell(o)] || worldState.arch.terrainVertices) && o.z + 0.5 < elevation(o.x, o.y)) ||
-      (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - RISE) < 0.1)
+      (worldState.arch.deck[cell(o)] && abs(o.z + 0.55 - terrainHeight(o.x,o.y) - RISE) < 0.1)
     )
       o.life = 0;
     else if (dist(o, playState.player) < 0.36 && abs(o.z - (playState.player.z || 0)) < 0.56)

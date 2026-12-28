@@ -167,7 +167,9 @@ function surfaces(dx, dy, eye, hor, F) {
       if (worldState.arch.terrainVertices) {
         quad([a,b,c,c],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[1,0],[1,1],[1,1]]);
         quad([a,a,c,d],worldState.ground[n],1,1,0,worldState.zone[n]>=2?.55:1, [[0,0],[0,0],[1,1],[0,1]]);
-        if (heights) for (const [j,p,q,k,l] of [[n+1,b,c,0,2],[n+N,d,c,0,1]]) {
+        /** @type {Array<[number, number[], number[], number, number]>} */
+        const edges = [[n+1,b,c,0,2],[n+N,d,c,0,1]];
+        if (heights) for (const [j,p,q,k,l] of edges) {
           if (worldState.walls[j]) continue;
           const r=[p[0],p[1],heights[j*4+k]], t=[q[0],q[1],heights[j*4+l]];
           if (p[2] !== r[2] || q[2] !== t[2]) quad([p,q,t,r],7);
@@ -250,7 +252,8 @@ function surfaces(dx, dy, eye, hor, F) {
         quad([pt(x,y),pt(x+1,y),pt(x+1,y+1),pt(x,y+1)],19,1,1,0,1.33);
       }continue;
     }
-    let pt = (x, y, z) => [h.x + x * h.ux + y * h.vx, h.y + x * h.uy + y * h.vy, z];
+    const base = terrainHeight(h.x,h.y);
+    let pt = (x, y, z) => [h.x + x * h.ux + y * h.vx, h.y + x * h.uy + y * h.vy, base + z];
     let a = -3.5,
       b = -1.5,
       d = 2.5,
